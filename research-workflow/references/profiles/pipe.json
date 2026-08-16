@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "profile_id": "pipe",
+  "repository_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small",
+  "agent_instruction_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/AGENTS.md",
+  "tracks": [
+    {
+      "track_id": "pipe_laminar_3d",
+      "display_name": "3D laminar straight-pipe flow",
+      "source_paths": [
+        "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d"
+      ],
+      "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/units",
+      "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/plan_docs/RESULTS_CONSOLIDATED.md"
+    },
+    {
+      "track_id": "pipe_turbulent_3d",
+      "display_name": "3D turbulent straight-pipe flow",
+      "source_paths": [
+        "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d"
+      ],
+      "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/units",
+      "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/plan_docs/RESULTS_CONSOLIDATED.md"
+    }
+  ],
+  "results_policy": "unit_local_RESULTS_md",
+  "paper_critical_path": null,
+  "queue_health_command": [
+    "bash",
+    "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/scripts/status.sh"
+  ],
+  "terminal_marker_wrapper_path": "/home/scai/phd/aiz228171/skills/research-workflow/scripts/run_with_terminal_marker.sh",
+  "review_gate_policy_source": "/home/scai/phd/aiz228171/skills/review-gate/SKILL.md",
+  "conditional_skill_routes": [],
+  "submission_approval": "pending_first_manual_pilot"
+}

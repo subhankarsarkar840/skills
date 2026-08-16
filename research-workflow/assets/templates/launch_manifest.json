@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "unit_id": "__UNIT_ID__",
+  "repository_root": "__ABSOLUTE_REPOSITORY_ROOT__",
+  "repository_profile_path": "__ABSOLUTE_PROFILE_PATH__",
+  "experiment_directory": "__ABSOLUTE_EXPERIMENT_DIRECTORY__",
+  "task_json_path": "__ABSOLUTE_EXPERIMENT_DIRECTORY__/task.json",
+  "approved_plan_path": "__ABSOLUTE_APPROVED_PLAN_PATH__",
+  "approved_plan_hash": "sha256:__PLAN_SHA256__",
+  "implementation_commit": "__IMPLEMENTATION_COMMIT__",
+  "run_record_path": "__ABSOLUTE_RUN_RECORD_PATH__",
+  "receipt_directory": "__ABSOLUTE_RECEIPT_DIRECTORY__",
+  "bookkeeping_paths": [
+    "__ABSOLUTE_RUN_RECORD_PATH__",
+    "__ABSOLUTE_RECEIPT_DIRECTORY__"
+  ],
+  "cells": [
+    {
+      "cell_id": "__CELL_ID__",
+      "command": [
+        "__INTERPRETER__",
+        "__ARGUMENT__"
+      ],
+      "configuration_path": "__ABSOLUTE_CONFIGURATION_PATH__",
+      "configuration_hash": "sha256:__CONFIGURATION_SHA256__",
+      "working_directory": "__ABSOLUTE_WORKING_DIRECTORY__",
+      "environment": {
+        "OMP_NUM_THREADS": "4"
+      },
+      "modules": [],
+      "resources": {
+        "project": "neural-operator.spons",
+        "queue": "standard",
+        "select": "1:ncpus=1:ngpus=1",
+        "walltime": "12:00:00"
+      },
+      "artifact_path": "__ABSOLUTE_EXPERIMENT_DIRECTORY__/logs/__ARTIFACT_NAME__",
+      "terminal_marker_path": "__ABSOLUTE_EXPERIMENT_DIRECTORY__/logs/__MARKER_NAME__",
+      "execution_paths": [
+        "__ABSOLUTE_SOURCE_OR_CONFIGURATION_PATH__"
+      ]
+    }
+  ]
+}

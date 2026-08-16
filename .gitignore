@@ -1,0 +1,4 @@
+# Nothing here is generated, so this list is deliberately short.
+__pycache__/
+*.pyc
+.DS_Store

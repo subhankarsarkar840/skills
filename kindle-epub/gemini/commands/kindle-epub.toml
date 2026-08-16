@@ -1,0 +1,53 @@
+description = "Convert a Markdown file to a Kindle-optimised EPUB with sharp equations, wrapped code, and readable tables."
+prompt = """
+# Kindle EPUB Conversion (Small-Screen Optimized)
+
+## Overview
+
+Use this skill to generate EPUB files from Markdown for small Kindle screens.
+
+Output properties:
+- Equations rendered as local SVG images (sharp and scalable)
+- Inline/display equation alignment optimized for reading flow
+- Long code lines wrapped for narrow screens
+- Wide tables transformed into stacked card rows with column labels
+
+## One-Shot Command
+
+```bash
+python ~/skills/kindle-epub/scripts/make_kindle_epub.py input.md
+```
+
+This writes:
+
+```text
+input.kindle.epub
+```
+
+## Common Usage
+
+```bash
+# Explicit output path
+python ~/skills/kindle-epub/scripts/make_kindle_epub.py input.md -o output.kindle.epub
+
+# Custom title metadata
+python ~/skills/kindle-epub/scripts/make_kindle_epub.py input.md --title "My Book Title"
+
+# Custom stylesheet (optional)
+python ~/skills/kindle-epub/scripts/make_kindle_epub.py input.md --css /path/to/custom.css
+```
+
+## Batch Conversion
+
+```bash
+for f in *.md; do
+  python ~/skills/kindle-epub/scripts/make_kindle_epub.py "$f"
+done
+```
+
+## Assets and Script
+
+- Script: `scripts/make_kindle_epub.py`
+- Default CSS: `assets/kindle-balanced.css`
+
+"""

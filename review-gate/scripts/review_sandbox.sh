@@ -1,0 +1,158 @@
+#!/bin/bash
+# Launch one review process with the containment its phase needs, for skill
+# `review-gate`.
+#
+# Usage:
+#   bash ~/skills/review-gate/scripts/review_sandbox.sh <blind|readonly|open> -- <command> [args ...]
+#
+# Every mode shadows the Python interpreters with refusing stubs placed first on
+# PATH, because nothing in a review may execute on a login node. The modes
+# differ only in what they do to the repository:
+#
+#   blind     bubblewrap, repository replaced by an empty directory. Used for
+#             the G1 blind pass: a reviewer told to answer from the plan alone
+#             then cannot do otherwise, because there is no tree to read. The
+#             boundary is a mount, not an instruction.
+#
+#   readonly  bubblewrap, repository mounted read-only. Used by the advisor,
+#             which reads and argues but never needs to run anything.
+#
+#   open      no bubblewrap; the PATH shim only. Used for the exploration pass.
+#             PBS authenticates with a setuid helper and setuid is ignored
+#             inside an unprivileged user namespace, so a sandboxed reviewer
+#             cannot submit its own diagnostics. Exploration is where
+#             diagnostics matter, so it trades containment for `qsub`.
+#
+# What `open` gives up is real: the repository is protected only by the caller's
+# integrity bracket, and kimi has no sandbox flag of its own. The PATH shim
+# still stops a careless `python`, and `qsub` is deliberately not shimmed.
+
+set -euo pipefail
+
+# This skill is global, so the repository to protect is whichever one the caller
+# is standing in rather than a fixed path.
+REPO=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    echo "not inside a git repository — there is nothing for the sandbox to protect" >&2
+    exit 1
+}
+
+# Shadowed by refusing stubs placed first on PATH inside the sandbox.
+INTERPRETER_NAMES="python python3 pytest ipython jupyter torchrun accelerate conda"
+
+# ------------------------------------------------------------------ arguments
+
+if [ "$#" -lt 3 ]; then
+    echo "usage: ~/skills/review-gate/scripts/review_sandbox.sh <blind|readonly|open> -- <command> [args ...]" >&2
+    exit 1
+fi
+
+MODE=$1
+shift
+
+case "$MODE" in
+    blind|readonly|open) : ;;
+    *) echo "unknown mode '$MODE' — expected blind, readonly, or open" >&2 ; exit 1 ;;
+esac
+
+if [ "$1" != "--" ]; then
+    echo "expected '--' between the mode and the command" >&2
+    exit 1
+fi
+shift
+
+# ---------------------------------------------------------------- preconditions
+
+if [ -z "${REVIEW_SCRATCH:-}" ]; then
+    echo "REVIEW_SCRATCH is not set — create it with mktemp -d /tmp/review-gate.XXXXXX" >&2
+    exit 1
+fi
+
+# Canonicalize before checking, so "/tmp/../home/..." cannot slip past a textual
+# test and make the repository writable.
+scratch_resolved=$(readlink -m "$REVIEW_SCRATCH")
+
+case "$scratch_resolved" in
+    /tmp/*) : ;;
+    *) echo "REVIEW_SCRATCH must resolve under /tmp — got '$scratch_resolved'" >&2 ; exit 1 ;;
+esac
+
+if [ ! -d "$scratch_resolved" ]; then
+    echo "REVIEW_SCRATCH '$scratch_resolved' does not exist" >&2
+    exit 1
+fi
+
+# The two bubblewrap modes cannot run without it. `open` does not use it.
+if [ "$MODE" != "open" ] && ! command -v bwrap > /dev/null; then
+    echo "bwrap is not installed — blind and readonly modes cannot be enforced" >&2
+    exit 1
+fi
+
+# Note on codex hooks: under bubblewrap they run inside the sandbox, because
+# codex is launched inside it, so a hook that shells out to python3 fails the
+# same way any other interpreter call does. The MathRender Stop hook is the live
+# example — LaTeX simply does not render during a blind pass.
+
+# Interpreters are shadowed by refusing stubs placed first on PATH. This is the
+# one protection every mode shares.
+#
+# Mounting /dev/null over each real interpreter would be stronger, and was tried
+# first, but a bind of the host's /usr/bin keeps that directory's permissions,
+# so an unprivileged user cannot lay anything over it. Making it writable would
+# need an overlay mount, which is far more machinery than this is worth.
+#
+# So this stops the careless call, not a deliberate one: an absolute path to the
+# real interpreter still works. That residual is documented in
+# references/safety.md and it is why the guard hook, which does cover Claude
+# agents properly, stays in place.
+shim_directory=$scratch_resolved/no-compute-shim
+mkdir -p "$shim_directory"
+
+for interpreter_name in $INTERPRETER_NAMES; do
+    cat > "$shim_directory/$interpreter_name" <<'STUB'
+#!/bin/sh
+echo "review-gate: '$(basename "$0")' does not run on a login node." >&2
+echo "Write the script, then submit it as a PBS job — see skill pragya-compute." >&2
+exit 127
+STUB
+    chmod +x "$shim_directory/$interpreter_name"
+done
+
+# ------------------------------------------------------------------------- run
+
+# Temporary files land in scratch rather than anywhere durable.
+export TMPDIR=$scratch_resolved
+export PATH=$shim_directory:$PATH
+
+# The exploration pass runs unwrapped so that PBS still authenticates. The shim
+# above is the only containment it gets, which is why the caller must bracket it
+# with the repository integrity check.
+if [ "$MODE" = "open" ]; then
+    exec "$@"
+fi
+
+# ------------------------------------------------------ bubblewrap modes only
+
+# Start from an ordinary view of the machine. This is not a hole: we run
+# unprivileged, so normal file permissions already make /usr, /etc and every
+# other user's data unwritable. Binding the root read-only instead would freeze
+# the mount points and prevent the repository mount below.
+#
+# --dev is required: without it git cannot open /dev/null and fails immediately.
+# --proc is deliberately absent; nothing here unshares the PID namespace, so the
+# host /proc coming through the root bind is correct.
+sandbox_arguments=(
+    --bind / /
+    --dev /dev
+    --die-with-parent
+    --setenv PATH "$shim_directory:$PATH"
+)
+
+# The blind pass replaces the repository with an empty directory; `readonly`
+# mounts it read-only. This one line is the entire difference between them.
+if [ "$MODE" = "blind" ]; then
+    sandbox_arguments+=(--tmpfs "$REPO")
+else
+    sandbox_arguments+=(--ro-bind "$REPO" "$REPO")
+fi
+
+exec bwrap "${sandbox_arguments[@]}" "$@"

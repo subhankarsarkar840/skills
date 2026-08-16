@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Workflow"
+  short_description: "Resume and route research from durable records"
+  default_prompt: "Use $research-workflow to reconstruct this research unit and perform only its next allowed stage."

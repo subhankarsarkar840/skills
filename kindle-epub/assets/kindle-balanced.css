@@ -1,0 +1,137 @@
+html, body {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+p, li {
+  text-align: left;
+}
+
+img, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Equation images */
+img.eq-math {
+  max-width: 100%;
+  height: auto;
+}
+
+img.eq-inline {
+  display: inline-block;
+  vertical-align: -0.15em;
+}
+
+p.eq-display {
+  text-align: center;
+  margin: 0.5em 0;
+  overflow: visible;
+}
+
+p.eq-display img.eq-display,
+img.eq-display {
+  display: block;
+  margin: 0.5em auto;
+  max-width: 100%;
+  height: auto;
+}
+
+p.eq-display img.eq-display {
+  display: block;
+}
+
+/* Code blocks: keep readable and wrap on small screens */
+pre,
+code,
+pre code,
+div.sourceCode,
+pre.sourceCode,
+a.sourceLine {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-wrap: break-word !important;
+}
+
+pre,
+div.sourceCode {
+  overflow: visible !important;
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+
+/* Safety for any MathML fallback */
+math {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Base table readability */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0.75em 0;
+  font-size: 0.9em;
+}
+
+colgroup,
+col {
+  width: auto !important;
+}
+
+th,
+td {
+  border: 1px solid #c8c8c8;
+  padding: 0.22em 0.28em;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Small-screen fallback for wide tables (applied by preprocessor) */
+table.wide-table thead {
+  display: none;
+}
+
+table.wide-table {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+}
+
+table.wide-table colgroup,
+table.wide-table col {
+  display: none !important;
+  width: auto !important;
+}
+
+table.wide-table tbody {
+  display: block !important;
+  width: 100% !important;
+}
+
+table.wide-table tbody tr {
+  display: block;
+  width: 100% !important;
+  border: 1px solid #bcbcbc;
+  margin: 0.5em 0;
+  padding: 0.32em 0.4em;
+  box-sizing: border-box;
+}
+
+table.wide-table tbody td {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0;
+  padding: 0.12em 0;
+  box-sizing: border-box;
+}
+
+table.wide-table tbody td::before {
+  content: attr(data-label) ": ";
+  font-weight: 700;
+}

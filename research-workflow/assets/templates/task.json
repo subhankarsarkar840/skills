@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "unit_id": "__UNIT_ID__",
+  "track_id": "__TRACK_ID__",
+  "phase_id": "__PHASE_ID__",
+  "record_mode": "compact",
+  "state": "DRAFT",
+  "origin": {
+    "kind": "__ORIGIN_KIND__",
+    "source_path": "__SOURCE_PATH__",
+    "source_reference": "__SOURCE_REFERENCE__"
+  },
+  "paths": {
+    "plan": "__PLAN_OR_EXPERIMENT_PATH__",
+    "ticket": null,
+    "notes": null,
+    "reviewer_guide": null,
+    "launch_manifest": "__LAUNCH_MANIFEST_PATH__",
+    "run_record": "__RUN_RECORD_PATH__",
+    "results": "__RESULTS_PATH__",
+    "consolidated_results": "__CONSOLIDATED_RESULTS_PATH__",
+    "decision": null
+  },
+  "reviews": [],
+  "harvest": {
+    "status": "NOT_STARTED",
+    "record_path": null
+  },
+  "verification": null,
+  "approved_plan_hash": null,
+  "implementation_base_commit": null,
+  "implementation_commit": null,
+  "owned_paths": [],
+  "parent_unit_id": null,
+  "next_action": "__ONE_BOUNDED_ACTION__",
+  "blocker": null,
+  "blocked_from": null,
+  "updated_at": "__TIMESTAMP__"
+}

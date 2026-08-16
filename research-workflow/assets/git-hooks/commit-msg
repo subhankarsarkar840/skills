@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Require a "Unit: <unit-id>" trailer on any commit that changes source, so that
+# a unit's implementation can be attributed after two units have committed to the
+# same branch in turn.
+#
+# Shipped inert and never wired up by the installer, because the pre-ICLR payload
+# installs no automatic hooks. Opt in per repository, by hand:
+#   ln -s <skill-root>/assets/git-hooks/commit-msg .git/hooks/commit-msg
+#
+# Record-only commits are exempt. Writing up a harvest, editing a plan, or
+# updating the workflow package itself serves no single experiment, and demanding
+# a trailer there would only teach the researcher to bypass the hook.
+#
+# To opt a source commit out deliberately, use the literal trailer "Unit: none".
+
+readonly COMMIT_MESSAGE_FILE="$1"
+
+# Prefixes whose commits never need attribution. Everything else does.
+readonly EXEMPT_PATH_PREFIXES=(
+  "plan_docs/"
+  "research-workflow/"
+)
+
+fail_with_guidance() {
+  local changed_path
+
+  printf 'commit-msg: missing "Unit: <unit-id>" trailer\n' >&2
+  printf '  this commit changes paths that belong to an experiment:\n' >&2
+  for changed_path in "${source_paths[@]}"; do
+    printf '    %s\n' "$changed_path" >&2
+  done
+  printf '  add a trailer naming the unit, for example:\n' >&2
+  printf '    Unit: gm-p13-schedule-screen\n' >&2
+  printf '  or "Unit: none" if this commit serves no experiment.\n' >&2
+  exit 1
+}
+
+path_is_exempt() {
+  local changed_path="$1"
+  local exempt_prefix
+
+  # A Markdown file at the repository root is a record, not source.
+  if [[ "$changed_path" != */* && "$changed_path" == *.md ]]; then
+    return 0
+  fi
+
+  for exempt_prefix in "${EXEMPT_PATH_PREFIXES[@]}"; do
+    if [[ "$changed_path" == "$exempt_prefix"* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+collect_source_paths() {
+  local changed_path
+
+  source_paths=()
+  while IFS= read -r changed_path; do
+    [[ -n "$changed_path" ]] || continue
+    if path_is_exempt "$changed_path"; then
+      continue
+    fi
+    source_paths+=("$changed_path")
+  done < <(git diff --cached --name-only)
+}
+
+message_has_unit_trailer() {
+  grep -q -E '^Unit:[[:space:]]*[A-Za-z0-9._-]+[[:space:]]*$' "$COMMIT_MESSAGE_FILE"
+}
+
+collect_source_paths
+if [[ ${#source_paths[@]} -eq 0 ]]; then
+  exit 0
+fi
+message_has_unit_trailer || fail_with_guidance
+exit 0

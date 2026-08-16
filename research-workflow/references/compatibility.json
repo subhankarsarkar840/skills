@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "workflow_version": "2.0",
+  "canonical_skills_root": "/home/scai/phd/aiz228171/skills",
+  "discovery_roots": [
+    {
+      "id": "codex-current",
+      "path": "/home/scai/phd/aiz228171/.agents/skills",
+      "required": true
+    },
+    {
+      "id": "codex-compatibility",
+      "path": "/home/scai/phd/aiz228171/.codex/skills",
+      "required": true
+    },
+    {
+      "id": "claude-primary",
+      "path": "/home/scai/phd/aiz228171/.claude/skills",
+      "required": true
+    },
+    {
+      "id": "claude-secondary",
+      "path": "/home/scai/phd/aiz228171/.claude-acc-sonu/skills",
+      "required": true
+    },
+    {
+      "id": "kimi-code",
+      "path": "/home/scai/phd/aiz228171/.kimi-code/skills",
+      "required": true
+    },
+    {
+      "id": "kimi-legacy",
+      "path": "/home/scai/phd/aiz228171/.kimi/skills",
+      "required": true
+    },
+    {
+      "id": "opencode",
+      "path": "/home/scai/phd/aiz228171/.config/opencode/skills",
+      "required": true
+    }
+  ],
+  "supporting_skills": [
+    {
+      "name": "code-readability",
+      "skill_file": "code-readability/SKILL.md",
+      "sha256": "26613cdac2e70d2b3eb97b38e7605ab877baa9e402611918ecd21c62b4310b4b",
+      "required": true
+    },
+    {
+      "name": "review-gate",
+      "skill_file": "review-gate/SKILL.md",
+      "sha256": "afb1b53b13a0fd5c2c7281e1c0a3810fe0771311ab303baf384abe5740d07ee5",
+      "required": true
+    },
+    {
+      "name": "pragya-compute",
+      "skill_file": "pragya-compute/SKILL.md",
+      "sha256": "3719dd188288634002afc68bacf0f8c12b9092f2c6f1c43f8e32a6eef34a7e99",
+      "required": true
+    },
+    {
+      "name": "experiment-record",
+      "skill_file": "experiment-record/SKILL.md",
+      "sha256": "3f43bb56b9668a38f39cb386d480f2526527025f9427b8f7d2ae1e543fab1260",
+      "required": true
+    },
+    {
+      "name": "deep-debug",
+      "skill_file": "deep-debug/SKILL.md",
+      "sha256": "c3cfa37a7bb54cf4ece46926246a3cc3c8531c882a943070138d218d26b66921",
+      "required": false
+    },
+    {
+      "name": "autonomous-campaign",
+      "skill_file": "autonomous-campaign/SKILL.md",
+      "sha256": "b1ed113a67292ba5e73f8c9d8cd434fd6e2be29e5134a26ea0b9e46fba3c715f",
+      "required": false
+    },
+    {
+      "name": "discuss",
+      "skill_file": "discuss/SKILL.md",
+      "sha256": "10620cbd2a870dd99cc520fa47604895e0da2fe4cb9541143c7756d47e783a73",
+      "required": false
+    },
+    {
+      "name": "scout",
+      "skill_file": "scout/SKILL.md",
+      "sha256": "956d0df722211355ece7066d3f6797c0e1ca465e7f21b813db83c1fadc462859",
+      "required": true
+    },
+    {
+      "name": "teach",
+      "skill_file": "teach/SKILL.md",
+      "sha256": "7ebcd530edee92085b70042d4518fdcf03a3330ec2b3c94a0cb4a94d65b9f169",
+      "required": true
+    },
+    {
+      "name": "grill",
+      "skill_file": "grill/SKILL.md",
+      "sha256": "3df3ba9f3a534e30b36134cb85ff77562a4dce4bad4211e16412e0cfc374a58a",
+      "required": true
+    },
+    {
+      "name": "code-comprehension",
+      "skill_file": "code-comprehension/SKILL.md",
+      "sha256": "31a87ab25bd3da3a06493851e2287236daa938a6c0a7fdc47b3b0b6d4e5dde83",
+      "required": true
+    },
+    {
+      "name": "plan-comprehension",
+      "skill_file": "plan-comprehension/SKILL.md",
+      "sha256": "5a0c9eb8a2573327ff0a268d203cfe34fd39d7c259bc80d7925f6877660c35e1",
+      "required": true
+    },
+    {
+      "name": "response-readability",
+      "skill_file": "response-readability/SKILL.md",
+      "sha256": "e9c7c0d8ff6434522ea0fec73f9d130b4f96cdb780a4c46bdb7e067f38d2fb14",
+      "required": true
+    }
+  ],
+  "profiles": [
+    {
+      "id": "esdm",
+      "path": "research-workflow/references/profiles/esdm.json",
+      "sha256": "0140d241add60e6495926b2f5759a0e67e79249fdebfa83e64d6c1d4a2c04b7e",
+      "required": true
+    },
+    {
+      "id": "pipe",
+      "path": "research-workflow/references/profiles/pipe.json",
+      "sha256": "7be86906d95e6cce25f3d7159024e3433c847e8238d68e29765d6d73bf44207e",
+      "required": true
+    }
+  ],
+  "managed_files": [
+    {
+      "id": "experiment-record-references-repository-profiles.md",
+      "path": "experiment-record/references/repository-profiles.md",
+      "sha256": "639bb629964e0a94580782d944c1641252eef18342a63b1d673e7126cc444423",
+      "required": true
+    },
+    {
+      "id": "experiment-record-references-template.md",
+      "path": "experiment-record/references/template.md",
+      "sha256": "b3e497be84d47e91201986e6e8e814cf183017b65bbef7daefcb40c10c6d8a38",
+      "required": true
+    },
+    {
+      "id": "research-workflow-SKILL.md",
+      "path": "research-workflow/SKILL.md",
+      "sha256": "0d04e6d6e1defd4f57426ae71c55ff87b675e1311cba4c06643a8caf51a8d3d0",
+      "required": true
+    },
+    {
+      "id": "research-workflow-agents-openai.yaml",
+      "path": "research-workflow/agents/openai.yaml",
+      "sha256": "b719643c2eec337d549ddad48f9f1238b56f3fddd5026a20957b71ea3ba04d29",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-checks-test_incumbent_configuration_parity.py",
+      "path": "research-workflow/assets/checks/test_incumbent_configuration_parity.py",
+      "sha256": "5725b5f5dcae5ddd83f803b848f8f134fd2fde4cc463702810333a97e9e5b22d",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-git-hooks-commit-msg",
+      "path": "research-workflow/assets/git-hooks/commit-msg",
+      "sha256": "5ee91702aae62849f124f605191be10f2452dfa018571ed2179a5d5e7871f600",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-DECISION.md",
+      "path": "research-workflow/assets/templates/DECISION.md",
+      "sha256": "4b6b64fa81c9d1aeba956749677d77e6f02bab62d88cde77ae464f1685a1a239",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-EXPERIMENT.md",
+      "path": "research-workflow/assets/templates/EXPERIMENT.md",
+      "sha256": "b7d1f91f744583c7845dfd46117133af7781602d34e88590dcab3eb004115cbe",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-GATE_REPORT.md",
+      "path": "research-workflow/assets/templates/GATE_REPORT.md",
+      "sha256": "7a428e7e38e727beaba79545f3c27244d36cab7022ccc7e9f0389282825eb555",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-JOURNAL_ENTRY.md",
+      "path": "research-workflow/assets/templates/JOURNAL_ENTRY.md",
+      "sha256": "f914099d905b6c2d719dce5f7a5e5a4be09d8de130a2a6aeae8127409220be3f",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-PAPER_CRITICAL_PATH.md",
+      "path": "research-workflow/assets/templates/PAPER_CRITICAL_PATH.md",
+      "sha256": "e03aa37285333c22ee3b69ed5429ab144957f6849cf3cf3eb4481b3faf8b5dcd",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-PLAN.md",
+      "path": "research-workflow/assets/templates/PLAN.md",
+      "sha256": "ae2590247b31432f8dc2772ffb7dc65a9238e07ff7e1c8a8bc686e5e43cc2f2d",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-RESULTS.md",
+      "path": "research-workflow/assets/templates/RESULTS.md",
+      "sha256": "5ab94220f22bfff3e2a892ffee4aa4f166de61672773da706d13a19d2c0df4cf",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-RESULTS_CONSOLIDATED.md",
+      "path": "research-workflow/assets/templates/RESULTS_CONSOLIDATED.md",
+      "sha256": "f213ed7d61dc4ee2fda684a0e04a38195ec70085d51f43bc110f3c4b1cb0e8b3",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-REVIEWERS_GUIDE.md",
+      "path": "research-workflow/assets/templates/REVIEWERS_GUIDE.md",
+      "sha256": "fb3bb28e297f4197dfb19b2b125fafc8617abe632853d0802e24a40b4b86878e",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-TICKET.md",
+      "path": "research-workflow/assets/templates/TICKET.md",
+      "sha256": "30031f958e54945c58903ce5659970d43319465ac32a20f5617b37e8750e0094",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-launch_manifest.json",
+      "path": "research-workflow/assets/templates/launch_manifest.json",
+      "sha256": "e312792949e936bd22b1751429251ad142b6d0fb61bd474f5f7b1851e097b7c7",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-notes.md",
+      "path": "research-workflow/assets/templates/notes.md",
+      "sha256": "956fa5603614706bbbd3864678553da4f98f4c736a38c1093df7b0486e5dc7a1",
+      "required": true
+    },
+    {
+      "id": "research-workflow-assets-templates-task.json",
+      "path": "research-workflow/assets/templates/task.json",
+      "sha256": "a4d3191fcbc2228f7f2c6558b33864d8b07a4cfcb66001205e68dea9dc883da7",
+      "required": true
+    },
+    {
+      "id": "research-workflow-references-lifecycle.md",
+      "path": "research-workflow/references/lifecycle.md",
+      "sha256": "4ba95471f2cd03d2500d1e986e8fce75eb1520385dcf5b0ec5a08f7f32f0075f",
+      "required": true
+    },
+    {
+      "id": "research-workflow-references-roles-harvester.md",
+      "path": "research-workflow/references/roles/harvester.md",
+      "sha256": "60d062b70c919f5ba8e6d77c6580230717c8263dc40dd878b150e40f5ae3285e",
+      "required": true
+    },
+    {
+      "id": "research-workflow-references-roles-implementer.md",
+      "path": "research-workflow/references/roles/implementer.md",
+      "sha256": "e2cb87e9c69e41f59f00da8033deb46bf0639e08e31a6451ce7ae598527460ac",
+      "required": true
+    },
+    {
+      "id": "research-workflow-references-routing.md",
+      "path": "research-workflow/references/routing.md",
+      "sha256": "d0e2cd65ae6dbba0cb427d0328b6042b29c5ab951231a923e13eeeb9f9751848",
+      "required": true
+    },
+    {
+      "id": "research-workflow-references-schemas.md",
+      "path": "research-workflow/references/schemas.md",
+      "sha256": "f2f34499efbb7604885159fbd985629384ee06c4a36d68d5e538f2dfa20606c0",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-check_lane.sh",
+      "path": "research-workflow/scripts/check_lane.sh",
+      "sha256": "cb1b364f9053d25c5e44c1762e4fa81b7e400e545780d0028051b4403d79a3de",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-contract_digest.sh",
+      "path": "research-workflow/scripts/contract_digest.sh",
+      "sha256": "eb235ac1866ff46a9623cb3716630207b2a3c2ded730530474fe2f5cf73a3a7c",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-doctor.sh",
+      "path": "research-workflow/scripts/doctor.sh",
+      "sha256": "77a7049b635c7e13458bad293c5a7cfc7b2ae02d8d24560d3fb3e8e7fa62702e",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-esdm_status.sh",
+      "path": "research-workflow/scripts/esdm_status.sh",
+      "sha256": "9d1b1dc9e249fc19e4e64e07f1c11f53293272af609c8711ec39aa9f2d650f13",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-lib-lane_common.sh",
+      "path": "research-workflow/scripts/lib/lane_common.sh",
+      "sha256": "aaff4182c8fafe696c23aebdb88d17f6215da316a4f49f65695986315ec73ee6",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-lib-submit_records.sh",
+      "path": "research-workflow/scripts/lib/submit_records.sh",
+      "sha256": "44866e7c8b9723809cc7090d9a02dfc48b05bba5e000283b22fe9e032b1faa8d",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-lib-submit_validation.sh",
+      "path": "research-workflow/scripts/lib/submit_validation.sh",
+      "sha256": "f9dc84e64be89d0c757e716b85d71395bcd8cc4b295cb05c9b5b5e547523c6ef",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-lib-workflow_common.sh",
+      "path": "research-workflow/scripts/lib/workflow_common.sh",
+      "sha256": "0b6055fd255c77d86b3f57af9e4e10d39da5cbd17f69f5d3d44d4eaa7c8c459b",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-reviewers_guide_diff.sh",
+      "path": "research-workflow/scripts/reviewers_guide_diff.sh",
+      "sha256": "fbbd346dbd16297408fa043b83da690194b5723f1fce866aa32f1521932abb64",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-run_with_terminal_marker.sh",
+      "path": "research-workflow/scripts/run_with_terminal_marker.sh",
+      "sha256": "2657f97a346e295f6079a517f5452cb226c02366b539b16e9305980560dcb353",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-submit_run.sh",
+      "path": "research-workflow/scripts/submit_run.sh",
+      "sha256": "1aea2690192559f7450e51357e6c771407ebbe6cd129eb2efe53f8aae824279c",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-units.sh",
+      "path": "research-workflow/scripts/units.sh",
+      "sha256": "6cc9084544a1a1e85f651f2af02cb5bd302b95b5744e920b3a9c89d1a5c75a58",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-update_consolidated_results.sh",
+      "path": "research-workflow/scripts/update_consolidated_results.sh",
+      "sha256": "57ea58914d993b6cf73d14151526277f0e85d90fd4a7021de467ac481de857a8",
+      "required": true
+    },
+    {
+      "id": "scout-assets-SCOUT_REPORT.md",
+      "path": "scout/assets/SCOUT_REPORT.md",
+      "sha256": "6af7b759f7478dadba73883eb4e216a8c804d73730105ec9d1c4c40164a453a5",
+      "required": true
+    }
+  ],
+  "instruction_files": [
+    {
+      "id": "codex-global",
+      "path": "/home/scai/phd/aiz228171/.codex/AGENTS.md",
+      "rule_set": "global_codex",
+      "required_lines": [
+        "For research work, invoke the global research-workflow skill before acting.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "claude-global",
+      "path": "/home/scai/phd/aiz228171/.claude/AGENTS.md",
+      "rule_set": "global_claude",
+      "required_lines": [
+        "For research work, invoke the global research-workflow skill before acting.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "esdm-root",
+      "path": "/home/scai/phd/aiz228171/scratch/ESDM/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "esdm-codex-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/ESDM/.codex/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "esdm-kimi-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/ESDM/.kimi/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "esdm-kimi-code-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/ESDM/.kimi-code/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "esdm-kilocode-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/ESDM/.kilocode/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "pipe-root",
+      "path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "pipe-kimi-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/.kimi/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "pipe-kimi-code-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/.kimi-code/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    },
+    {
+      "id": "pipe-kilocode-copy",
+      "path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/.kilocode/AGENTS.md",
+      "rule_set": "repository",
+      "required_lines": [
+        "For research work, invoke the research-workflow skill first.",
+        "Reconstruct state from repository records; never from chat memory.",
+        "Lead with Status / Need from you / Next before taking an action.",
+        "Load response-readability before writing the first response of a session."
+      ],
+      "required": true
+    }
+  ]
+}
