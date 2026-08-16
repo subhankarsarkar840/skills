@@ -33,10 +33,16 @@ SKILLS_SOURCE=$(readlink -f "$HOME/skills")
 # glob below expands to include $HOME/./skills — which is ~/skills. Without the
 # check this would try to mirror the source into itself and replace every real
 # skill directory with a link to itself.
+# Not every agent keeps its skills one level down. OpenCode uses
+# ~/.config/opencode/skills, which ~/.*/skills does not match, so it silently
+# stayed a level behind — it was the one directory still missing `discuss` after
+# the first sync. It is also a required discovery root for the research-workflow
+# doctor, and doctor does not catch the gap: it asserts only the skills named in
+# its own manifest, so a skill outside that list can go missing unnoticed.
 agent_skill_directories() {
     local candidate_directory
 
-    for candidate_directory in "$HOME"/.*/skills; do
+    for candidate_directory in "$HOME"/.*/skills "$HOME"/.config/*/skills; do
         [ -d "$candidate_directory" ] || continue
         [ "$(readlink -f "$candidate_directory")" = "$SKILLS_SOURCE" ] && continue
         printf '%s\n' "$candidate_directory"
