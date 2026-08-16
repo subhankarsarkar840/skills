@@ -23,7 +23,6 @@ set -euo pipefail
 
 SKILLS_ROOT="/home/scai/phd/aiz228171/skills"
 COMPATIBILITY="$SKILLS_ROOT/research-workflow/references/compatibility.json"
-PAYLOAD_COMPATIBILITY="/home/scai/phd/aiz228171/scratch/ESDM/research-workflow/pre-iclr-manual-workflow/payload/skills/research-workflow/references/compatibility.json"
 
 dry_run=0
 assume_yes=0
@@ -103,12 +102,11 @@ done
 mv "$temporary_file" "$COMPATIBILITY"
 echo "updated $COMPATIBILITY"
 
-# The payload is the rollback source. Letting it drift from the installed copy
-# is how the old in-repo skill mirror went stale, so keep the two identical.
-if [ -f "$PAYLOAD_COMPATIBILITY" ]; then
-  cp "$COMPATIBILITY" "$PAYLOAD_COMPATIBILITY"
-  echo "synced   $PAYLOAD_COMPATIBILITY"
-fi
+# Nothing is mirrored anywhere else. ~/skills is the only copy of a skill, and
+# `git -C ~/skills` is how you get an earlier version back. The installation
+# payload this workflow shipped from used to be kept in step here; it was
+# deleted once the skills became self-contained, because a second copy that
+# nothing enforces is how the last one went stale.
 
 echo
 echo "Now run doctor to confirm:"
