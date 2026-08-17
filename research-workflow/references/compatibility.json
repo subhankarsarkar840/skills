@@ -43,13 +43,13 @@
     {
       "name": "code-readability",
       "skill_file": "code-readability/SKILL.md",
-      "sha256": "26613cdac2e70d2b3eb97b38e7605ab877baa9e402611918ecd21c62b4310b4b",
+      "sha256": "b0354e767433253e7e8df7e100e268d7d69640ca17181acac2c4041cfb46ff30",
       "required": true
     },
     {
       "name": "review-gate",
       "skill_file": "review-gate/SKILL.md",
-      "sha256": "afb1b53b13a0fd5c2c7281e1c0a3810fe0771311ab303baf384abe5740d07ee5",
+      "sha256": "0d22d3093d5ba8a34f813363c2b6fb30fd697b8623541bed412dc35cf5c0f4ad",
       "required": true
     },
     {
@@ -115,7 +115,7 @@
     {
       "name": "response-readability",
       "skill_file": "response-readability/SKILL.md",
-      "sha256": "e9c7c0d8ff6434522ea0fec73f9d130b4f96cdb780a4c46bdb7e067f38d2fb14",
+      "sha256": "ef7d69091724c34f4aa4f1332ba1a4def41809a73ea36b69f8057a14ec6ec677",
       "required": true
     }
   ],
@@ -123,7 +123,7 @@
     {
       "id": "esdm",
       "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "0140d241add60e6495926b2f5759a0e67e79249fdebfa83e64d6c1d4a2c04b7e",
+      "sha256": "3239bd3fdf73f81ed6e8764d57560b7fe77c65e4e99b706ac51694eb55902ae6",
       "required": true
     },
     {
@@ -275,7 +275,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "f2f34499efbb7604885159fbd985629384ee06c4a36d68d5e538f2dfa20606c0",
+      "sha256": "251a76e0909d2c9ab3275ecf179951e2ec6586b7c40c64a0e08f7b328f0d7994",
       "required": true
     },
     {

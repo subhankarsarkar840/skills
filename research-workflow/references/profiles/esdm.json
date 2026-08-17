@@ -10,7 +10,7 @@
       "source_paths": [
         "/home/scai/phd/aiz228171/scratch/ESDM/GM"
       ],
-      "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units",
+      "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm",
       "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md"
     },
     {
@@ -19,7 +19,7 @@
       "source_paths": [
         "/home/scai/phd/aiz228171/scratch/ESDM/sp2cdm/spatial/KIP"
       ],
-      "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_cmmd_krr/plan_spatial_cmmd_kip_2nd_phase/units",
+      "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/sp2cdm_spatial_kip",
       "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_cmmd_krr/plan_spatial_cmmd_kip_2nd_phase/RESULTS_CONSOLIDATED.md"
     }
   ],

@@ -27,15 +27,15 @@ Keep these top-level fields:
     "source_reference": "section 4"
   },
   "paths": {
-    "plan": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/PLAN.md",
-    "ticket": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/TICKET.md",
-    "notes": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/notes.md",
-    "reviewer_guide": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/REVIEWERS_GUIDE.md",
-    "launch_manifest": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/launch_manifest.json",
-    "run_record": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/run.json",
-    "results": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/RESULTS.md",
+    "plan": "experiments/gm/gm-p13-schedule-screen/PLAN.md",
+    "ticket": "experiments/gm/gm-p13-schedule-screen/TICKET.md",
+    "notes": "experiments/gm/gm-p13-schedule-screen/notes.md",
+    "reviewer_guide": "experiments/gm/gm-p13-schedule-screen/REVIEWERS_GUIDE.md",
+    "launch_manifest": "experiments/gm/gm-p13-schedule-screen/launch_manifest.json",
+    "run_record": "experiments/gm/gm-p13-schedule-screen/run.json",
+    "results": "experiments/gm/gm-p13-schedule-screen/RESULTS.md",
     "consolidated_results": "plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md",
-    "decision": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/DECISION.md"
+    "decision": "experiments/gm/gm-p13-schedule-screen/DECISION.md"
   },
   "reviews": [],
   "harvest": {
@@ -110,7 +110,7 @@ has produced evidence, and submission requires it:
   "command": "pytest GM/tests/test_incumbent_configuration_parity.py",
   "hostname": "amilan004",
   "pbs_job_id": "46685.pbshpc",
-  "evidence_path": "plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/logs/checks/parity.log"
+  "evidence_path": "experiments/gm/gm-p13-schedule-screen/logs/checks/parity.log"
 }
 ```
 
@@ -234,16 +234,16 @@ never derives or changes its scientific cells.
   "unit_id": "gm-p13-schedule-screen",
   "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
   "repository_profile_path": "/home/scai/phd/aiz228171/skills/research-workflow/references/profiles/esdm.json",
-  "experiment_directory": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen",
-  "task_json_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/task.json",
-  "approved_plan_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/PLAN.md",
+  "experiment_directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen",
+  "task_json_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/task.json",
+  "approved_plan_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/PLAN.md",
   "approved_plan_hash": "sha256:...",
   "implementation_commit": "...",
-  "run_record_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/run.json",
-  "receipt_directory": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/receipts",
+  "run_record_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/run.json",
+  "receipt_directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/receipts",
   "bookkeeping_paths": [
-    "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/run.json",
-    "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/receipts"
+    "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/run.json",
+    "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/receipts"
   ],
   "cells": [
     {
@@ -268,8 +268,8 @@ never derives or changes its scientific cells.
         "select": "1:ncpus=1:ngpus=1",
         "walltime": "12:00:00"
       },
-      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/logs/incumbent/results.json",
-      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/logs/incumbent/terminal.json",
+      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/logs/incumbent/results.json",
+      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/logs/incumbent/terminal.json",
       "execution_paths": [
         "/home/scai/phd/aiz228171/scratch/ESDM/GM/train_gm.py",
         "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
@@ -358,7 +358,7 @@ second scientific cell by accident.
   "schema_version": 3,
   "unit_id": "gm-p13-schedule-screen",
   "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
-  "launch_manifest_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/launch_manifest.json",
+  "launch_manifest_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/launch_manifest.json",
   "implementation_commit": "...",
   "submission_head": "...",
   "cells": {
@@ -389,14 +389,14 @@ second scientific cell by accident.
         "select": "1:ncpus=1:ngpus=1",
         "walltime": "12:00:00"
       },
-      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/logs/incumbent/results.json",
-      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/logs/incumbent/terminal.json",
+      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/logs/incumbent/results.json",
+      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/logs/incumbent/terminal.json",
       "execution_paths": [
         "/home/scai/phd/aiz228171/scratch/ESDM/GM/train_gm.py",
         "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
       ],
       "receipt": {
-        "directory": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units/gm-p13-schedule-screen/receipts",
+        "directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/gm-p13-schedule-screen/receipts",
         "queue_stdout_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qstat.stdout",
         "queue_stderr_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qstat.stderr",
         "qsub_stdout_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qsub.stdout",
@@ -536,7 +536,7 @@ Each profile contains:
   "track_id": "gm",
   "display_name": "Gradient-matching finalization",
   "source_paths": ["/home/scai/phd/aiz228171/scratch/ESDM/GM"],
-  "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/units",
+  "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm",
   "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md"
 }
 ```
