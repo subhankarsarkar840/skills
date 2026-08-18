@@ -46,8 +46,12 @@ The user will provide:
 ### Output Naming Convention
 
 ```
-plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
+plan_docs/deep_debug_{code_name}_{model_name}_{harness_name}_{date}.md
 ```
+
+The filename starts with `deep_debug_`, never with `Plan_`: files named
+`Plan_*` under `plan_docs/` are plans of record, and a debugging report must
+not be mistaken for one.
 
 | Token | Source | Example |
 |-------|--------|---------|
@@ -57,9 +61,9 @@ plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
 | `date` | ISO date | `2026-03-24` |
 
 **Examples:**
-- `plan_docs/Plan_esdm_v9_3_opus_claude-code_2026-03-24.md`
-- `plan_docs/Plan_esdm_v9_3_gpt-5.4_codex_2026-03-24.md`
-- `plan_docs/Plan_esdm_v9_3_gemini-2.5-pro_gemini-code-assist_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_opus_claude-code_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_gpt-5.4_codex_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_gemini-2.5-pro_gemini-code-assist_2026-03-24.md`
 
 If the user provides a custom output filename, use that instead.
 
@@ -115,7 +119,7 @@ While reading the code and logs in Phase 1, you will likely spot issues, antipat
 - Numerical instabilities (log-of-zero, division by small values, unclamped outputs)
 - Silent failures (code paths that never execute, dead parameters, unused loss terms)
 
-**The investigation philosophy is: user observations are ALWAYS addressed, but the agent's own expert analysis is equally valuable and should run in parallel. Think of it as: the user tells you where it hurts, but you also run a full checkup.**
+**The investigation philosophy: every user observation is always addressed, and the agent's own independent analysis runs in parallel with equal weight. The user reports the symptoms they can see; the agent must also examine the code for problems the user cannot see.**
 
 **The default sub-tasks (A, B, C, D below) are the baseline — they run broad, independent analysis regardless of what the user said. The user's observations ADD targeted investigation tracks on top of them, and also FOCUS the default tracks toward the user's concerns. But the defaults must NOT be narrowed to only the user's concerns — they should cast a wide net.**
 
@@ -256,7 +260,15 @@ Before writing any scripts, explicitly map each user observation **and each agen
 
 #### General Guidelines for Diagnostic Scripts
 
-- Save scripts to `debug_scripts/` directory
+- Choose the diagnostics directory in this order:
+  1. If the run under investigation belongs to a research-workflow unit, write
+     scripts to `<unit>/diagnostics/` and their outputs to
+     `<unit>/logs/diagnostics/` — the same convention skill `scout` uses.
+  2. Otherwise create a `diagnostics/` directory beside the log directory
+     under review, and keep outputs inside it.
+  Never create a top-level `debug_scripts/` directory. In the ESDM repository
+  that directory was deliberately removed on 2026-08-17, and the repository
+  contract forbids recreating it.
 - Name them descriptively: `diag_{code_version}_{what_it_checks}.py`
 - Each script should:
   - Import necessary functions from the main code
@@ -289,10 +301,12 @@ from `qstat -u $USER`. Writing the scripts on a login node is fine; running them
 is not.
 
 Run each diagnostic script in the project's environment, on a compute node. For
-this account that is typically:
+this account, in an interactive allocation, that is typically:
 ```bash
-conda activate ~/GraphWNO && python debug_scripts/<script_name>.py
+conda activate ~/GraphWNO && python <diagnostics_directory>/<script_name>.py
 ```
+In a batch script `conda` does not exist at all — call the environment's own
+interpreter, `$HOME/GraphWNO/bin/python`, as skill `pragya-compute` explains.
 Adapt the environment activation command to whatever the project uses. Never use
 `BGCN_torch` — that environment belonged to a retired machine and does not exist.
 
@@ -332,7 +346,7 @@ Prioritize solutions by: `(expected impact) / (implementation complexity)`
 
 Write the final research report as a markdown file. Use the user-provided filename or the default convention:
 ```
-plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
+plan_docs/deep_debug_{code_name}_{model_name}_{harness_name}_{date}.md
 ```
 
 **Report Structure:**
@@ -417,7 +431,10 @@ plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
 <!-- Suggested logging/print statements to add to the main code -->
 <!-- To make future logs more informative for the specific issues found -->
 
-## Part V: Future Research Directions
+## Part V: Future Research Directions (advisory only)
+<!-- Suggestions only. Choosing the research direction is the researcher's
+     decision; nothing in this section is a plan of record, and the report must
+     say so in its own words at the top of this part. -->
 <!-- Based on current project state, what are promising next steps? -->
 <!-- Consider both incremental improvements and architectural changes -->
 
@@ -432,7 +449,7 @@ plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
 
 ## Important Rules
 
-1. **Balance user-directed and agent-initiated investigation.** The user tells you where it hurts; you also run a full checkup. Every user observation must be explicitly addressed, AND the agent should independently explore issues the user didn't mention. Aim for roughly equal effort on both. The user may not know all the issues — that's why they called you.
+1. **Balance user-directed and agent-initiated investigation.** The user reports the symptoms they can see; the agent also performs a full independent examination of the code and logs. Every user observation must be explicitly addressed, AND the agent should independently explore issues the user did not mention, with roughly equal effort on both. The user may not know all the issues — that is the reason this skill was invoked.
 2. **Always show evidence.** Never claim an issue exists without pointing to specific log lines, code lines, or diagnostic outputs. This applies equally to user-observed and agent-discovered issues.
 3. **Be specific.** "The loss function has a bug" is useless. "Line 342: the MSE is computed on unnormalized targets but the model outputs normalized predictions" is useful.
 4. **Run code, don't guess.** If you're unsure about a numerical property, write a diagnostic script to check it. This is especially important for agent-initiated hypotheses — you need evidence before claiming a problem exists.
@@ -442,3 +459,15 @@ plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
 8. **Save everything.** All diagnostic scripts and their outputs should be persisted for reproducibility.
 9. **Respect the project environment, and the cluster's rules.** Use whatever environment setup the project requires (conda, venv, docker, etc.). On a shared HPC cluster, never execute a diagnostic script on a login node — see the guard in Phase 3.
 10. **Harness-agnostic execution.** Do not assume specific tool names or APIs. Use whatever read/search/execute capabilities your harness provides.
+11. **The report proposes; the researcher decides.** Findings and solutions are recommendations with evidence. The report never declares a scientific conclusion settled, never marks a research direction as chosen, and never edits a plan of record.
+
+---
+
+## Report Style
+
+The report and every chat response in this session are prose a human reads, so
+skill `response-readability` governs them: the outcome first, complete
+self-contained sentences, plain Indian academic English, and no informal
+register. A harness that cannot load skills by name must read
+`~/skills/response-readability/SKILL.md` directly — the rules are not optional
+just because the loading mechanism differs.
