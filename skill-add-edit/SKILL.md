@@ -87,7 +87,7 @@ Most of a skill is prose and is not pinned — edit freely. But
 | --- | --- |
 | Anything under `*/scripts/` or `*/git-hooks/` | `refresh_compatibility.sh`, then `tests/run_all.sh` |
 | `references/profiles/*.json` | same, and re-read the profile — it names real repository paths |
-| SKILL.md, references, templates | nothing |
+| SKILL.md, references, templates | `refresh_compatibility.sh` when convenient. Doctor does not enforce these hashes, so nothing breaks — but a stale pin is listed as drift by every later refresh until someone records it |
 
 ```bash
 bash ~/skills/research-workflow/scripts/refresh_compatibility.sh --dry-run
@@ -106,8 +106,13 @@ bash ~/skills/research-workflow/scripts/doctor.sh --mode global \
   --compatibility ~/skills/research-workflow/references/compatibility.json
 ```
 
-Doctor and the suites are bash, jq and git only. They compute nothing, so the
-login-node rule does not apply to them — unlike anything that runs `python3`.
+Doctor and the suites are bash, jq and git only, so the login-node rule does
+not apply to them — unlike anything that runs `python3`. Two suites still
+cannot pass on a login node: `test_terminal_marker.sh` and `test_submit_run.sh`
+execute the terminal-marker wrapper, and the wrapper refuses to run any command
+on a real login host by design. `run_all.sh` reports those two as SKIPPED
+there. After changing anything under `scripts/`, run the full suite once from a
+compute node.
 
 Doctor asserts only the skills named in its own manifest, so a skill outside
 that list can go missing from an agent directory without doctor noticing. The

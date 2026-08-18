@@ -19,9 +19,12 @@ evidence you need is missing, do not guess — say so with
 edited. You now complete the mandatory traversal the gate specifies, verify each
 frozen finding against real evidence, and may add new findings.
 
-The repository is mounted **read-only** and you must not modify it. Nothing
-executes on the login node; the Python interpreters are shadowed there
-deliberately, so a refusal is the system working, not a fault.
+The repository is available to read and **you must not modify it**. In this
+pass no mount enforces that: the caller brackets the gate with a repository
+integrity check, and a tree that changed voids the whole gate, your correct
+findings included. Nothing executes on the login node; the Python interpreters
+are shadowed there deliberately, so a refusal is the system working, not a
+fault.
 
 If a claim needs a script, write it into `$REVIEW_SCRATCH/diagnostics/<your
 letter>/` and submit it as a PBS job: check `qstat -u $USER` first, walltime
@@ -54,9 +57,9 @@ with a conclusion that does not follow (`PASS_WITH_FINDINGS` / `INTERPRETATION`
 ```
 
 **ID** encodes provenance and must never be reused or renumbered:
-`<reviewer><phase><number>` — reviewer `R` repo-reviewer (Claude), `G`
-gpt-5.6-sol, `K` kimi-k3; phase `B` blind, `E` exploration. So `G-B-03`,
-`R-E-01`.
+`<reviewer><phase><number>` — reviewer `R` repo-reviewer (Claude), `G` the GPT
+external (gpt-5.6-terra by default, gpt-5.6-sol for a critical review), `K`
+kimi-k3; phase `B` blind, `E` exploration. So `G-B-03`, `R-E-01`.
 
 **severity**
 - `BLOCKER` — proceeding produces an uninterpretable result or burns

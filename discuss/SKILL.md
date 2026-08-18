@@ -64,10 +64,11 @@ facilitator writes only inside a deliberation directory made with
 would be untracked changes and the snapshot would report drift the deliberation
 caused itself.
 
-This skill is **Claude-only**. It spawns an `Explore` subagent and declares
-`allowed-tools`, neither of which exists outside Claude Code, so it is
-deliberately absent from `~/skills/setup_global_agent_skills.sh` and Codex and
-Kimi do not see it.
+This skill is **Claude-only in function**: it spawns an `Explore` subagent and
+declares `allowed-tools`, neither of which exists outside Claude Code. The
+symlink mirror still lists the directory in every agent's skills directory, so
+Codex or Kimi may see the name — an agent that cannot spawn the analysts must
+not attempt the protocol.
 
 ## The protocol
 

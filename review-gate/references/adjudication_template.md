@@ -57,7 +57,8 @@ outstanding. A gate that hides its shortfall is worse than one that did not run.
 ## Adjudication
 
 Sorted by severity, then `agreement_count`. IDs are `<reviewer><phase><n>` —
-reviewer `R` repo-reviewer, `G` gpt-5.6-sol, `K` kimi-k3; phase `B` blind, `E`
+reviewer `R` repo-reviewer, `G` the GPT external (gpt-5.6-terra by default,
+gpt-5.6-sol for a critical review), `K` kimi-k3; phase `B` blind, `E`
 exploration. **Never renumber.** Rows raised by more than one reviewer are kept
 separately and clustered by `issue`, never merged.
 
@@ -110,8 +111,9 @@ visible rather than silent.
 
 ## Consultation — unattended mode
 
-The advisor is gpt-5.6-sol, the same model as reviewer G. **Its agreement with a
-G row is one source speaking twice and never adds to `agreement_count`.**
+The advisor is gpt-5.6-sol, the same model family as reviewer G — and the same
+model whenever G ran sol. **Its agreement with a G row is one family speaking
+twice and never adds to `agreement_count`.**
 
 | Question asked | Advisor position | Ruling before | Ruling after | Argument that changed it |
 | --- | --- | --- | --- | --- |

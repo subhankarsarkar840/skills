@@ -452,9 +452,14 @@ over time, and there is not yet enough data to draw any conclusion from it.
 
 ## Known weaknesses
 
-- **The reviewers run on a login node.** Compute nodes are air-gapped and the
-  externals need the network, so there is no alternative — fine for an agent,
-  and exactly why the sandbox exists to stop that agent executing anything there.
+- **The reviewers run on a login node.** That is allowed: a reviewer is an
+  agent, and agents on a login node are fine — what is banned is executing a
+  job there, which the interpreter shim and the PBS route exist to prevent.
+  The old justification "compute nodes are air-gapped" was wrong and was
+  corrected on 2026-08-06; compute nodes do reach the proxy. The reviewers
+  still run on the login node because a review session is long-lived
+  interactive work, and holding a PBS allocation for its whole duration would
+  spend a queue slot that a live experiment needs.
 - **`repo-reviewer` is not sandboxed.** A Claude subagent cannot be wrapped in
   bubblewrap, so its no-mutation guarantee is instruction plus the integrity
   bracket — detection, not prevention. The externals are better contained than
@@ -488,7 +493,6 @@ over time, and there is not yet enough data to draw any conclusion from it.
 - **Log truncation can hide a mid-run failure.** A G3 review must request a
   health scan explicitly rather than trusting an excerpt.
 
-
-  ## Style
+## Style
 
 Follow `response-readability` for every response in this session.
