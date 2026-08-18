@@ -77,11 +77,24 @@ def localize_equations(html_in: Path, html_out: Path, images_dir: Path) -> None:
             uniq_urls.append(u)
 
     url_to_local: dict[str, str] = {}
+    failed_urls: list[str] = []
     with ThreadPoolExecutor(max_workers=16) as ex:
         futures = [ex.submit(_download_one, i, u, images_dir) for i, u in enumerate(uniq_urls, 1)]
         for fut in as_completed(futures):
-            url, local, _ok = fut.result()
+            url, local, ok = fut.result()
             url_to_local[url] = local
+            if not ok:
+                failed_urls.append(url)
+
+    # A failed download leaves the remote URL in place, and a remote URL inside
+    # an EPUB will not render on an offline Kindle — so fail the build instead
+    # of shipping a book with invisible equations.
+    if failed_urls:
+        shown = "\n  ".join(failed_urls[:5])
+        raise RuntimeError(
+            f"{len(failed_urls)} of {len(uniq_urls)} equation downloads failed; "
+            f"first failures:\n  {shown}"
+        )
 
     # Replace only src attributes, not alt/title text.
     text = src_pat.sub(lambda m: f'src="{url_to_local.get(m.group(1), m.group(1))}"', text)

@@ -1,4 +1,4 @@
-description = "Deep-debug an ML model: reads logs + code, runs diagnostics, synthesises root causes, and writes a plan_docs/ report."
+description = "Explicit request only. Deep-debug an ML model: reads logs + code, runs diagnostics on a compute node, synthesises root causes, and writes an advisory plan_docs/deep_debug_*.md report."
 prompt = """
 You are the **MAIN debugging agent** orchestrating a deep analysis of a machine learning model that is not performing as expected. Your job is to systematically diagnose the root causes of poor model performance by reading logs, analyzing code, writing and running diagnostic scripts, and producing a comprehensive research report with evidence-backed findings and solutions.
 
@@ -32,8 +32,11 @@ The user will provide:
 ### Output Naming Convention
 
 ```
-plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
+plan_docs/deep_debug_{code_name}_{model_name}_{harness_name}_{date}.md
 ```
+
+The `deep_debug_` prefix is mandatory: a report named `Plan_*` would be
+mistaken for a plan of record, which this report is not — it is advisory.
 
 | Token | Source | Example |
 |-------|--------|---------|
@@ -43,9 +46,9 @@ plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
 | `date` | ISO date | `2026-03-24` |
 
 **Examples:**
-- `plan_docs/Plan_esdm_v9_3_opus_claude-code_2026-03-24.md`
-- `plan_docs/Plan_esdm_v9_3_gpt-5.4_codex_2026-03-24.md`
-- `plan_docs/Plan_esdm_v9_3_gemini-2.5-pro_gemini-cli_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_opus_claude-code_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_gpt-5.4_codex_2026-03-24.md`
+- `plan_docs/deep_debug_esdm_v9_3_gemini-2.5-pro_gemini-cli_2026-03-24.md`
 
 If the user provides a custom output filename, use that instead.
 
@@ -201,12 +204,16 @@ Write targeted diagnostic scripts based on Phase 2 findings. Both user-observati
 | *(agent noticed)* normalization before split | `diag_{ver}_data_leak.py` | Check if normalization stats include test data |
 
 **Script guidelines:**
-- Save to `debug_scripts/` directory
+- Save to the active experiment unit's `diagnostics/` directory when a unit is
+  live; otherwise to a `diagnostics/` directory beside the log directory.
+  Never create a top-level `debug_scripts/` directory.
 - Name: `diag_{code_version}_{what_it_checks}.py`
 - Include docstring: what observation motivated this, what it checks, how to interpret output
 - Use `matplotlib.use('Agg')` for non-interactive plots
 - Save diagnostic plots to the log directory under a `diagnostics/` subfolder
-- Run via: `conda activate ~/GraphWNO && python debug_scripts/<script_name>.py`
+- Run via `$HOME/GraphWNO/bin/python <diagnostics_dir>/<script_name>.py` inside
+  a PBS job — `conda activate` is unavailable in batch shells (see skill
+  `pragya-compute`)
 - **Never run a diagnostic script on a Param Pragya login node** — it gets the account
   banned. Check `hostname` first; if it contains `login`, get a compute node with
   `qsub` (or `ssh` into an allocation listed by `qstat -u $USER`) before running
@@ -244,7 +251,7 @@ Prioritize solutions by: `(expected impact) / (implementation complexity)`
 
 Write the final research report to:
 ```
-plan_docs/Plan_{code_name}_{model_name}_{harness_name}_{date}.md
+plan_docs/deep_debug_{code_name}_{model_name}_{harness_name}_{date}.md
 ```
 
 **Report Structure:**

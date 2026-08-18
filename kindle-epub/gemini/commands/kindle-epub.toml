@@ -12,6 +12,12 @@ Output properties:
 - Long code lines wrapped for narrow screens
 - Wide tables transformed into stacked card rows with column labels
 
+## Compute-node rule (Param Pragya) — check before every command below
+
+Every command in this guide runs Python, and running Python on a login node
+gets the account banned. Run `hostname` first; if it contains `login`, move to
+a compute node (see skill `pragya-compute`) before converting anything.
+
 ## One-Shot Command
 
 ```bash

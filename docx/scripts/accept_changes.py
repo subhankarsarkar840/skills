@@ -7,13 +7,16 @@ import argparse
 import logging
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 from office.soffice import get_soffice_env
 
 logger = logging.getLogger(__name__)
 
-LIBREOFFICE_PROFILE = "/tmp/libreoffice_docx_profile"
+# A private per-user profile directory. A profile in the shared /tmp could be
+# pre-created by another user of this machine with startup macros of their own.
+LIBREOFFICE_PROFILE = f"{Path.home()}/.cache/libreoffice_docx_profile"
 MACRO_DIR = f"{LIBREOFFICE_PROFILE}/user/basic/Standard"
 
 ACCEPT_CHANGES_MACRO = """<?xml version="1.0" encoding="UTF-8"?>
@@ -74,6 +77,17 @@ def accept_changes(
             env=get_soffice_env(),
         )
     except subprocess.TimeoutExpired:
+        # LibreOffice sometimes finishes the macro and then fails to exit, so a
+        # timeout is not automatically a failure — but it must be verified, not
+        # assumed. The output started as a plain copy of the input, so if the
+        # macro never ran, the tracked changes are still in it.
+        if _tracked_changes_remain(output_path):
+            output_path.unlink(missing_ok=True)
+            return (
+                None,
+                "Error: LibreOffice timed out and the output still contained "
+                f"tracked changes; removed the unconverted copy: {output_file}",
+            )
         return (
             None,
             f"Successfully accepted all tracked changes: {input_file} -> {output_file}",
@@ -86,6 +100,21 @@ def accept_changes(
         None,
         f"Successfully accepted all tracked changes: {input_file} -> {output_file}",
     )
+
+
+def _tracked_changes_remain(docx_path: Path) -> bool:
+    """True when the document still holds tracked insertions or deletions.
+
+    A document LibreOffice never finished writing also counts as "remaining":
+    an unreadable package must not be reported as a successful conversion.
+    """
+    try:
+        with zipfile.ZipFile(docx_path) as zf:
+            with zf.open("word/document.xml") as f:
+                document_xml = f.read()
+    except Exception:
+        return True
+    return b"<w:ins " in document_xml or b"<w:del " in document_xml
 
 
 def _setup_libreoffice_macro() -> bool:

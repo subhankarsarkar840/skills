@@ -4,7 +4,7 @@ prompt = """
 
 ## Overview
 
-This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript libraries, and detailed examples, see REFERENCE.md. If you need to fill out a PDF form, read FORMS.md and follow its instructions.
+This guide covers essential PDF processing operations using Python libraries and command-line tools. The canonical authority for this machine is `~/skills/pdf/SKILL.md` — read it for the installed toolchain, and follow it wherever the two differ.
 
 ## Quick Start
 
@@ -21,17 +21,20 @@ for page in reader.pages:
     text += page.extract_text()
 ```
 
-### Markdown to PDF Conversion (pandoc + xelatex)
+### Markdown to PDF Conversion (pandoc + typst preferred)
 
-Use this for `.md` to `.pdf` generation.
+Use this for `.md` to `.pdf` generation. Prefer the lightweight pandoc + Typst
+path on this machine, matching `~/skills/pdf/SKILL.md`.
 
 ```bash
 # Standard conversion
-pandoc input.md -o output.pdf --pdf-engine=xelatex
-
-# Denser layout to reduce page count
-pandoc input.md -o output.pdf --pdf-engine=xelatex -V geometry:margin=0.45in
+pandoc input.md --from markdown+tex_math_dollars --pdf-engine=typst -V fontsize=10pt -o output.pdf
 ```
+
+If Typst rejects a template variable such as `margin`, rerun without that
+variable — Pandoc's Typst template support differs from LaTeX's `geometry`
+variables. `xelatex` is also installed and remains a fallback:
+`pandoc input.md -o output.pdf --pdf-engine=xelatex`.
 
 ---
 
@@ -322,16 +325,15 @@ with open("encrypted.pdf", "wb") as output:
 | Extract text | pdfplumber | `page.extract_text()` |
 | Extract tables | pdfplumber | `page.extract_tables()` |
 | Create PDFs | reportlab | Canvas or Platypus |
-| Convert Markdown to PDF | pandoc + xelatex | `pandoc input.md -o output.pdf --pdf-engine=xelatex` |
+| Convert Markdown to PDF | pandoc + typst | `pandoc input.md --from markdown+tex_math_dollars --pdf-engine=typst -o output.pdf` |
 | Command line merge | qpdf | `qpdf --empty --pages ...` |
 | OCR scanned PDFs | pytesseract | Convert to image first |
-| Fill PDF forms | pdf-lib or pypdf (see FORMS.md) | See FORMS.md |
+| Fill PDF forms | pypdf | `reader.get_fields()` to inspect, `writer.update_page_form_field_values()` to fill |
 
 ## Next Steps
 
-- For advanced pypdfium2 usage, see REFERENCE.md
-- For JavaScript libraries (pdf-lib), see REFERENCE.md
-- If you need to fill out a PDF form, follow the instructions in FORMS.md
-- For troubleshooting guides, see REFERENCE.md
+- The canonical, machine-specific guidance — installed versions, the poppler
+  replacements, the OCR pipeline — is `~/skills/pdf/SKILL.md`. Prefer it over
+  this quick guide whenever the two differ.
 
 """

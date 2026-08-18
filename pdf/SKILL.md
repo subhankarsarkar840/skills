@@ -63,7 +63,8 @@ on PATH already, so they work from any shell without activating the env.
 
 **Poppler is NOT installed, and do not try to install it.** It is conda-only,
 and the two constraints cannot both be met — conda solves are banned on the
-login node, and compute nodes are air-gapped so they cannot download. Use these
+login node, and installs on compute nodes are banned by the global contract
+(they do reach the proxy; the ban is discipline, not connectivity). Use these
 instead; all three are already present:
 
 | Instead of | Use |

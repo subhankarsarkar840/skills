@@ -264,8 +264,9 @@ wrapper is what makes it resolve.
 Two gaps to plan around:
 
 - **Poppler is not installed and is not worth installing** — it is conda-only,
-  and conda solves are banned on the login node while compute nodes are
-  air-gapped. Replace the `pdftoppm` calls in this skill with the `pypdfium2`
+  and conda solves are banned on the login node while installs on compute nodes
+  are banned by the global contract (they do reach the proxy; the ban is
+  discipline). Replace the `pdftoppm` calls in this skill with the `pypdfium2`
   CLI or PyMuPDF's `page.get_pixmap()`.
 - **`pptxgenjs` is installed, but pinned to 3.12.0 — do not upgrade it.**
   Version 4.0.1 is installed-broken on this Node 22: its `loadNodeDeps` helper

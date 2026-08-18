@@ -47,6 +47,17 @@ def unpack(
     if suffix not in {".docx", ".pptx", ".xlsx"}:
         return None, f"Error: {input_file} must be a .docx, .pptx, or .xlsx file"
 
+    # Extracting into a directory that already has contents would silently mix
+    # stale files from an earlier unpack with the new package's files.
+    if output_path.exists():
+        if not output_path.is_dir():
+            return None, f"Error: {output_directory} exists and is not a directory"
+        if any(output_path.iterdir()):
+            return None, (
+                f"Error: {output_directory} already exists and is not empty; "
+                "choose a fresh directory"
+            )
+
     try:
         output_path.mkdir(parents=True, exist_ok=True)
 

@@ -17,7 +17,6 @@ Usage:
 import os
 import socket
 import subprocess
-import tempfile
 from pathlib import Path
 
 
@@ -38,7 +37,11 @@ def run_soffice(args: list[str], **kwargs) -> subprocess.CompletedProcess:
 
 
 
-_SHIM_SO = Path(tempfile.gettempdir()) / "lo_socket_shim.so"
+# The shim is built in a private per-user directory. Building it in the shared
+# /tmp would let any other user of this machine pre-create the .so and have it
+# injected into LibreOffice through LD_PRELOAD.
+_SHIM_DIR = Path.home() / ".cache" / "office-shim"
+_SHIM_SO = _SHIM_DIR / "lo_socket_shim.so"
 
 
 def _needs_shim() -> bool:
@@ -51,10 +54,18 @@ def _needs_shim() -> bool:
 
 
 def _ensure_shim() -> Path:
+    _SHIM_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+
     if _SHIM_SO.exists():
+        shim_stat = _SHIM_SO.stat()
+        if shim_stat.st_uid != os.getuid() or shim_stat.st_mode & 0o022:
+            raise RuntimeError(
+                f"refusing to LD_PRELOAD {_SHIM_SO}: it is not owned by this "
+                "user or is writable by others — delete it and rerun"
+            )
         return _SHIM_SO
 
-    src = Path(tempfile.gettempdir()) / "lo_socket_shim.c"
+    src = _SHIM_DIR / "lo_socket_shim.c"
     src.write_text(_SHIM_SOURCE)
     subprocess.run(
         ["gcc", "-shared", "-fPIC", "-o", str(_SHIM_SO), str(src), "-ldl"],

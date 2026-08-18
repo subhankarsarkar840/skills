@@ -12,3 +12,9 @@ This extension provides the `/kindle-epub` command for converting Markdown to Ki
 ```
 /kindle-epub <input.md> [output.kindle.epub]
 ```
+
+**Compute-node rule (Param Pragya):** the converter runs Python and pandoc, so
+it must never run on a login node — that gets the account banned. Check
+`hostname` first; if it contains `login`, run the conversion from a compute
+node instead (see skill `pragya-compute`).
+

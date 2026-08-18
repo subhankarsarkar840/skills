@@ -38,20 +38,24 @@ def pack(
     if suffix not in {".docx", ".pptx", ".xlsx"}:
         return None, f"Error: {output_file} must be a .docx, .pptx, or .xlsx file"
 
-    if validate and original_file:
-        original_path = Path(original_file)
-        if original_path.exists():
-            success, output = _run_validation(
-                input_dir, original_path, suffix, infer_author_func
-            )
-            if output:
-                print(output)
-            if not success:
-                return None, f"Error: Validation failed for {input_dir}"
-
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_content_dir = Path(temp_dir) / "content"
         shutil.copytree(input_dir, temp_content_dir)
+
+        # Validation (with auto-repair) runs on the temporary copy, never on the
+        # caller's directory: repair() rewrites files in place, and a function
+        # named pack must not mutate its input. The repaired bytes still reach
+        # the output, because the archive is built from this copy.
+        if validate and original_file:
+            original_path = Path(original_file)
+            if original_path.exists():
+                success, output = _run_validation(
+                    temp_content_dir, original_path, suffix, infer_author_func
+                )
+                if output:
+                    print(output)
+                if not success:
+                    return None, f"Error: Validation failed for {input_dir}"
 
         for pattern in ["*.xml", "*.rels"]:
             for xml_file in temp_content_dir.rglob(pattern):
