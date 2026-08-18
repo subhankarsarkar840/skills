@@ -210,6 +210,14 @@ request fewer than 8 GPUs, so two co-scheduled jobs both land on device 0 and
 OOM-collide. Any script requesting 1–7 GPUs must pick its device by most-free
 memory with a headroom gate rather than trusting device 0.
 
+**Research-workflow interaction — currently an open question.** A
+research-workflow launch-manifest cell records exactly one command and becomes
+exactly one PBS job, so packing several arms into one job under that workflow
+needs a reviewed adapter script as the cell's command, and no such adapter
+exists yet. The question is recorded beside the run-record schema in
+`research-workflow/references/schemas.md` and is to be decided at the first
+submission pilot.
+
 **Dead-node hazard.** Some nodes advertise as free but refuse ssh. Check
 reachability before relying on an allocation; `qalter` can repin a queued job
 without breaking an `afterok` dependency.

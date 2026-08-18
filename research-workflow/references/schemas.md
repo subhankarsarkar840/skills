@@ -477,6 +477,15 @@ Selecting GPUs by free memory is deliberately **not** expressible here. It needs
 loop, and a loop is a program; if it becomes necessary it belongs in reviewed adapter code
 invoked by the wrapper, parameterised by the manifest — not as manifest-supplied shell.
 
+**Open question — decide at the first submission pilot.** `pragya-compute` says to pack
+up to eight independent runs into one 8-GPU job, because queue slots are the scarce
+resource. A manifest cell records exactly one command and becomes exactly one PBS job, so
+a six-arm matrix spends six queue slots. The two rules pull against each other. The
+candidate resolution is a reviewed pack adapter — one cell whose recorded command is an
+adapter script that launches the arms on their own GPUs — but no such adapter exists yet.
+Neither rule may win by silent default: decide this, and record the decision, when the
+first multi-arm unit reaches Stage D.
+
 The helper never writes `task.json`. A multi-cell matrix calls it once per cell, and the
 unit stays `RUN_READY` throughout; the workflow sets `RUNNING` once, after the last cell
 has a durable outcome.
