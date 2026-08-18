@@ -1,0 +1,73 @@
+# ~/skills — the global agent-skills system, on one page
+
+This file is a map for a reader returning after a break. Procedures live in
+the skills themselves; this page only says what exists and how the pieces
+connect.
+
+## The shape of the system
+
+Every skill is a directory `~/skills/<name>/` holding a `SKILL.md`, plus
+whatever `scripts/`, `references/`, `assets/` or `tests/` it needs. `~/skills`
+is a git repository, and it is the only copy of every skill: each agent
+(Claude Code, Codex, Kimi Code, OpenCode, and the two rotation Claude
+profiles) sees the same directories through symlinks that
+`sync_skill_links.sh` maintains from a Claude Code `SessionStart` hook.
+Editing a skill therefore means editing it here, and only here — there is no
+second copy to keep in step. The full procedure, including the hash-refresh
+cases, is in skill `skill-add-edit`.
+
+Two scripts live beside the skills. `sync_skill_links.sh` is current and owns
+the symlink mirror. `setup_global_agent_skills.sh` is the legacy installer: its
+skill-linking role is superseded by the sync script and its hardcoded skill
+list is stale, but it still owns three one-time configuration duties nothing
+else covers — the OpenCode configuration file, the Copilot instruction
+settings, and the Gemini extension links. Do not run it casually.
+
+One research skill is deliberately not here: `krr-cmmd-math` lives inside the
+ESDM repository at `ESDM/.claude/skills/`, because it is that repository's own
+kernel notation.
+
+## The skill families
+
+| Family | Skills | Role |
+| --- | --- | --- |
+| Front door | `research-workflow` | Reconstructs a unit from repository records, routes to one next action, and owns the submission machinery. |
+| Writing contracts | `response-readability`, `code-readability`, `experiment-record` | How prose, code, and results records must be written. |
+| Compute | `pragya-compute` | Everything about running on Param Pragya safely. |
+| Governance, explicit-only | `review-gate`, `discuss`, `autonomous-campaign`, `deep-debug` | Loaded only when the researcher names them; never on the agent's own initiative. |
+| Researcher-invoked helpers | `scout`, `teach`, `grill`, `plan-comprehension`, `code-comprehension` | Bounded diagnosis and teaching; none of them changes task state. |
+| System maintenance | `skill-add-edit` | How to change this system itself. |
+| Documents and machine fixes | `pdf`, `docx`, `pptx`, `kindle-epub`, and the three glibc-fix skills | Vendored or machine-specific; low coupling to the research system. |
+
+Three agent definitions in `~/.claude/agents/` serve the governance layer:
+`advisor` is a GPT-5.6-sol second opinion that argues and never decides, while
+`repo-reviewer` and `external-explorer` exist only to serve `review-gate`.
+
+## The verification loop
+
+| Tool | What it does | When to run it |
+| --- | --- | --- |
+| `research-workflow/scripts/doctor.sh --mode global` | Reports on manifest shape, profile and script hashes, discovery symlinks, and the boot lines in every instruction file. Read-only. | Any time. |
+| `research-workflow/scripts/refresh_compatibility.sh` | Records the bytes on disk as the new pinned hashes, after showing the drift for review. It verifies nothing. | After editing any pinned file. |
+| `research-workflow/tests/run_all.sh` | Runs the behavioural regression suites for the workflow scripts. Two suites execute the terminal-marker wrapper and are skipped on a login node. | After editing anything under `scripts/`. |
+
+Doctor enforces hashes only where silent drift is dangerous: scripts, git
+hooks, and repository profiles. Prose files keep informational pins that a
+refresh keeps truthful.
+
+## Where research state lives
+
+The skills hold no research state. A track's durable records live in its own
+repository: the plan of record, reviews and `RESULTS_CONSOLIDATED.md` under
+`plan_docs/`, and per-unit runtime state under the profile's `unit_root`
+(`experiments/<track_id>/units/` in ESDM). The two repository profiles,
+`research-workflow/references/profiles/esdm.json` and `pipe.json`, are the
+path authority for this. `submission_approval` in each profile is the
+researcher's standing consent to submit jobs at all; both are still
+`pending_first_manual_pilot`.
+
+## Standing rules, repeated so they are never in only one place
+
+Never run compute on a Param Pragya login node. Review gates run only when the
+researcher asks for one. The researcher owns every scientific decision.
+gpt-5.6-sol never runs above reasoning effort `high`.

@@ -24,6 +24,11 @@
       "required": true
     },
     {
+      "id": "claude-tertiary",
+      "path": "/home/scai/phd/aiz228171/.claude-2nd-alternative-account/skills",
+      "required": true
+    },
+    {
       "id": "kimi-code",
       "path": "/home/scai/phd/aiz228171/.kimi-code/skills",
       "required": true
@@ -49,13 +54,13 @@
     {
       "name": "review-gate",
       "skill_file": "review-gate/SKILL.md",
-      "sha256": "0d22d3093d5ba8a34f813363c2b6fb30fd697b8623541bed412dc35cf5c0f4ad",
+      "sha256": "ea159780cfc74fafca38147c76044ce3ce3aa6ef9543f4dba99010a15a802c9a",
       "required": true
     },
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "3719dd188288634002afc68bacf0f8c12b9092f2c6f1c43f8e32a6eef34a7e99",
+      "sha256": "99cc24ef11ae2f40aa112071e8a73a8927a728c5fc0ff1052f1c4f688d57a368",
       "required": true
     },
     {
@@ -67,7 +72,7 @@
     {
       "name": "deep-debug",
       "skill_file": "deep-debug/SKILL.md",
-      "sha256": "c3cfa37a7bb54cf4ece46926246a3cc3c8531c882a943070138d218d26b66921",
+      "sha256": "f6cadfb2de147a5b6d129a8794d515072dcf79bd086a2e6dd2e091c73033d248",
       "required": false
     },
     {
@@ -79,7 +84,7 @@
     {
       "name": "discuss",
       "skill_file": "discuss/SKILL.md",
-      "sha256": "10620cbd2a870dd99cc520fa47604895e0da2fe4cb9541143c7756d47e783a73",
+      "sha256": "3329ee8e331ee73c93b783e37753fe50b1824073eff342dc03d90e6bfe0f4928",
       "required": false
     },
     {
@@ -115,7 +120,7 @@
     {
       "name": "response-readability",
       "skill_file": "response-readability/SKILL.md",
-      "sha256": "cfeb649ae0038c89e883662dfa0efb41a04a320bcf3ab8a4d510abfee4e755ad",
+      "sha256": "5f89f105e65bdf514663c02230dd396ebc17e6b22af27f1a1e3249e9d8841093",
       "required": true
     }
   ],
@@ -275,7 +280,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "fe826c6c8a7c06d7becb3643b5d76fde7397721ffbd7057abdef4a8f2f9d08a7",
+      "sha256": "d49b4c088b737cc6db3a7f0e282741a732f1bca9018a133a64306c452357ed3d",
       "required": true
     },
     {
