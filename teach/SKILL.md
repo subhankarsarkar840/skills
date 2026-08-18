@@ -26,6 +26,10 @@ guess which of several topics was meant.
 3. **Anchor every screen to a concrete example.** A specific tensor with its shape, a
    specific file and line, a specific number from a real record. An abstract screen with
    no anchor is not finished.
+   When the thing being taught has **not produced output yet** — a planned experiment, a
+   wave, a run matrix — the anchor is a worked table in the shape its real output will
+   take, with real values plain and invented ones in `[square brackets]`. See
+   `response-readability`, "Illustrative tables".
 4. **Name the notation once, then reuse it.** Define every symbol and its shape the first
    time it appears. For kernel mathematics use the repository's own math skill when it
    provides one.

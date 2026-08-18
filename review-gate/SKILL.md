@@ -487,3 +487,8 @@ over time, and there is not yet enough data to draw any conclusion from it.
   is answered.
 - **Log truncation can hide a mid-run failure.** A G3 review must request a
   health scan explicitly rather than trusting an excerpt.
+
+
+  ## Style
+
+Follow `response-readability` for every response in this session.

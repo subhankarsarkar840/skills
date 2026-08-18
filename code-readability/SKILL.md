@@ -129,7 +129,9 @@ Turn the task into something verifiable, and state the plan before starting:
 
 In chat, never as a file in the repository. Do not create walkthrough,
 readability-report, or implementation-summary files unless explicitly asked.
-Provide:
+
+This report is prose, so skill `response-readability` governs how it is written —
+including the tired-ADHD-reader target and the plain-Indian-English rule. Provide:
 
 1. the outcome;
 2. the code-reading order with file and line links;

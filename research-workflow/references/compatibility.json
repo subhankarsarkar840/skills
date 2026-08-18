@@ -61,7 +61,7 @@
     {
       "name": "experiment-record",
       "skill_file": "experiment-record/SKILL.md",
-      "sha256": "3f43bb56b9668a38f39cb386d480f2526527025f9427b8f7d2ae1e543fab1260",
+      "sha256": "c1213e779d7bba777cdf3de1cd1b8cdc2300fe26c7ada8936bf5deba9e23fcb1",
       "required": true
     },
     {
@@ -91,7 +91,7 @@
     {
       "name": "teach",
       "skill_file": "teach/SKILL.md",
-      "sha256": "7ebcd530edee92085b70042d4518fdcf03a3330ec2b3c94a0cb4a94d65b9f169",
+      "sha256": "c059786f0e3f51ea60ca1b584333d8c68e0b65bb0c4a3d6b876eb1992389a39a",
       "required": true
     },
     {
@@ -109,13 +109,13 @@
     {
       "name": "plan-comprehension",
       "skill_file": "plan-comprehension/SKILL.md",
-      "sha256": "5a0c9eb8a2573327ff0a268d203cfe34fd39d7c259bc80d7925f6877660c35e1",
+      "sha256": "1bf3a299388c45f859dc0f576cee3791ea6e669f5a862bbe839b2ba77dd54036",
       "required": true
     },
     {
       "name": "response-readability",
       "skill_file": "response-readability/SKILL.md",
-      "sha256": "ef7d69091724c34f4aa4f1332ba1a4def41809a73ea36b69f8057a14ec6ec677",
+      "sha256": "cfeb649ae0038c89e883662dfa0efb41a04a320bcf3ab8a4d510abfee4e755ad",
       "required": true
     }
   ],
@@ -123,7 +123,7 @@
     {
       "id": "esdm",
       "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "3239bd3fdf73f81ed6e8764d57560b7fe77c65e4e99b706ac51694eb55902ae6",
+      "sha256": "3d2cfc688e70b592d20fdd9b07e73637c8eb03e44d4fc2c9332ad6b44c9d7750",
       "required": true
     },
     {
@@ -203,7 +203,7 @@
     {
       "id": "research-workflow-assets-templates-PLAN.md",
       "path": "research-workflow/assets/templates/PLAN.md",
-      "sha256": "ae2590247b31432f8dc2772ffb7dc65a9238e07ff7e1c8a8bc686e5e43cc2f2d",
+      "sha256": "e72960b63b209a989021ba05a47f2e9a4491612b9a45c3b6736f7eb7e12087dc",
       "required": true
     },
     {
@@ -275,7 +275,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "251a76e0909d2c9ab3275ecf179951e2ec6586b7c40c64a0e08f7b328f0d7994",
+      "sha256": "fe826c6c8a7c06d7becb3643b5d76fde7397721ffbd7057abdef4a8f2f9d08a7",
       "required": true
     },
     {

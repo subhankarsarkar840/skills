@@ -26,6 +26,11 @@ One screen per question, in this order. Stop after each.
 3. **Invariants.** What is held constant: baseline, split, metric, seeds, budget. Name
    what is *not* held constant and why that is safe.
 4. **Run matrix.** Every cell, what distinguishes it, and what it costs.
+
+   Render the run matrix as a **worked table in the shape the real output will take**,
+   not as prose. Take the column headings from the artifact the run actually writes.
+   Mark real values plain and invented ones in `[square brackets]`, with a legend line
+   above the table. Full rules: `response-readability`, "Illustrative tables".
 5. **Decision rule.** The threshold, the comparison, and the exact number that separates
    supported from refuted. If the plan does not contain one, say so — that is the finding.
 6. **Preregistered branches.** What each outcome licenses next, and which outcomes the

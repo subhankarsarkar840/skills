@@ -62,6 +62,12 @@ Do not write phrases such as "this suggests," "the likely cause," or "therefore 
 method" in a provisional record. A negative, invalid, or incomplete run still requires
 a record.
 
+**Never put an illustrative or bracketed-placeholder table in a results record.**
+`response-readability` requires worked example tables when *planning* or *explaining* an
+experiment. A record is neither. Every number here is a measurement that was taken. A
+cell with no measurement is reported as failed, incomplete, cancelled, unknown or
+missing — never filled with a plausible value, and never bracketed as illustrative.
+
 ## Final route: researcher-confirmed decision
 
 Use this route once the researcher has confirmed the decision. If a G3 record exists,

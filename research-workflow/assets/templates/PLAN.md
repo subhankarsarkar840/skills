@@ -48,6 +48,16 @@ __IMPLEMENTATION_AND_PROTOCOL__
 | --- | --- | --- | --- | --- |
 | __CELL_ID__ | __TREATMENT__ | __SEED__ | __BUDGET__ | __PATH__ |
 
+## Expected results shape
+
+One worked table in the shape this unit's real output will take, so the reader knows
+what a finished run looks like before it runs. Column headings come from the artifact
+the run actually writes. Real values plain, invented values in `[square brackets]`,
+legend line above the table. This shows the shape and is never a prediction. See
+`response-readability`, "Illustrative tables".
+
+__EXPECTED_RESULTS_TABLE__
+
 ## Checks before submission
 
 | Check | Exact command | Required evidence |
