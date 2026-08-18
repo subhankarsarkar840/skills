@@ -9,13 +9,16 @@
 # PATH, because nothing in a review may execute on a login node. The modes
 # differ only in what they do to the repository:
 #
-#   blind     bubblewrap, repository replaced by an empty directory. Used for
-#             the G1 blind pass: a reviewer told to answer from the plan alone
-#             then cannot do otherwise, because there is no tree to read. The
-#             boundary is a mount, not an instruction.
+#   blind     bubblewrap, repository replaced by an empty directory, and the
+#             rest of the filesystem read-only except scratch and the CLI state
+#             directories. Used for the G1 blind pass: a reviewer told to answer
+#             from the plan alone then cannot do otherwise, because there is no
+#             tree to read. The boundary is a mount, not an instruction.
 #
-#   readonly  bubblewrap, repository mounted read-only. Used by the advisor,
-#             which reads and argues but never needs to run anything.
+#   readonly  bubblewrap, repository and the rest of the filesystem read-only,
+#             with only scratch and the CLI state directories writable. Used by
+#             the advisor, which reads and argues but never needs to run
+#             anything.
 #
 #   open      no bubblewrap; the PATH shim only. Used for the exploration pass.
 #             PBS authenticates with a setuid helper and setuid is ignored
@@ -132,23 +135,36 @@ fi
 
 # ------------------------------------------------------ bubblewrap modes only
 
-# Start from an ordinary view of the machine. This is not a hole: we run
-# unprivileged, so normal file permissions already make /usr, /etc and every
-# other user's data unwritable. Binding the root read-only instead would freeze
-# the mount points and prevent the repository mount below.
+# The root is mounted read-only. File permissions already protect /usr, /etc
+# and other users' data, but they do not protect this user's own home — and the
+# integrity bracket only watches the repository, so a writable root would let a
+# wrapped reviewer modify ~/skills, other repositories, or dotfiles without
+# detection. Writable pinholes are then opened for exactly what a reviewer
+# needs: the scratch directory (already TMPDIR), and the state directories the
+# external CLIs write their sessions into. Later mounts stack over the
+# read-only root — verified 2026-08-18 on login01: a home write is refused with
+# "Read-only file system" while every pinhole works.
 #
 # --dev is required: without it git cannot open /dev/null and fails immediately.
 # --proc is deliberately absent; nothing here unshares the PID namespace, so the
 # host /proc coming through the root bind is correct.
 sandbox_arguments=(
-    --bind / /
+    --ro-bind / /
     --dev /dev
     --die-with-parent
     --setenv PATH "$shim_directory:$PATH"
+    --bind "$scratch_resolved" "$scratch_resolved"
 )
 
+for cli_state_directory in "$HOME/.codex" "$HOME/.kimi-code"; do
+    if [ -d "$cli_state_directory" ]; then
+        sandbox_arguments+=(--bind "$cli_state_directory" "$cli_state_directory")
+    fi
+done
+
 # The blind pass replaces the repository with an empty directory; `readonly`
-# mounts it read-only. This one line is the entire difference between them.
+# mounts it read-only. The repository mount comes last so it wins over every
+# other mount above it.
 if [ "$MODE" = "blind" ]; then
     sandbox_arguments+=(--tmpfs "$REPO")
 else

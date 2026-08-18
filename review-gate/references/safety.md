@@ -30,11 +30,11 @@ export REVIEW_SCRATCH=$(mktemp -d /tmp/review-gate.XXXXXX)
 bash ~/skills/review-gate/scripts/review_sandbox.sh <blind|readonly|open> -- <command> ...
 ```
 
-| Mode | Repository | bubblewrap | PBS | Used by |
-| --- | --- | --- | --- | --- |
-| `blind` | replaced by an empty directory | yes | no | the G1 blind pass |
-| `readonly` | mounted read-only | yes | no | the advisor |
-| `open` | ordinary | no | **yes** | the exploration pass |
+| Mode | Repository | Rest of the filesystem | bubblewrap | PBS | Used by |
+| --- | --- | --- | --- | --- | --- |
+| `blind` | replaced by an empty directory | read-only; scratch and CLI state dirs writable | yes | no | the G1 blind pass |
+| `readonly` | mounted read-only | read-only; scratch and CLI state dirs writable | yes | no | the advisor |
+| `open` | ordinary | ordinary | no | **yes** | the exploration pass |
 
 **Every mode shadows the Python interpreters** with refusing stubs placed first
 on `PATH`. That is the one protection all three share, and `qsub` is
@@ -67,12 +67,16 @@ keeps `qsub`.
 Record `sandbox: blind | readonly | open` per reviewer, so a future reader knows
 which containment was in force.
 
-### Verified 2026-07-31 on `login01`
+### Verified 2026-07-31 on `login01`, re-verified 2026-08-18
 
 bubblewrap 0.4.1, non-setuid, `max_user_namespaces` 2060915. Namespace creation
 succeeds; a write to a `--ro-bind` path is refused with `Read-only file system`;
 `blind` yields an empty repository listing; `open` reaches PBS and keeps the
-shim first on `PATH`.
+shim first on `PATH`. Since 2026-08-18 the two bubblewrap modes mount the whole
+root read-only, not just the repository: a write to the home directory is
+refused too, and only the scratch directory and the `~/.codex` / `~/.kimi-code`
+state directories stay writable, through explicit binds. All four probes were
+re-run on that date and behaved as stated.
 
 Re-verify after a kernel or bubblewrap upgrade. If the namespace cannot be
 created, **the blind pass cannot run as designed** — either drop to Claude
