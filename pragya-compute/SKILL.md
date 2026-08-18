@@ -208,7 +208,9 @@ independent experiment arms that the plan allows to run in parallel.
 **Sub-node hazard.** PBS does **not** set `CUDA_VISIBLE_DEVICES` for jobs that
 request fewer than 8 GPUs, so two co-scheduled jobs both land on device 0 and
 OOM-collide. Any script requesting 1–7 GPUs must pick its device by most-free
-memory with a headroom gate rather than trusting device 0.
+memory with a headroom gate rather than trusting device 0. The research-workflow
+submission helper emits this pick automatically into its generated PBS scripts
+(since 2026-08-18); hand-written scripts must still do it themselves.
 
 **Research-workflow interaction — currently an open question.** A
 research-workflow launch-manifest cell records exactly one command and becomes
@@ -241,6 +243,8 @@ create or reinstall `BGCN_torch` — that env belongs to the retired machine.
 
 Anything expected to run more than a few minutes goes in a named tmux session so
 it survives agent restarts. A plain background process dies with the session.
+This runs **inside the interactive allocation on the compute node** — never on
+the login shell, because the command inside the session is Python.
 
 ```bash
 tmux new-session -d -s <job_name> \

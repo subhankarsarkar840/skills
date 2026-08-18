@@ -60,7 +60,7 @@
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "99cc24ef11ae2f40aa112071e8a73a8927a728c5fc0ff1052f1c4f688d57a368",
+      "sha256": "473e6d8e3db58aacb2b55dc8b84e450e941189486ebc9588b542ad157d3c9958",
       "required": true
     },
     {
@@ -184,7 +184,7 @@
     {
       "id": "research-workflow-assets-templates-EXPERIMENT.md",
       "path": "research-workflow/assets/templates/EXPERIMENT.md",
-      "sha256": "b7d1f91f744583c7845dfd46117133af7781602d34e88590dcab3eb004115cbe",
+      "sha256": "3e3cc5c594b9022e0fec52d26dc7aae9916570bcdcb1f3c94adecc75fd8b44d9",
       "required": true
     },
     {
@@ -226,7 +226,7 @@
     {
       "id": "research-workflow-assets-templates-REVIEWERS_GUIDE.md",
       "path": "research-workflow/assets/templates/REVIEWERS_GUIDE.md",
-      "sha256": "fb3bb28e297f4197dfb19b2b125fafc8617abe632853d0802e24a40b4b86878e",
+      "sha256": "03e535d5a1907e6870d2b05c56b97752b2e5c5b284e9a960781671902f70b9e1",
       "required": true
     },
     {
@@ -256,7 +256,7 @@
     {
       "id": "research-workflow-references-lifecycle.md",
       "path": "research-workflow/references/lifecycle.md",
-      "sha256": "4ba95471f2cd03d2500d1e986e8fce75eb1520385dcf5b0ec5a08f7f32f0075f",
+      "sha256": "40f9da312c295bc9ad0a0e3d57509dfe078b1e1688e6de7fe376d410032a47ac",
       "required": true
     },
     {
@@ -280,7 +280,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "d49b4c088b737cc6db3a7f0e282741a732f1bca9018a133a64306c452357ed3d",
+      "sha256": "71fce26671fd568f04a8e354fa26edaddd64a8663ce0535264baa3e980092487",
       "required": true
     },
     {
@@ -316,7 +316,7 @@
     {
       "id": "research-workflow-scripts-lib-submit_records.sh",
       "path": "research-workflow/scripts/lib/submit_records.sh",
-      "sha256": "44866e7c8b9723809cc7090d9a02dfc48b05bba5e000283b22fe9e032b1faa8d",
+      "sha256": "c32cb58fb38c42d4039571537a7c682feb6ecd37a26daf1ce5a5e1ed26370f4a",
       "required": true
     },
     {

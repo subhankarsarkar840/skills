@@ -40,9 +40,10 @@ capture_queue_state() {
 
 # The whole PBS file is generated here from the manifest cell. Nothing is copied from
 # a hand-written script, so there is no place for a stale training command or a leftover
-# `exit 0` to sit ahead of the recorded command: the first program this file runs is the
-# terminal-marker wrapper, and every value below is manifest data rendered with %q rather
-# than shell that gets evaluated.
+# `exit 0` to sit ahead of the recorded command: everything ahead of the `exec` of the
+# terminal-marker wrapper is generator-emitted — the quoted setup data and, for a
+# sub-node GPU request, a fixed device-selection block — and every manifest value is
+# rendered with %q rather than evaluated as shell.
 build_generated_pbs_script() {
   printf '%s\n' '#!/bin/bash'
   build_generated_resource_header
@@ -52,6 +53,7 @@ build_generated_pbs_script() {
   printf '%s\n' "# unit: $unit_id  cell: $cell_id"
   printf '%s\n' 'set -euo pipefail'
   build_generated_setup_block
+  build_generated_gpu_selection_block
   printf '\n'
   build_generated_command_block
 }
@@ -86,6 +88,33 @@ build_generated_setup_block() {
       "$variable_name" \
       "$(printf '%q' "$(jq -r --arg name "$variable_name" '.[$name]' <<<"$environment_json")")"
   done < <(jq -r 'keys_unsorted[]' <<<"$environment_json")
+}
+
+# PBS leaves CUDA_VISIBLE_DEVICES unset for a job that requests fewer than 8 GPUs, so
+# two co-scheduled sub-node jobs both land on device 0 and OOM-collide (skill
+# pragya-compute, "sub-node hazard"). For a 1-7 GPU request the generated script picks
+# the least-used devices itself at job start. The block is fixed generator code, never
+# manifest data: the manifest still cannot express any setup beyond environment values
+# and module names, and a manifest that sets CUDA_VISIBLE_DEVICES explicitly wins.
+build_generated_gpu_selection_block() {
+  local requested_gpu_count
+
+  requested_gpu_count="$(jq -r '.select' <<<"$resources_json" \
+    | grep -oE 'ngpus=[0-9]+' | cut -d= -f2 || true)"
+  [[ -n "$requested_gpu_count" ]] || return 0
+  (( requested_gpu_count >= 1 && requested_gpu_count <= 7 )) || return 0
+  if jq -e 'has("CUDA_VISIBLE_DEVICES")' <<<"$environment_json" > /dev/null; then
+    return 0
+  fi
+
+  printf '\n'
+  printf '%s\n' '# Generated sub-node GPU pick: PBS leaves CUDA_VISIBLE_DEVICES unset for'
+  printf '%s\n' '# jobs under 8 GPUs, so co-scheduled jobs would collide on device 0.'
+  printf '%s\n' 'if [ -z "${CUDA_VISIBLE_DEVICES:-}" ] && command -v nvidia-smi > /dev/null; then'
+  printf '  CUDA_VISIBLE_DEVICES="$(nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits | sort -t, -k2,2n -k1,1n | sed -n '\''1,%sp'\'' | cut -d, -f1 | paste -sd, -)"\n' \
+    "$requested_gpu_count"
+  printf '%s\n' '  export CUDA_VISIBLE_DEVICES'
+  printf '%s\n' 'fi'
 }
 
 build_generated_command_block() {

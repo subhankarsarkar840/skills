@@ -230,7 +230,7 @@ never derives or changes its scientific cells.
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "unit_id": "gm-p13-schedule-screen",
   "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
   "repository_profile_path": "/home/scai/phd/aiz228171/skills/research-workflow/references/profiles/esdm.json",
@@ -465,8 +465,10 @@ pins the exact bytes submitted, and the file itself stays in the receipt directo
 a no-clobber link.
 
 This is what makes the provenance property hold **by construction** rather than by
-inspection: the first program the job runs is the terminal-marker wrapper, so a stale
-training command, a leftover `exit 0`, or a debugging `exec` has nowhere to sit. It is
+inspection: everything ahead of the wrapper `exec` is emitted by the generator itself —
+the quoted setup data and, for a cell requesting 1–7 GPUs, a fixed device-selection
+block for the sub-node hazard — so a stale training command, a leftover `exit 0`, or a
+debugging `exec` has nowhere to sit. It is
 also why `source` and free-form setup steps are absent from the schema — a sourced file
 is unrestricted shell, and admitting one would move the hole rather than close it. Where
 an environment really is needed, name the interpreter absolutely

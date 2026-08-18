@@ -257,9 +257,10 @@ itself and the lane report is reserved for naming the other unit that caused one
 manifest cell: the `#PBS` directives from `resources`, the setup from `environment` and
 `modules` as quoted data, and then an `exec` of the terminal-marker wrapper carrying this
 cell's exact marker, commit, submission head, unit and cell IDs, working directory,
-execution paths, and command argv. The first program the job runs is therefore the
-wrapper, so nothing unrecorded can precede the command and no leftover `exit` can prevent
-it. `generated_pbs_script.sha256` pins the exact bytes submitted.
+execution paths, and command argv. Everything ahead of that `exec` is generator-emitted —
+the quoted setup data and, for a cell requesting 1–7 GPUs, a fixed device-selection block
+for the sub-node hazard — so nothing unrecorded can precede the command and no leftover
+`exit` can prevent it. `generated_pbs_script.sha256` pins the exact bytes submitted.
 
 Setup is deliberately limited to environment variables and module names. Naming a file to
 source would put unrestricted shell back in front of the recorded command. Name the
