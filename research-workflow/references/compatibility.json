@@ -60,7 +60,7 @@
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "473e6d8e3db58aacb2b55dc8b84e450e941189486ebc9588b542ad157d3c9958",
+      "sha256": "3c08000e71c91a992e4fcd33431a153c6ada7fdffcf19401ad0e5ce338d45430",
       "required": true
     },
     {
@@ -280,7 +280,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "71fce26671fd568f04a8e354fa26edaddd64a8663ce0535264baa3e980092487",
+      "sha256": "5f9d0bd13de545f1266892a3dfb3c079f018244cbda1d4ee8c02416648db19d3",
       "required": true
     },
     {
@@ -316,13 +316,13 @@
     {
       "id": "research-workflow-scripts-lib-submit_records.sh",
       "path": "research-workflow/scripts/lib/submit_records.sh",
-      "sha256": "c32cb58fb38c42d4039571537a7c682feb6ecd37a26daf1ce5a5e1ed26370f4a",
+      "sha256": "9fdea3bfb2a1487cfaedf4d78cb6021eadc67f2e5e115145e38cc5b11f6e947d",
       "required": true
     },
     {
       "id": "research-workflow-scripts-lib-submit_validation.sh",
       "path": "research-workflow/scripts/lib/submit_validation.sh",
-      "sha256": "f9dc84e64be89d0c757e716b85d71395bcd8cc4b295cb05c9b5b5e547523c6ef",
+      "sha256": "8b0e9b916b387e7df2b66f639626b7408326ee21b045f8aca259039440691df7",
       "required": true
     },
     {

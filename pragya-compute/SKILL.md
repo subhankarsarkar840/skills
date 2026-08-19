@@ -205,12 +205,17 @@ directory — instead of submitting 8 jobs. Stage submissions as slots free when
 the plan needs more than fits. Never self-limit to one GPU or serialize
 independent experiment arms that the plan allows to run in parallel.
 
-**Sub-node hazard.** PBS does **not** set `CUDA_VISIBLE_DEVICES` for jobs that
-request fewer than 8 GPUs, so two co-scheduled jobs both land on device 0 and
-OOM-collide. Any script requesting 1–7 GPUs must pick its device by most-free
+**Sub-node hazard.** PBS usually does **not** set `CUDA_VISIBLE_DEVICES` for
+jobs that request fewer than 8 GPUs (proven 2026-07-12, job 35247), so two
+co-scheduled jobs both land on device 0 and OOM-collide. On some nodes it HAS
+arrived pre-set as a GPU UUID (amilan006, 2026-08-19, job 49324) — never assume
+either way: respect a pre-set value, pick a device yourself when it is absent. Any script requesting 1–7 GPUs must pick its device by most-free
 memory with a headroom gate rather than trusting device 0. The research-workflow
 submission helper emits this pick automatically into its generated PBS scripts
-(since 2026-08-18); hand-written scripts must still do it themselves.
+(since 2026-08-18), and a cell that declares `resources.min_free_gpu_mib` in its
+launch manifest also gets the bounded headroom gate — wait up to 15 minutes for
+that much free memory, then fail loudly. Hand-written scripts must still do
+both themselves.
 
 **Research-workflow interaction — currently an open question.** A
 research-workflow launch-manifest cell records exactly one command and becomes

@@ -93,11 +93,16 @@ build_generated_setup_block() {
 # PBS leaves CUDA_VISIBLE_DEVICES unset for a job that requests fewer than 8 GPUs, so
 # two co-scheduled sub-node jobs both land on device 0 and OOM-collide (skill
 # pragya-compute, "sub-node hazard"). For a 1-7 GPU request the generated script picks
-# the least-used devices itself at job start. The block is fixed generator code, never
-# manifest data: the manifest still cannot express any setup beyond environment values
-# and module names, and a manifest that sets CUDA_VISIBLE_DEVICES explicitly wins.
+# the devices with the most free memory itself at job start. When the cell declares
+# resources.min_free_gpu_mib, the pick becomes a headroom gate: the script waits up to
+# a deadline for that much free memory on every picked device, then fails loudly
+# rather than start a run that will die of CUDA OOM. The block is fixed generator
+# code, never manifest data: the manifest still cannot express any setup beyond
+# environment values and module names, and a manifest that sets CUDA_VISIBLE_DEVICES
+# explicitly wins.
 build_generated_gpu_selection_block() {
   local requested_gpu_count
+  local minimum_free_mib
 
   requested_gpu_count="$(jq -r '.select' <<<"$resources_json" \
     | grep -oE 'ngpus=[0-9]+' | cut -d= -f2 || true)"
@@ -106,14 +111,39 @@ build_generated_gpu_selection_block() {
   if jq -e 'has("CUDA_VISIBLE_DEVICES")' <<<"$environment_json" > /dev/null; then
     return 0
   fi
+  minimum_free_mib="$(jq -r '.min_free_gpu_mib // empty' <<<"$resources_json")"
 
   printf '\n'
   printf '%s\n' '# Generated sub-node GPU pick: PBS leaves CUDA_VISIBLE_DEVICES unset for'
   printf '%s\n' '# jobs under 8 GPUs, so co-scheduled jobs would collide on device 0.'
   printf '%s\n' 'if [ -z "${CUDA_VISIBLE_DEVICES:-}" ] && command -v nvidia-smi > /dev/null; then'
-  printf '  CUDA_VISIBLE_DEVICES="$(nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits | sort -t, -k2,2n -k1,1n | sed -n '\''1,%sp'\'' | cut -d, -f1 | paste -sd, -)"\n' \
-    "$requested_gpu_count"
-  printf '%s\n' '  export CUDA_VISIBLE_DEVICES'
+  if [[ -n "$minimum_free_mib" ]]; then
+    # The deadline is overridable only so the regression suite can exercise the
+    # timeout branch without waiting; it changes when the gate gives up, never
+    # what it requires.
+    printf '  gpu_wait_deadline="${WORKFLOW_GPU_WAIT_DEADLINE_SECONDS:-900}"\n'
+    printf '%s\n' '  while :; do'
+    printf '    gpu_pick="$(nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits | sort -t, -k2,2nr -k1,1n | sed -n '\''1,%sp'\'')"\n' \
+      "$requested_gpu_count"
+    printf '    worst_free="$(printf '\''%%s\\n'\'' "$gpu_pick" | sed -n '\''%sp'\'' | cut -d, -f2 | tr -d '\'' '\'')"\n' \
+      "$requested_gpu_count"
+    printf '    if [ -n "${worst_free:-}" ] && [ "$worst_free" -ge %s ]; then\n' "$minimum_free_mib"
+    printf '%s\n' '      CUDA_VISIBLE_DEVICES="$(printf '\''%s\n'\'' "$gpu_pick" | cut -d, -f1 | paste -sd, -)"'
+    printf '%s\n' '      export CUDA_VISIBLE_DEVICES'
+    printf '%s\n' '      break'
+    printf '%s\n' '    fi'
+    printf '%s\n' '    if [ "$SECONDS" -ge "$gpu_wait_deadline" ]; then'
+    printf '      echo "GPU headroom gate: needed %s MiB free on %s device(s); best set had ${worst_free:-0} MiB free after ${SECONDS}s" >&2\n' \
+      "$minimum_free_mib" "$requested_gpu_count"
+    printf '%s\n' '      exit 1'
+    printf '%s\n' '    fi'
+    printf '%s\n' '    sleep 30'
+    printf '%s\n' '  done'
+  else
+    printf '  CUDA_VISIBLE_DEVICES="$(nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits | sort -t, -k2,2nr -k1,1n | sed -n '\''1,%sp'\'' | cut -d, -f1 | paste -sd, -)"\n' \
+      "$requested_gpu_count"
+    printf '%s\n' '  export CUDA_VISIBLE_DEVICES'
+  fi
   printf '%s\n' 'fi'
 }
 

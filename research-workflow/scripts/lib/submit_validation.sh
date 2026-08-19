@@ -61,8 +61,14 @@ validate_launch_manifest_shape() {
       and (.configuration_hash | hash)
       and (.working_directory | safe_path)
       and (.resources | type == "object")
-      and (.resources | keys | sort) == ["project", "queue", "select", "walltime"]
-      and all(.resources[]; type == "string" and length > 0)
+      # min_free_gpu_mib is the one optional resource: the per-cell GPU headroom
+      # requirement in MiB. When present, the generated script refuses to start
+      # until every picked device has that much memory free.
+      and ((.resources | keys | sort) == ["project", "queue", "select", "walltime"]
+        or (.resources | keys | sort) == ["min_free_gpu_mib", "project", "queue", "select", "walltime"])
+      and all(.resources | del(.min_free_gpu_mib) | .[]; type == "string" and length > 0)
+      and ((.resources | has("min_free_gpu_mib") | not)
+        or (.resources.min_free_gpu_mib | type == "number" and . == floor and . >= 1))
       # The artifact path is emitted into #PBS -o and -e, and a PBS directive cannot
       # quote its argument, so whitespace there would silently truncate the path.
       and (.artifact_path | safe_path and (test("[[:space:]]") | not))
@@ -470,6 +476,7 @@ validate_resource_request() {
   local project
   local select_value
   local cpu_count
+  local minimum_free_gpu_mib
 
   project="$(jq -r '.project' <<<"$resources_json")"
   requested_queue="$(jq -r '.queue' <<<"$resources_json")"
@@ -484,6 +491,13 @@ validate_resource_request() {
   cpu_count="${BASH_REMATCH[1]}"
   requested_gpu_count="${BASH_REMATCH[2]}"
   ((10#$cpu_count >= 1)) || workflow_fail "resources.select must request at least one CPU"
+  # The headroom gate is only emitted for a 1-7 GPU request, so a manifest that
+  # declares it anywhere else would be silently ignored — reject that instead.
+  minimum_free_gpu_mib="$(jq -r '.min_free_gpu_mib // empty' <<<"$resources_json")"
+  if [[ -n "$minimum_free_gpu_mib" ]]; then
+    ((10#$requested_gpu_count >= 1 && 10#$requested_gpu_count <= 7)) ||
+      workflow_fail "resources.min_free_gpu_mib requires a 1-7 GPU request"
+  fi
   [[ "$requested_walltime" =~ ^[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]] ||
     workflow_fail "resources.walltime must use HH:MM:SS"
   ((10#${requested_walltime:3:2} < 60)) ||

@@ -41,6 +41,7 @@ for test_name in \
   test_doctor.sh \
   test_terminal_marker.sh \
   test_lane.sh \
+  test_gpu_block.sh \
   test_submit_run.sh; do
 
   printf '%-32s ' "$test_name"

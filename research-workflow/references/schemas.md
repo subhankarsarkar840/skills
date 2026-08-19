@@ -322,6 +322,14 @@ Rules:
   generated script can express, and both are emitted as quoted data rather than
   evaluated. There is deliberately no way to name a file to source, a pipeline, a loop,
   or any other program that would run before the recorded command.
+- `resources` may carry one optional field, `min_free_gpu_mib` (positive integer):
+  the per-cell GPU headroom requirement. A cell requesting 1–7 GPUs then refuses to
+  start until every picked device has that much memory free, waiting up to 15 minutes
+  and then failing loudly instead of starting a run that will die of CUDA OOM. The
+  field is rejected for 0-GPU and full-node requests, where the generator would
+  silently ignore it. Without the field, the script picks the most-free devices and
+  starts immediately; a cell whose `environment` sets `CUDA_VISIBLE_DEVICES` skips
+  the pick entirely.
 - Require `working_directory` to be a canonical absolute directory inside the
   repository. The helper invokes `qsub` from that directory; the job runs command argv
   from the same directory.
