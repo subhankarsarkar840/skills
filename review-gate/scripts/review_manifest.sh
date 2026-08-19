@@ -154,17 +154,22 @@ done
 # ------------------------------------ G2 must see the untracked implementation
 
 # `git diff` never shows untracked files, so a G2 manifest built from a diff
-# alone would point the reviewer at none of the new implementation.
+# alone would point the reviewer at none of the new implementation. Every
+# untracked, non-ignored file counts — configurations, JSON, C++ and data files
+# are implementation too, and an extension filter here once let them slip past
+# a review silently.
 if [ "$GATE" = "g2" ]; then
-    untracked_source=$(git ls-files --others --exclude-standard | grep -E '\.(py|sh)$' || true)
-
-    for candidate in $untracked_source; do
+    while IFS= read -r candidate; do
+        [ -n "$candidate" ] || continue
         if ! printf '%s\n' "$@" | grep -qxF "$candidate"; then
-            echo "untracked source file not named in a G2 manifest: $candidate" >&2
-            echo "Add it as an input, or commit it. A diff cannot see it." >&2
+            echo "untracked file not named in a G2 manifest: $candidate" >&2
+            echo "Add it as an input, commit it, or gitignore it if it is not" >&2
+            echo "part of the work. A diff cannot see it." >&2
             exit 1
         fi
-    done
+    done <<EOF_UNTRACKED
+$(git ls-files --others --exclude-standard)
+EOF_UNTRACKED
 fi
 
 # ------------------------------------------------------ build into a tempfile
@@ -243,7 +248,21 @@ if [ "$PASS" = "explore" ]; then
         echo "gate — nobody has pre-selected them for you."
         echo
         echo '```'
-        find plan_docs -name '*.md' -type f | sort
+        # Records live in plan_docs/ and, since 2026-08-17, per unit under the
+        # track unit roots named by the repository profile. Index both: an
+        # index that misses the current unit's records looks complete and is
+        # not. Falls back to plan_docs alone when no profile names this repo.
+        {
+            find plan_docs -name '*.md' -type f 2>/dev/null || true
+            for profile_path in "$HOME"/skills/research-workflow/references/profiles/*.json; do
+                [ -f "$profile_path" ] || continue
+                [ "$(jq -r '.repository_root' "$profile_path" 2>/dev/null)" = "$REPO" ] || continue
+                for unit_root in $(jq -r '.tracks[].unit_root' "$profile_path" 2>/dev/null); do
+                    [ -d "$unit_root" ] || continue
+                    find "$unit_root" -name '*.md' -type f
+                done
+            done
+        } | sed "s|^$REPO/||" | sort -u
         echo '```'
         echo
         echo "---"
