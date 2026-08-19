@@ -15,7 +15,8 @@ Examples:
 
 To see available layouts: ls unpacked/ppt/slideLayouts/
 
-Prints the <p:sldId> element to add to presentation.xml.
+Registers the new slide in presentation.xml's <p:sldIdLst> automatically, so
+the deck is complete when the script returns.
 """
 
 import re
@@ -84,7 +85,7 @@ def create_slide_from_layout(unpacked_dir: Path, layout_file: str) -> None:
     next_slide_id = _get_next_slide_id(unpacked_dir)
 
     print(f"Created {dest} from {layout_file}")
-    print(f'Add to presentation.xml <p:sldIdLst>: <p:sldId id="{next_slide_id}" r:id="{rid}"/>')
+    _report_slide_registration(unpacked_dir, next_slide_id, rid)
 
 
 def duplicate_slide(unpacked_dir: Path, source: str) -> None:
@@ -124,7 +125,7 @@ def duplicate_slide(unpacked_dir: Path, source: str) -> None:
     next_slide_id = _get_next_slide_id(unpacked_dir)
 
     print(f"Created {dest} from {source}")
-    print(f'Add to presentation.xml <p:sldIdLst>: <p:sldId id="{next_slide_id}" r:id="{rid}"/>')
+    _report_slide_registration(unpacked_dir, next_slide_id, rid)
 
 
 def _add_to_content_types(unpacked_dir: Path, dest: str) -> None:
@@ -153,6 +154,37 @@ def _add_to_presentation_rels(unpacked_dir: Path, dest: str) -> str:
         pres_rels_path.write_text(pres_rels, encoding="utf-8")
 
     return rid
+
+
+# The slide is not visible until presentation.xml lists it, so leaving that
+# step to the caller left the deck broken between the two commands. Register it
+# here; only when the sldIdLst element cannot be found at all does the script
+# fall back to printing the manual instruction.
+def _register_in_slide_id_list(unpacked_dir: Path, slide_id: int, rid: str) -> bool:
+    pres_path = unpacked_dir / "ppt" / "presentation.xml"
+    pres_content = pres_path.read_text(encoding="utf-8")
+    if f'r:id="{rid}"' in pres_content:
+        return True
+
+    new_entry = f'<p:sldId id="{slide_id}" r:id="{rid}"/>'
+    if "</p:sldIdLst>" in pres_content:
+        pres_content = pres_content.replace("</p:sldIdLst>", f"{new_entry}</p:sldIdLst>", 1)
+    elif "<p:sldIdLst/>" in pres_content:
+        pres_content = pres_content.replace(
+            "<p:sldIdLst/>", f"<p:sldIdLst>{new_entry}</p:sldIdLst>", 1
+        )
+    else:
+        return False
+    pres_path.write_text(pres_content, encoding="utf-8")
+    return True
+
+
+def _report_slide_registration(unpacked_dir: Path, slide_id: int, rid: str) -> None:
+    if _register_in_slide_id_list(unpacked_dir, slide_id, rid):
+        print(f'Registered in presentation.xml: <p:sldId id="{slide_id}" r:id="{rid}"/>')
+    else:
+        print("Could not find <p:sldIdLst> in presentation.xml — add this entry by hand:")
+        print(f'  <p:sldId id="{slide_id}" r:id="{rid}"/>')
 
 
 def _get_next_slide_id(unpacked_dir: Path) -> int:

@@ -56,6 +56,10 @@ def _needs_shim() -> bool:
 def _ensure_shim() -> Path:
     _SHIM_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
 
+    if _SHIM_SO.is_symlink():
+        raise RuntimeError(
+            f"refusing to LD_PRELOAD {_SHIM_SO}: it is a symlink — delete it and rerun"
+        )
     if _SHIM_SO.exists():
         shim_stat = _SHIM_SO.stat()
         if shim_stat.st_uid != os.getuid() or shim_stat.st_mode & 0o022:
@@ -66,13 +70,17 @@ def _ensure_shim() -> Path:
         return _SHIM_SO
 
     src = _SHIM_DIR / "lo_socket_shim.c"
+    built = _SHIM_DIR / "lo_socket_shim.so.build"
     src.write_text(_SHIM_SOURCE)
     subprocess.run(
-        ["gcc", "-shared", "-fPIC", "-o", str(_SHIM_SO), str(src), "-ldl"],
+        ["gcc", "-shared", "-fPIC", "-o", str(built), str(src), "-ldl"],
         check=True,
         capture_output=True,
     )
     src.unlink()
+    # Renamed within the same directory, so a concurrent caller never sees a
+    # half-written shared object.
+    built.replace(_SHIM_SO)
     return _SHIM_SO
 
 

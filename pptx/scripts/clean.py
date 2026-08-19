@@ -1,8 +1,9 @@
 """Remove unreferenced files from an unpacked PPTX directory.
 
-Usage: python clean.py <unpacked_dir>
+Usage: python clean.py <unpacked_dir> [--dry-run]
 
 Example:
+    python clean.py unpacked/ --dry-run   # list what would be removed
     python clean.py unpacked/
 
 This script removes:
@@ -15,7 +16,9 @@ This script removes:
 - Content-Type overrides for deleted files
 """
 
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import defusedxml.minidom
@@ -265,16 +268,33 @@ def clean_unused_files(unpacked_dir: Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python clean.py <unpacked_dir>", file=sys.stderr)
-        print("Example: python clean.py unpacked/", file=sys.stderr)
+    dry_run = "--dry-run" in sys.argv[1:]
+    arguments = [a for a in sys.argv[1:] if a != "--dry-run"]
+    if len(arguments) != 1:
+        print("Usage: python clean.py <unpacked_dir> [--dry-run]", file=sys.stderr)
+        print("Example: python clean.py unpacked/ --dry-run", file=sys.stderr)
         sys.exit(1)
 
-    unpacked_dir = Path(sys.argv[1])
+    unpacked_dir = Path(arguments[0])
 
     if not unpacked_dir.exists():
         print(f"Error: {unpacked_dir} not found", file=sys.stderr)
         sys.exit(1)
+
+    if dry_run:
+        # The removal logic runs unchanged on a throwaway copy, so the dry run
+        # reports exactly what a real run would remove while touching nothing.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            work_dir = Path(temp_dir) / "work"
+            shutil.copytree(unpacked_dir, work_dir)
+            removed = clean_unused_files(work_dir)
+        if removed:
+            print(f"Dry run — nothing removed. A real run would remove {len(removed)} files:")
+            for f in removed:
+                print(f"  {f}")
+        else:
+            print("Dry run — no unreferenced files found")
+        sys.exit(0)
 
     removed = clean_unused_files(unpacked_dir)
 

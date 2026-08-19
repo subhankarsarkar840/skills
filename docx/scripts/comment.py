@@ -19,6 +19,7 @@ import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from xml.sax.saxutils import escape as _xml_escape
 
 import defusedxml.minidom
 
@@ -230,32 +231,45 @@ def add_comment(
     para_id, durable_id = _generate_hex_id(), _generate_hex_id()
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    # Author and initials are plain text and are escaped here; the comment text
+    # is pre-escaped XML by this script's documented contract, so it is
+    # validated rather than escaped. Both checks run before anything is
+    # written, and the parent lookup below does too — a bad input must never
+    # leave the four comment files half-modified.
+    comment_fragment = COMMENT_XML.format(
+        id=comment_id,
+        author=_xml_escape(author, {'"': "&quot;"}),
+        date=ts,
+        initials=_xml_escape(initials, {'"': "&quot;"}),
+        para_id=para_id,
+        text=text,
+    )
+    ns_attrs = " ".join(f'xmlns:{k}="{v}"' for k, v in NS.items())
+    try:
+        defusedxml.minidom.parseString(f"<root {ns_attrs}>{comment_fragment}</root>")
+    except Exception as e:
+        return "", f"Error: comment text is not valid pre-escaped XML: {e}"
+
     comments = word / "comments.xml"
+    parent_para = None
+    if parent_id is not None:
+        if not comments.exists():
+            return "", f"Error: Parent comment {parent_id} not found"
+        parent_para = _find_para_id(comments, parent_id)
+        if not parent_para:
+            return "", f"Error: Parent comment {parent_id} not found"
+
     first_comment = not comments.exists()
     if first_comment:
         shutil.copy(TEMPLATE_DIR / "comments.xml", comments)
         _ensure_comment_relationships(Path(unpacked_dir))
         _ensure_comment_content_types(Path(unpacked_dir))
-    _append_xml(
-        comments,
-        "w:comments",
-        COMMENT_XML.format(
-            id=comment_id,
-            author=author,
-            date=ts,
-            initials=initials,
-            para_id=para_id,
-            text=text,  
-        ),
-    )
+    _append_xml(comments, "w:comments", comment_fragment)
 
     ext = word / "commentsExtended.xml"
     if not ext.exists():
         shutil.copy(TEMPLATE_DIR / "commentsExtended.xml", ext)
     if parent_id is not None:
-        parent_para = _find_para_id(comments, parent_id)
-        if not parent_para:
-            return "", f"Error: Parent comment {parent_id} not found"
         _append_xml(
             ext,
             "w15:commentsEx",
