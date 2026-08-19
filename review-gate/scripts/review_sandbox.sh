@@ -139,11 +139,10 @@ fi
 # and other users' data, but they do not protect this user's own home — and the
 # integrity bracket only watches the repository, so a writable root would let a
 # wrapped reviewer modify ~/skills, other repositories, or dotfiles without
-# detection. Writable pinholes are then opened for exactly what a reviewer
-# needs: the scratch directory (already TMPDIR), and the state directories the
-# external CLIs write their sessions into. Later mounts stack over the
-# read-only root — verified 2026-08-18 on login01: a home write is refused with
-# "Read-only file system" while every pinhole works.
+# detection. The only writable pinhole into the real filesystem is the scratch
+# directory (already TMPDIR). Later mounts stack over the read-only root —
+# verified 2026-08-18 on login01: a home write is refused with "Read-only file
+# system" while the pinholes work.
 #
 # --dev is required: without it git cannot open /dev/null and fails immediately.
 # --proc is deliberately absent; nothing here unshares the PID namespace, so the
@@ -156,11 +155,51 @@ sandbox_arguments=(
     --bind "$scratch_resolved" "$scratch_resolved"
 )
 
-for cli_state_directory in "$HOME/.codex" "$HOME/.kimi-code"; do
-    if [ -d "$cli_state_directory" ]; then
-        sandbox_arguments+=(--bind "$cli_state_directory" "$cli_state_directory")
+# The external CLIs cannot run with a read-only home state: codex writes its
+# sessions under ~/.codex and kimi under ~/.kimi-code. Binding the real
+# directories writable was tried first and rejected — a wrapped reviewer could
+# edit hooks.json, config.toml, or AGENTS.md there, and a later unsandboxed
+# session would execute what it wrote. Each CLI instead sees a scratch-backed
+# copy of its home: configuration is seeded by copy and dies with the scratch,
+# the pieces that must stay real are re-bound read-only (codex's auth.json,
+# kimi's own binary and skills mirror), and everything the reviewer writes is
+# discarded after the gate. hooks.json is deliberately not seeded, so codex
+# hooks do not run inside the sandbox at all.
+codex_state_directory=$scratch_resolved/cli-state/codex
+if [ -d "$HOME/.codex" ]; then
+    mkdir -p "$codex_state_directory"
+    for codex_seed_name in config.toml AGENTS.md installation_id; do
+        if [ -f "$HOME/.codex/$codex_seed_name" ] && [ ! -e "$codex_state_directory/$codex_seed_name" ]; then
+            cp "$HOME/.codex/$codex_seed_name" "$codex_state_directory/$codex_seed_name"
+        fi
+    done
+    sandbox_arguments+=(--bind "$codex_state_directory" "$HOME/.codex")
+    if [ -f "$HOME/.codex/auth.json" ]; then
+        sandbox_arguments+=(--ro-bind "$HOME/.codex/auth.json" "$HOME/.codex/auth.json")
     fi
-done
+    # The standalone codex binary itself lives under ~/.codex/packages, so the
+    # real packages tree is re-bound read-only — hidden, codex cannot launch;
+    # writable, a reviewer could replace the binary a later session runs.
+    if [ -d "$HOME/.codex/packages" ]; then
+        sandbox_arguments+=(--ro-bind "$HOME/.codex/packages" "$HOME/.codex/packages")
+    fi
+fi
+
+kimi_state_directory=$scratch_resolved/cli-state/kimi-code
+if [ -d "$HOME/.kimi-code" ]; then
+    mkdir -p "$kimi_state_directory"
+    for kimi_seed_name in config.toml tui.toml device_id AGENTS.md; do
+        if [ -f "$HOME/.kimi-code/$kimi_seed_name" ] && [ ! -e "$kimi_state_directory/$kimi_seed_name" ]; then
+            cp "$HOME/.kimi-code/$kimi_seed_name" "$kimi_state_directory/$kimi_seed_name"
+        fi
+    done
+    sandbox_arguments+=(--bind "$kimi_state_directory" "$HOME/.kimi-code")
+    for kimi_read_only_name in bin skills; do
+        if [ -d "$HOME/.kimi-code/$kimi_read_only_name" ]; then
+            sandbox_arguments+=(--ro-bind "$HOME/.kimi-code/$kimi_read_only_name" "$HOME/.kimi-code/$kimi_read_only_name")
+        fi
+    done
+fi
 
 # The blind pass replaces the repository with an empty directory; `readonly`
 # mounts it read-only. The repository mount comes last so it wins over every

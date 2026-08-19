@@ -32,9 +32,16 @@ bash ~/skills/review-gate/scripts/review_sandbox.sh <blind|readonly|open> -- <co
 
 | Mode | Repository | Rest of the filesystem | bubblewrap | PBS | Used by |
 | --- | --- | --- | --- | --- | --- |
-| `blind` | replaced by an empty directory | read-only; scratch and CLI state dirs writable | yes | no | the G1 blind pass |
-| `readonly` | mounted read-only | read-only; scratch and CLI state dirs writable | yes | no | the advisor |
+| `blind` | replaced by an empty directory | read-only; only scratch writable, CLI state scratch-backed | yes | no | the G1 blind pass |
+| `readonly` | mounted read-only | read-only; only scratch writable, CLI state scratch-backed | yes | no | the advisor |
 | `open` | ordinary | ordinary | no | **yes** | the exploration pass |
+
+The wrapped modes give each external CLI a scratch-backed copy of its home
+directory (`~/.codex`, `~/.kimi-code`): configuration is seeded by copy, the
+codex credential is re-bound read-only, and everything the reviewer writes is
+discarded with the scratch. This exists because a writable real state directory
+would let a reviewer plant `hooks.json` or `config.toml` content that a later,
+unsandboxed session executes.
 
 **Every mode shadows the Python interpreters** with refusing stubs placed first
 on `PATH`. That is the one protection all three share, and `qsub` is
@@ -74,9 +81,14 @@ succeeds; a write to a `--ro-bind` path is refused with `Read-only file system`;
 `blind` yields an empty repository listing; `open` reaches PBS and keeps the
 shim first on `PATH`. Since 2026-08-18 the two bubblewrap modes mount the whole
 root read-only, not just the repository: a write to the home directory is
-refused too, and only the scratch directory and the `~/.codex` / `~/.kimi-code`
-state directories stay writable, through explicit binds. All four probes were
-re-run on that date and behaved as stated.
+refused too, and the scratch directory is the only writable pinhole into the
+real filesystem. Since 2026-08-19 the CLI state is scratch-backed: a live
+`codex exec` inside the `readonly` mode completed normally with every write
+(sessions, sqlite state, caches) landing in the scratch copy, the credential
+refused writes, `hooks.json` was invisible, kimi launched from its read-only
+binary, and the real `config.toml` / `AGENTS.md` / `hooks.json` hashes were
+unchanged afterwards. Re-verify with `review-gate/tests/test_sandbox.sh` after
+any change to the launcher, bubblewrap, or the kernel.
 
 Re-verify after a kernel or bubblewrap upgrade. If the namespace cannot be
 created, **the blind pass cannot run as designed** — either drop to Claude
@@ -96,11 +108,12 @@ bubblewrap. For it the protections are different and weaker:
 ## Pre-flight, every gate
 
 1. `hostname` — recorded in the provenance table either way.
-2. Nothing to do about codex hooks. They run **inside** the sandbox, because
-   codex is launched inside it, so a hook that shells out to `python3` fails
-   like any other interpreter call. `~/.codex/hooks.json` currently holds the
-   MathRender `Stop` hook; the practical effect is that **LaTeX rendering does
-   not work during a review**, which is expected and harmless.
+2. Nothing to do about codex hooks. The scratch-backed state does not seed
+   `~/.codex/hooks.json`, so codex hooks do not load inside the wrapped modes
+   at all; the practical effect is that **LaTeX rendering does not work during
+   a review**, which is expected and harmless. In the `open` mode codex sees
+   its real home, and a hook that shells out to `python3` still fails on the
+   interpreter shim.
 3. `qstat -u $USER` — record the queue depth, so a gate that skipped diagnostics
    because the cluster was full says so rather than looking thorough.
 4. `git status --porcelain -uall > "$REVIEW_SCRATCH/tree_before.txt"`.
