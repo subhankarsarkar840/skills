@@ -63,13 +63,20 @@ Node **v23.7.0** is the latest version with an official glibc-217 prebuilt binar
 ### Step 1 — Download and extract
 
 ```bash
-# Download the glibc-217 tarball (no root needed)
+# Download the glibc-217 tarball (no root needed). Keep the upstream filename
+# so the checksum line below matches it.
 curl -fsSL "https://unofficial-builds.nodejs.org/download/release/v23.7.0/node-v23.7.0-linux-x64-glibc-217.tar.gz" \
-  -o /tmp/node-v23.7.0-glibc217.tar.gz
+  -o /tmp/node-v23.7.0-linux-x64-glibc-217.tar.gz
+
+# Verify against the project's published checksums BEFORE extracting — a
+# truncated or tampered tarball fails here instead of failing mysteriously later
+curl -fsSL "https://unofficial-builds.nodejs.org/download/release/v23.7.0/SHASUMS256.txt" \
+  -o /tmp/node-shasums.txt
+(cd /tmp && grep "node-v23.7.0-linux-x64-glibc-217.tar.gz" node-shasums.txt | sha256sum -c -)
 
 # Extract directly into nvm's version directory so nvm can manage it
 mkdir -p ~/.nvm/versions/node/v23.7.0
-tar -xzf /tmp/node-v23.7.0-glibc217.tar.gz \
+tar -xzf /tmp/node-v23.7.0-linux-x64-glibc-217.tar.gz \
   -C ~/.nvm/versions/node/v23.7.0 \
   --strip-components=1
 
@@ -139,10 +146,16 @@ npm's shebang is `#!/usr/bin/env node`. If called without the PATH prefix, `env`
 
 ### "curl: (60) SSL certificate problem" when downloading tarball
 
-The HPC login nodes may have outdated CA certs. Add `-k` to bypass SSL verification:
+The HPC login nodes may have outdated CA certs. Do **not** bypass verification
+with `-k` — the checksum step catches a corrupted download, not a redirected
+one. Point curl at a current CA bundle instead; any recent conda env carries
+one:
 ```bash
-curl -fksSL "https://unofficial-builds.nodejs.org/..." -o /tmp/node-...tar.gz
+CA_BUNDLE=$(ls ~/.conda/envs/*/ssl/cacert.pem 2>/dev/null | head -1)
+curl --cacert "$CA_BUNDLE" -fsSL "https://unofficial-builds.nodejs.org/..." -o /tmp/node-...tar.gz
 ```
+If no bundle exists, download the tarball on a machine with current CA
+certificates and copy it over — the SHASUMS check in Step 1 still verifies it.
 
 ### "The tool requires Node ≥ 24 (or higher)"
 

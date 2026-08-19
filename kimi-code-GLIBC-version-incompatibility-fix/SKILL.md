@@ -280,6 +280,9 @@ EOF
 
 # gcc 4.8.5 (CentOS 7) needs -std=gnu99 for in-loop declarations.
 # -static is NOT available without glibc-static; -shared is fine.
+# On a cluster whose login nodes ban compute (Param Pragya), run this gcc line
+# from a compute allocation, not the login shell — writing the .c above is
+# fine anywhere, compiling is not.
 gcc -std=gnu99 -O2 -fPIC -shared -Wall -o ~/bin/kimi_exec_scrub.so \
     ~/bin/kimi_exec_scrub.c -ldl
 

@@ -149,8 +149,12 @@ NEW_GLIBC=~/glibc-2.28/usr/lib64
 LIBSTDCXX=~/glibc-2.28/extra
 PATCHELF=~/.conda/envs/vscode/bin/patchelf
 
-# 1. ~/.ssh/rc — sshd-level, runs for every SSH session
+# 1. ~/.ssh/rc — sshd-level, runs for every SSH session.
+# The redirect below OVERWRITES an existing ~/.ssh/rc, and some setups keep
+# their own commands there — back it up first and merge the old content back
+# in by hand afterwards.
 mkdir -p ~/.ssh
+if [ -f ~/.ssh/rc ]; then cp ~/.ssh/rc ~/.ssh/rc.pre-vscode-fix.bak; fi
 cat > ~/.ssh/rc << EOF
 export VSCODE_SERVER_CUSTOM_GLIBC_LINKER="$NEW_GLIBC/ld-linux-x86-64.so.2"
 export VSCODE_SERVER_CUSTOM_GLIBC_PATH="$LIBSTDCXX:$NEW_GLIBC"
@@ -184,6 +188,11 @@ fi
 **CRITICAL:** Do **NOT** put the new glibc into `LD_LIBRARY_PATH` globally. System binaries (`/bin/env`, `grep`, etc.) are linked against the system ld-linux 2.17 and will hit relocation errors if they pick up glibc 2.28's `libc.so.6` (which expects glibc 2.28's ld-linux). The custom glibc only works for binaries with the matching interpreter set via patchelf.
 
 ### Step 6: Clear any broken existing server install
+
+This deletes every installed VS Code server build, its extensions, and its
+cached state under `~/.vscode-server`; everything re-downloads on the next
+connection. Confirm nothing irreplaceable lives there first (some extensions
+keep local state under `~/.vscode-server/data`).
 
 ```bash
 rm -rf ~/.vscode-server
