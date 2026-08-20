@@ -25,8 +25,9 @@ Walk the change in execution order, not in file order.
 
 1. Open with the one sentence the diff exists to make true.
 2. Then one screen per stop along the execution path: what enters, what the changed code
-   does to it, what leaves. Show the code inline; never describe code the researcher
-   cannot see in the same response.
+   does to it, what leaves. Immediately before every inline code snippet, provide a
+   clickable Markdown link to the corresponding source file and starting line. Show the
+   code inline; never describe code the researcher cannot see in the same response.
 3. Label each stop `[idea]` or `[plumbing]`. Plumbing gets one line, never a screen.
 4. State every tensor shape at the boundary where it changes.
 5. Stop after each screen and wait.
