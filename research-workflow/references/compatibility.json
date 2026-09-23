@@ -54,13 +54,13 @@
     {
       "name": "review-gate",
       "skill_file": "review-gate/SKILL.md",
-      "sha256": "ea159780cfc74fafca38147c76044ce3ce3aa6ef9543f4dba99010a15a802c9a",
+      "sha256": "13a8d0617a9ca551ecdafe894eddb28e7b1e862cef4e53f9dc05693c05770536",
       "required": true
     },
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "3c08000e71c91a992e4fcd33431a153c6ada7fdffcf19401ad0e5ce338d45430",
+      "sha256": "261b49644f50f61e8dd2b43fb98549b0ae4b835497f1076fa9136f6487c6eb9d",
       "required": true
     },
     {
@@ -108,7 +108,7 @@
     {
       "name": "code-comprehension",
       "skill_file": "code-comprehension/SKILL.md",
-      "sha256": "31a87ab25bd3da3a06493851e2287236daa938a6c0a7fdc47b3b0b6d4e5dde83",
+      "sha256": "c53d3f0e440778b8a41e6a68d1647addd42a71d4ae1ae55c922ba15b0208c651",
       "required": true
     },
     {

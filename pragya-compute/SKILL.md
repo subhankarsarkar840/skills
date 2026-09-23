@@ -38,7 +38,7 @@ qstat -Qf standard | grep -iE "max_run|max_queued|resources_max|max_run_res"
 | --- | --- |
 | Max running jobs per user | 10 |
 | Max queued jobs per user | 20 |
-| Max walltime per job | 48:00:00 |
+| Max walltime per job | 96:00:00 (queue `standard`, read live 2026-09-24) |
 | Max GPUs per job | 8 |
 
 `qsub` fails immediately when a cap is exceeded — the job is **not** queued.
@@ -87,6 +87,9 @@ ssh amilan033                          # reuses the same allocation
 **Prefer non-interactive** for anything running longer than a few minutes or
 that must survive a shell disconnect. Use interactive for short debugging,
 sanity checks, and REPL-style work.
+
+**Diagnostic and scout scripts do not get a new job.** They run in the standing
+diagnostic allocation — see "Standing diagnostic allocation" below.
 
 **Interactive** (ssh into the node from other terminals is supported):
 
@@ -257,6 +260,60 @@ tmux new-session -d -s <job_name> \
 ```
 
 Monitor with the job's own log file or `tmux capture-pane -pt <job_name>`.
+
+## Standing diagnostic allocation
+
+The researcher keeps one 4-GPU interactive job on one node alive at all times,
+for the full 96-hour maximum, so that diagnostic and scout scripts start at once
+instead of waiting in the queue. Training runs and sweeps still go through batch
+scripts; this allocation is only for diagnostics.
+
+**Hold it.** From the login node, inside a login-node tmux session, because the
+`qsub -I` shell must stay open or the allocation ends:
+
+```bash
+tmux new-session -d -s diag_standby \
+  "qsub -I -N diag_standby -lselect=1:ncpus=4:ngpus=4 -lwalltime=96:00:00 \
+        -P neural-operator.spons -q standard -m bea"
+```
+
+**Use it.** Before running any diagnostic script, look for it first:
+
+```bash
+qstat -u $USER                                        # find the diag_standby job
+qstat -f <JOB_ID> | grep -E "job_state|exec_host"     # must be R; gives the node
+ssh <node>                                             # e.g. amilan033
+hostname                                               # must not contain login
+```
+
+Run each diagnostic in its own named tmux session on that node (Step 5). Four
+GPUs is fewer than eight, so the sub-node hazard in Step 3 applies: respect a
+pre-set `CUDA_VISIBLE_DEVICES`, otherwise pick the GPU with the most free memory
+(`nvidia-smi --query-gpu=index,memory.free --format=csv`). Several diagnostics
+may share the node; do not assume a GPU is idle.
+
+**Only if it is absent or expired** — no `diag_standby` job in state `R` —
+submit a replacement with the command above, and tell the researcher. Do not
+fall back to a fresh short `qsub -I` for each script.
+
+**Renew with a 24-hour overlap.** Check the remaining walltime every 24 hours
+(`qstat -f <JOB_ID> | grep -E "walltime"` — remaining is `Resource_List.walltime`
+minus `resources_used.walltime`). When 24 hours or less remain, submit the next
+`diag_standby` at once, so it has a full day to get through the queue. As soon as
+the new job is in state `R`, `qdel` the old one.
+
+This is automated by `~/skills/pragya-compute/scripts/diag_standby_watch.sh`,
+run hourly from the crontab on `login01` (hourly so the `qdel` follows the new job's start within an hour;
+it logs remaining hours once a day). It submits, renews, and deletes as above
+and logs every action to `~/logs/diag_standby_watch.log`. Read that log before
+acting by hand. The script uses only `qstat`, `qsub`, `qdel` and `tmux`.
+
+`qdel` kills every diagnostic still running on the old node. So while two
+`diag_standby` jobs exist, always start new diagnostics on the one with the most
+walltime left.
+
+The allocation is billed to `neural-operator.spons` for all 96 hours, idle or
+not. That is the researcher's accepted cost; do not release it on your own.
 
 ## Installing packages — login node only
 
