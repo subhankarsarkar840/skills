@@ -265,7 +265,7 @@ never derives or changes its scientific cells.
       "resources": {
         "project": "neural-operator.spons",
         "queue": "standard",
-        "select": "1:ncpus=1:ngpus=1",
+        "select": "1:ncpus=16:ngpus=1",
         "walltime": "12:00:00"
       },
       "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/results.json",
@@ -335,7 +335,7 @@ Rules:
   from the same directory.
 - Require `resources.project` to be `neural-operator.spons` and `resources.queue` to be
   `standard` for these Pragya profiles.
-- Format `resources.select` as `1:ncpus=<n>:ngpus=<n>` without a `select=` prefix.
+- Format `resources.select` as `1:ncpus=<n>:ngpus=<n>` without a `select=` prefix. Param Pragya requires `ncpus` to be exactly 16 times `ngpus` (for example `1:ncpus=16:ngpus=1` or `1:ncpus=32:ngpus=2`), and `qsub` rejects any other ratio.
 - Require at least one GPU and format `resources.walltime` as `HH:MM:SS`.
 - Read queue limits from live PBS policy and `qsub`; do not encode them here.
 - Treat `bookkeeping_paths` as the only allowed post-clean-check mutations before the
@@ -394,7 +394,7 @@ second scientific cell by accident.
       "resources": {
         "project": "neural-operator.spons",
         "queue": "standard",
-        "select": "1:ncpus=1:ngpus=1",
+        "select": "1:ncpus=16:ngpus=1",
         "walltime": "12:00:00"
       },
       "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/results.json",
@@ -450,7 +450,7 @@ cell:
 #PBS -N gm-p13-schedule-screen_incumbent
 #PBS -P neural-operator.spons
 #PBS -q standard
-#PBS -l select=1:ncpus=1:ngpus=1
+#PBS -l select=1:ncpus=16:ngpus=1
 #PBS -l walltime=12:00:00
 #PBS -o .../logs/incumbent/results.json.out
 #PBS -e .../logs/incumbent/results.json.err

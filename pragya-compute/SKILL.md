@@ -40,9 +40,18 @@ qstat -Qf standard | grep -iE "max_run|max_queued|resources_max|max_run_res"
 | Max queued jobs per user | 20 |
 | Max walltime per job | 96:00:00 (queue `standard`, read live 2026-09-24) |
 | Max GPUs per job | 8 |
+| CPUs per GPU | 16 — request `ncpus = 16 × ngpus` |
 
 `qsub` fails immediately when a cap is exceeded — the job is **not** queued.
 Always read the `qsub` output rather than assuming submission succeeded.
+
+**The CPU-to-GPU ratio is enforced.** Since about 2026-10, `qsub` rejects any
+request whose `ncpus` is not 16 times its `ngpus`, with `qsub: Please maintain
+cpu/gpu ratio as 16` and exit status 32. So 1 GPU takes `ncpus=16`, 2 GPUs take
+`ncpus=32`, and 8 GPUs take `ncpus=128`. This was first seen on 2026-10-04, when
+the standby request `ncpus=8:ngpus=2` was rejected. Older scripts and documents
+that request `ncpus=1`, `ncpus=4` or `ncpus=8` with GPUs no longer submit, so
+correct the `select` line before reusing one.
 
 ## Check the project budget and per-user usage
 
@@ -88,13 +97,14 @@ ssh amilan033                          # reuses the same allocation
 that must survive a shell disconnect. Use interactive for short debugging,
 sanity checks, and REPL-style work.
 
-**Diagnostic and scout scripts do not get a new job.** They run in the standing
-diagnostic allocation — see "Standing diagnostic allocation" below.
+**Verifying code during implementation does not get a new job.** While a unit
+is `IN_PROGRESS`, it runs in the standby allocation — see "Standby allocation
+for implementation" below. Everything else is submitted here as usual.
 
 **Interactive** (ssh into the node from other terminals is supported):
 
 ```bash
-qsub -I -lselect=1:ncpus=1:ngpus=8 -lwalltime=00:10:00 \
+qsub -I -lselect=1:ncpus=128:ngpus=8 -lwalltime=00:10:00 \
      -P neural-operator.spons -q standard -m bea
 ```
 
@@ -103,7 +113,7 @@ qsub -I -lselect=1:ncpus=1:ngpus=8 -lwalltime=00:10:00 \
 ```bash
 #!/bin/bash
 #PBS -N my_job
-#PBS -l select=1:ncpus=1:ngpus=8
+#PBS -l select=1:ncpus=128:ngpus=8
 #PBS -l walltime=04:00:00
 #PBS -P neural-operator.spons
 #PBS -q standard
@@ -125,7 +135,7 @@ before `qsub`, because each costs a full submission round trip.
 
 1. **`ngpus=0` is rejected.** `qsub` fails immediately with `Please request at
    least one GPU using "ngpus=<value>"`, even for pure-CPU work such as an
-   offline `pip install`. Request `ngpus=1` and leave the GPU idle.
+   offline `pip install`. Request `ncpus=16:ngpus=1` and leave the GPU idle.
 
 2. **`conda` does not exist in a batch shell.** There is no conda init in
    `~/.bashrc` and no `conda.sh` anywhere under `$HOME`; conda comes from the
@@ -261,23 +271,49 @@ tmux new-session -d -s <job_name> \
 
 Monitor with the job's own log file or `tmux capture-pane -pt <job_name>`.
 
-## Standing diagnostic allocation
+## Standby allocation for implementation
 
-The researcher keeps one 4-GPU interactive job on one node alive at all times,
-for the full 96-hour maximum, so that diagnostic and scout scripts start at once
-instead of waiting in the queue. Training runs and sweeps still go through batch
-scripts; this allocation is only for diagnostics.
+The researcher spends most of the time planning and reviewing, when no GPU is
+needed, and implements in short bursts of a few hours. During those bursts an
+agent's verification run must not wait in the queue, or implementation stalls.
+So one interactive job, `diag_standby` (32 CPUs, 2 GPUs, one node), is held
+**only while some research-workflow unit is in state `IN_PROGRESS`** — the
+implementation stage — and released as soon as none is.
 
-**Hold it.** From the login node, inside a login-node tmux session, because the
-`qsub -I` shell must stay open or the allocation ends:
+**Who may use it.** Only an agent verifying its own code during implementation:
+a unit is `IN_PROGRESS` and the agent is checking that the change it just made
+runs and behaves. It is not for training runs, sweeps, scout diagnoses, or
+anything done while planning or reviewing — those go through a normal `qsub`
+(Step 2).
+
+**Everything is automatic.** `~/skills/pragya-compute/scripts/diag_standby_watch.sh`
+reads every unit root named in `research-workflow/references/profiles/*.json`
+and, on each run, does at most one of these:
+
+| Situation | Action |
+| --- | --- |
+| Two `diag_standby` jobs running | `qdel` the one with less time left |
+| No unit `IN_PROGRESS`, a job exists | `qdel` it — release the GPUs |
+| A unit `IN_PROGRESS`, no job exists | Submit one (`qsub -I` inside a login-node tmux session) |
+| A unit `IN_PROGRESS`, running job has ≤ 2 h of its 24 h left | Submit the next one; the first row then removes the old one |
+
+It runs hourly from the crontab on `login01` and logs every action, plus a
+daily status and a warning for any unit `IN_PROGRESS` without an update for over
+24 hours, to `~/logs/diag_standby_watch.log`. It uses only `jq`, `qstat`,
+`qsub`, `qdel` and `tmux`, so it is allowed on the login node.
+
+**Run it by hand at both edges of implementation**, so the GPUs arrive and leave
+without waiting for the next hourly run:
 
 ```bash
-tmux new-session -d -s diag_standby \
-  "qsub -I -N diag_standby -lselect=1:ncpus=4:ngpus=4 -lwalltime=96:00:00 \
-        -P neural-operator.spons -q standard -m bea"
+~/skills/pragya-compute/scripts/diag_standby_watch.sh   # right after a unit enters IN_PROGRESS
+~/skills/pragya-compute/scripts/diag_standby_watch.sh   # right after it leaves IN_PROGRESS
 ```
 
-**Use it.** Before running any diagnostic script, look for it first:
+Never submit or `qdel` a `diag_standby` job by hand; change the unit state and
+run the script.
+
+**Use it.** Before a verification run, find the job:
 
 ```bash
 qstat -u $USER                                        # find the diag_standby job
@@ -286,34 +322,20 @@ ssh <node>                                             # e.g. amilan033
 hostname                                               # must not contain login
 ```
 
-Run each diagnostic in its own named tmux session on that node (Step 5). Four
-GPUs is fewer than eight, so the sub-node hazard in Step 3 applies: respect a
-pre-set `CUDA_VISIBLE_DEVICES`, otherwise pick the GPU with the most free memory
-(`nvidia-smi --query-gpu=index,memory.free --format=csv`). Several diagnostics
-may share the node; do not assume a GPU is idle.
+Run each verification in its own named tmux session on that node (Step 5). Two
+GPUs is fewer than eight, so the sub-node hazard in Step 3 applies: the other
+GPUs on the node belong to other jobs. Respect a pre-set `CUDA_VISIBLE_DEVICES`;
+otherwise pick the GPU with the most free memory
+(`nvidia-smi --query-gpu=index,memory.free --format=csv`). Other agents may be
+verifying on the same two GPUs, so check free memory before starting.
 
-**Only if it is absent or expired** — no `diag_standby` job in state `R` —
-submit a replacement with the command above, and tell the researcher. Do not
-fall back to a fresh short `qsub -I` for each script.
+If no `diag_standby` job is in state `R` although a unit is `IN_PROGRESS`, run
+the script and read the last lines of the log; do not fall back to a fresh
+`qsub -I`.
 
-**Renew with a 24-hour overlap.** Check the remaining walltime every 24 hours
-(`qstat -f <JOB_ID> | grep -E "walltime"` — remaining is `Resource_List.walltime`
-minus `resources_used.walltime`). When 24 hours or less remain, submit the next
-`diag_standby` at once, so it has a full day to get through the queue. As soon as
-the new job is in state `R`, `qdel` the old one.
-
-This is automated by `~/skills/pragya-compute/scripts/diag_standby_watch.sh`,
-run hourly from the crontab on `login01` (hourly so the `qdel` follows the new job's start within an hour;
-it logs remaining hours once a day). It submits, renews, and deletes as above
-and logs every action to `~/logs/diag_standby_watch.log`. Read that log before
-acting by hand. The script uses only `qstat`, `qsub`, `qdel` and `tmux`.
-
-`qdel` kills every diagnostic still running on the old node. So while two
-`diag_standby` jobs exist, always start new diagnostics on the one with the most
-walltime left.
-
-The allocation is billed to `neural-operator.spons` for all 96 hours, idle or
-not. That is the researcher's accepted cost; do not release it on your own.
+A `qdel` — a release or a renewal — kills everything still running on that job's
+node. Keep verification runs short, and while two `diag_standby` jobs exist,
+start new runs on the one with the most walltime left.
 
 ## Installing packages — login node only
 

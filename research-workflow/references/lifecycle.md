@@ -197,6 +197,12 @@ Set `IN_PROGRESS` while implementation is incomplete. Set `RUN_READY` when the a
 scope is complete, changed paths and both commits are recorded, and the handoff names the
 exact next action. A later record-only commit may store that implementation SHA.
 
+Right after setting `IN_PROGRESS`, and again right after leaving it, run
+`~/skills/pragya-compute/scripts/diag_standby_watch.sh`. It holds a 2-GPU standby job
+for verifying the implementation only while some unit is `IN_PROGRESS`, and releases it
+otherwise. Rules for using it: skill `pragya-compute`, "Standby allocation for
+implementation".
+
 `verification` is still `null` at that moment, and that is correct: Stage C runs **after**
 this transition, and routing row 11 is what reaches it. Do not submit from this stage —
 submission requires the passing evidence Stage C records, which is a different bar from

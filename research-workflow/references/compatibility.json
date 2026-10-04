@@ -60,7 +60,7 @@
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "261b49644f50f61e8dd2b43fb98549b0ae4b835497f1076fa9136f6487c6eb9d",
+      "sha256": "bc8cba937a82a959c86aa95718fdbfc32a3c05deac2389598b146368b0759369",
       "required": true
     },
     {
@@ -238,7 +238,7 @@
     {
       "id": "research-workflow-assets-templates-launch_manifest.json",
       "path": "research-workflow/assets/templates/launch_manifest.json",
-      "sha256": "e312792949e936bd22b1751429251ad142b6d0fb61bd474f5f7b1851e097b7c7",
+      "sha256": "2d7a59a2bb4918384b3025e884e0486c3f82f0df55b1834ae04632a5b380eeba",
       "required": true
     },
     {
@@ -256,7 +256,7 @@
     {
       "id": "research-workflow-references-lifecycle.md",
       "path": "research-workflow/references/lifecycle.md",
-      "sha256": "40f9da312c295bc9ad0a0e3d57509dfe078b1e1688e6de7fe376d410032a47ac",
+      "sha256": "1fcb04e8101b769288988409f2a08eff19e73a7a3b3cc10501278fd13f8c2b83",
       "required": true
     },
     {
@@ -280,7 +280,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "5f9d0bd13de545f1266892a3dfb3c079f018244cbda1d4ee8c02416648db19d3",
+      "sha256": "e0d9efacdff702c9eb62ace69cbbb5f50c1050cfafc0d419065c1f8e797ebdc5",
       "required": true
     },
     {

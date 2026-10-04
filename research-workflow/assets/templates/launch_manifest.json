@@ -31,7 +31,7 @@
       "resources": {
         "project": "neural-operator.spons",
         "queue": "standard",
-        "select": "1:ncpus=1:ngpus=1",
+        "select": "1:ncpus=16:ngpus=1",
         "walltime": "12:00:00"
       },
       "artifact_path": "__ABSOLUTE_EXPERIMENT_DIRECTORY__/logs/__ARTIFACT_NAME__",
