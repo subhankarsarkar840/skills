@@ -118,16 +118,21 @@ use in `standard` and `high` is only an estimate: it read 246 against 242 while
 1. **Check every quota first.** Read all `max_run_res` lines, server-wide and per
    queue, from the script. A quota can block a queue that looks empty.
 2. **Check `high_ext` every time.** If it shows `enabled = True` and `started =
-   True`, it is a further 162-GPU pool (at 2.5× charge) and enters step 4.
-3. **Fill the pool with the most free GPUs first.** Within it, read the free GPUs
-   per node, and choose the job size (GPUs per job) so that each job fits on a
-   node that has that many free GPUs now. If the largest free block on any node
-   is 2 GPUs, submit 2-GPU jobs, not 4- or 8-GPU jobs.
-4. **Spill the rest in order of cost.** If the work needs more GPUs than that
-   pool has free (for example 48 needed, 20 free in `standard_ext`), take the
-   free ones first, node by node, then place the remainder in `standard` (1×),
-   and only if `standard` cannot hold it, in `high` (2.5×). `standard` and `high`
-   share one quota, so `high` helps only when that shared quota has room.
+   True`, it is a further 162-GPU pool (at 2.5× charge), placed with `high`
+   in step 3.
+3. **Fill the queues from the lowest cost to the highest.** Cost decides the
+   order and free GPUs only break a tie: first the 1× queues (`standard_ext` and
+   `standard`), the one with more free GPUs first; then the 2.5× queues (`high`,
+   and `high_ext` if enabled). A 2.5× queue is used only for the GPUs that the
+   1× queues cannot hold now, even when it has the most free GPUs. Example:
+   `high` 13 free, `standard_ext` 8, `standard` 6, 20 GPUs needed → 8 in
+   `standard_ext`, 6 in `standard`, and only the remaining 6 in `high`.
+   `standard` and `high` share one quota, so GPUs placed in `standard` reduce
+   what `high` can take.
+4. **Size the jobs to the free GPUs per node, queue by queue.** Within each
+   queue, read the free GPUs per node, and choose the job size (GPUs per job) so
+   that each job fits on a node that has that many free GPUs now. If the largest
+   free block on any node is 2 GPUs, submit 2-GPU jobs, not 4- or 8-GPU jobs.
 5. **Respect the per-user caps of each queue.** 10 running and 20 queued per
    queue. When the jobs in one queue reach 10 running, the next ones wait for a
    slot there until a job ends — move them to the next queue instead
