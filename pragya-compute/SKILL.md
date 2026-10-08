@@ -1,6 +1,6 @@
 ---
 name: pragya-compute
-description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size, where implementation checks run (debug queue first, standby allocation as fallback), from the free GPUs per quota and per node, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
+description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, where implementation checks run (debug queue first, standby allocation as fallback), GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
 allowed-tools: [Read, Bash, Write, Edit, Glob, Grep]
 ---
 
