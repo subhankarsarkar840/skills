@@ -1,6 +1,6 @@
 ---
 name: pragya-compute
-description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, where implementation checks run (debug queue first, standby allocation as fallback), GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
+description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, where implementation checks run (debug queue first, standby allocation as fallback, a short normal job after 10 minutes of neither), GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
 allowed-tools: [Read, Bash, Write, Edit, Glob, Grep]
 ---
 
@@ -190,10 +190,11 @@ that must survive a shell disconnect. Use interactive for short debugging,
 sanity checks, and REPL-style work.
 
 **Verifying code during implementation goes to `debug` or the standby
-allocation, never to a new job in `standard`.** A check of 30 minutes or less
-goes to the free `debug` queue first; the choice and its fallbacks are in
-"Where an implementation check runs" below. Everything else is submitted here
-as usual.
+allocation first.** A check of 30 minutes or less goes to the free `debug` queue
+first; only when neither `debug` nor the standby has worked for more than 10
+minutes does the check become a normal compute job with a short walltime. The
+choice and its fallbacks are in "Where an implementation check runs" below.
+Everything else is submitted here as usual.
 
 **Interactive** (ssh into the node from other terminals is supported):
 
@@ -428,8 +429,8 @@ verifying on the same two GPUs, so check free memory before starting.
 
 If no `diag_standby` job is in state `R` although a unit is `IN_PROGRESS`, run
 the script and read the last lines of the log. Meanwhile, run checks of 30
-minutes or less in `debug` (below); do not submit a fresh `qsub -I` in
-`standard`.
+minutes or less in `debug` (below). A normal compute job is the last resort,
+only after both have failed for more than 10 minutes (the table below).
 
 A `qdel` — a release or a renewal — kills everything still running on that job's
 node. Keep verification runs short, and while two `diag_standby` jobs exist,
@@ -455,6 +456,7 @@ rejected by `qsub` (`Job violates queue and/or server resource limits`, exit
 | Standby GPUs too full for it: on both standby GPUs, free memory (`nvidia-smi --query-gpu=index,memory.free --format=csv`) is below the check's peak | **`debug`**, split into pieces of 30 minutes or less if it is longer |
 | No `diag_standby` job is running | **`debug`**, split the same way |
 | Neither works (standby full or absent, `debug` waiting more than 5 minutes) | keep the `debug` job queued and recheck both every few minutes; take whichever frees first |
+| Neither has worked for **more than 10 minutes** (counted from the first attempt) | `qdel` the waiting `debug` job and submit the check as a **normal compute job**: queue and job size by Step 1b (cheapest queue with free GPUs first), GPUs and CPUs the check needs, walltime the check's need plus a margin — short, not the 14 h of a training run. Record the job ID with the check |
 
 A `debug` job for a check:
 
