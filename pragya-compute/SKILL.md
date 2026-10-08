@@ -49,15 +49,30 @@ bash ~/skills/pragya-compute/scripts/free_gpus.sh   # all of it per queue and pe
 `qsub` fails immediately when a cap is exceeded — the job is **not** queued.
 Always read the `qsub` output rather than assuming submission succeeded.
 
-**The CPU-to-GPU ratio: test it before relying on either answer.** On 2026-10-04
-`qsub` rejected the interactive standby request `ncpus=8:ngpus=2` with `qsub:
-Please maintain cpu/gpu ratio as 16` and exit status 32. On 2026-10-08, held
-batch jobs (`qsub -h`) with 8, 6 and 4 CPUs per GPU were all **accepted** in
-`standard` and `standard_ext`, and 2-GPU jobs with `ncpus=16` ran. The rule may
-apply to interactive jobs only, or may have been relaxed. Before a large
-submission with fewer than 16 CPUs per GPU, submit one held throwaway job with
-the same `select`, read the `qsub` output, and `qdel` it. Fewer CPUs help only
-when the scheduler's comment names `ncpus` as the missing resource.
+**The CPU-to-GPU ratio was enforced once and is not enforced now; it can come
+back, so test before relying on it.** On 2026-10-04 `qsub` rejected the
+interactive standby request `ncpus=8:ngpus=2` with `qsub: Please maintain
+cpu/gpu ratio as 16` and exit status 32. On 2026-10-08 (23:40 IST) it was
+checked three ways, and no queue enforced it:
+
+- **Held batch probes** (`qsub -h`) of `ncpus=4:ngpus=1`, `8:1`, `8:2` and
+  `16:1` were accepted in `high`, `standard` and `standard_ext`, all twelve, and
+  `qstat -f` showed the `select` unchanged — no hook raised the CPUs.
+- **An interactive probe** in `high`, `ncpus=4:ngpus=1`, was accepted and
+  queued (its comment named only `std_high_gpu_quota`).
+- **Other users' running jobs**, submitted that day, below 16:1: about 36 batch
+  and 7 interactive in `standard`, about 30 batch and 5 interactive in
+  `standard_ext`, as low as 4 CPUs per GPU. Every running job in `high` was at
+  exactly 16:1, so `high` has no running proof, only the accepted probes.
+
+So the rule is not "sometimes": on 2026-10-08 it was off in all three queues,
+for both kinds of job. It was on four days earlier, so the admins switch it.
+Before a large submission with fewer than 16 CPUs per GPU, submit one held
+throwaway job with the same `select` and queue, read the `qsub` output, and
+`qdel` it. An interactive probe needs a terminal: `timeout 25 script -qc "qsub
+-I ..." /dev/null` gets the job id or the rejection, and the timeout deletes the
+job. Fewer CPUs help only when the scheduler's comment names `ncpus` as the
+missing resource.
 
 ## Step 1b — find the free GPUs, then size the jobs to fit them
 
