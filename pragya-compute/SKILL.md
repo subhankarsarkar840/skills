@@ -1,13 +1,15 @@
 ---
 name: pragya-compute
-description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
+description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
 allowed-tools: [Read, Bash, Write, Edit, Glob, Grep]
 ---
 
 # Running compute on Param Pragya
 
 Only one node type exists: **A100 80GB (amdepyc)**. No V100, no A100 40GB, no
-`centos=` selector. Project `neural-operator.spons`, queue `standard`.
+`centos=` selector. Project `neural-operator.spons`. The queues this project can
+use for GPU jobs are `standard`, `standard_ext` and `high`; which one to use, and
+in what job size, is decided from the live state by Step 1b, never by habit.
 
 ## Step 0 — the non-negotiable check
 
@@ -32,26 +34,96 @@ environment solves and large pip installs.
 ```bash
 qstat -u $USER                                # existing jobs first
 qstat -Qf standard | grep -iE "max_run|max_queued|resources_max|max_run_res"
+qstat -Bf | grep max_run_res                  # server-wide quotas, e.g. std_high_gpu_quota
+bash ~/skills/pragya-compute/scripts/free_gpus.sh   # all of it per queue and per node (Step 1b)
 ```
 
 | Limit | Value |
 | --- | --- |
-| Max running jobs per user | 10 |
-| Max queued jobs per user | 20 |
-| Max walltime per job | 96:00:00 (queue `standard`, read live 2026-09-24) |
-| Max GPUs per job | 8 |
-| CPUs per GPU | 16 — request `ncpus = 16 × ngpus` |
+| Max running jobs per user | 10 **per queue** — `standard` and `standard_ext` each allow 10 (read live 2026-10-08) |
+| Max queued jobs per user | 20 per queue |
+| Max walltime per job | 96:00:00 (`standard`, `standard_ext`, `high`; read live 2026-10-08) |
+| Max GPUs per job | 8 (one node) |
+| CPUs per GPU | 16 was enforced on 2026-10-04; see below |
 
 `qsub` fails immediately when a cap is exceeded — the job is **not** queued.
 Always read the `qsub` output rather than assuming submission succeeded.
 
-**The CPU-to-GPU ratio is enforced.** Since about 2026-10, `qsub` rejects any
-request whose `ncpus` is not 16 times its `ngpus`, with `qsub: Please maintain
-cpu/gpu ratio as 16` and exit status 32. So 1 GPU takes `ncpus=16`, 2 GPUs take
-`ncpus=32`, and 8 GPUs take `ncpus=128`. This was first seen on 2026-10-04, when
-the standby request `ncpus=8:ngpus=2` was rejected. Older scripts and documents
-that request `ncpus=1`, `ncpus=4` or `ncpus=8` with GPUs no longer submit, so
-correct the `select` line before reusing one.
+**The CPU-to-GPU ratio: test it before relying on either answer.** On 2026-10-04
+`qsub` rejected the interactive standby request `ncpus=8:ngpus=2` with `qsub:
+Please maintain cpu/gpu ratio as 16` and exit status 32. On 2026-10-08, held
+batch jobs (`qsub -h`) with 8, 6 and 4 CPUs per GPU were all **accepted** in
+`standard` and `standard_ext`, and 2-GPU jobs with `ncpus=16` ran. The rule may
+apply to interactive jobs only, or may have been relaxed. Before a large
+submission with fewer than 16 CPUs per GPU, submit one held throwaway job with
+the same `select`, read the `qsub` output, and `qdel` it. Fewer CPUs help only
+when the scheduler's comment names `ncpus` as the missing resource.
+
+## Step 1b — find the free GPUs, then size the jobs to fit them
+
+**Do this before every submission of GPU jobs.** A job waits until three things
+hold at once: its **quota pool** has room, its **queue** has a free running slot
+for this user, and **one node** has as many free GPUs as the job asks for. A job
+shaped without looking can wait all night while smaller jobs start at once. On
+2026-10-07/08, four 8-GPU jobs and then eight 4-GPU jobs waited 21 hours in
+`standard`, while the same 32 cells, resubmitted as 2-GPU jobs to `standard_ext`,
+started within one minute.
+
+```bash
+bash ~/skills/pragya-compute/scripts/free_gpus.sh   # read-only; allowed on the login node
+```
+
+It prints, in this order: every `max_run_res` quota (server-wide from `qstat
+-Bf`, and per queue); the free GPUs of each pool; this user's running and queued
+jobs per queue against the caps; and every online node with free GPUs and CPUs.
+
+**The pools, as read on 2026-10-08:**
+
+| Pool | Queues | GPU limit | Charge (`cost_factor`) |
+| --- | --- | --- | --- |
+| `std_high_gpu_quota` (server-wide, `qstat -Bf`) | `standard` and `high` together | 242 | `standard` 1, `high` 2.5 |
+| `max_run_res.ngpus` of the queue | `standard_ext` alone | 162 | 1 |
+| `max_run_res.ngpus` of the queue | `high_ext` alone | 162 | 2.5 — **disabled** (`enabled = False`, `started = False`) |
+| none | `debug` | none | 0, but walltime at most 30 min |
+
+`std_high_gpu_quota` is a **server** limit, so `qstat -Qf standard` does not
+show it, and PBS does not print how much of it is in use. The sum of the GPUs in
+use in `standard` and `high` is only an estimate: it read 246 against 242 while
+2-GPU jobs still started. The exact answer for a waiting job is its comment,
+`qstat -f <job> | grep comment`:
+
+| Comment | What is missing | What helps |
+| --- | --- | --- |
+| `would exceed overall limit on resource std_high_gpu_quota` | room in the `standard`+`high` pool | another pool (`standard_ext`), or smaller jobs |
+| `Insufficient amount of resource: ngpus` | one node with that many free GPUs | smaller jobs (fewer GPUs each) |
+| `Insufficient amount of resource: ncpus` | free CPUs on a node with the GPUs | fewer CPUs per GPU (test first, Step 1) |
+
+**The decision, in order:**
+
+1. **Check every quota first.** Read all `max_run_res` lines, server-wide and per
+   queue, from the script. A quota can block a queue that looks empty.
+2. **Check `high_ext` every time.** If it shows `enabled = True` and `started =
+   True`, it is a further 162-GPU pool (at 2.5× charge) and enters step 4.
+3. **Fill the pool with the most free GPUs first.** Within it, read the free GPUs
+   per node, and choose the job size (GPUs per job) so that each job fits on a
+   node that has that many free GPUs now. If the largest free block on any node
+   is 2 GPUs, submit 2-GPU jobs, not 4- or 8-GPU jobs.
+4. **Spill the rest in order of cost.** If the work needs more GPUs than that
+   pool has free (for example 48 needed, 20 free in `standard_ext`), take the
+   free ones first, node by node, then place the remainder in `standard` (1×),
+   and only if `standard` cannot hold it, in `high` (2.5×). `standard` and `high`
+   share one quota, so `high` helps only when that shared quota has room.
+5. **Respect the per-user caps of each queue.** 10 running and 20 queued per
+   queue. When the jobs in one queue reach 10 running, the next ones wait for a
+   slot there until a job ends — move them to the next queue instead
+   (`qmove <queue> <job>` keeps the job ID and its arguments).
+6. **Read every job's comment one scheduler cycle after submission.** A job
+   that waits on `ngpus` or a quota while another pool has room is moved or
+   resubmitted smaller, not left to wait.
+
+A cell that waits pays its wait in lost epochs at the deadline. Smaller jobs
+start sooner; but the per-user cap of 10 running jobs per queue limits how small
+they can be — 32 single-GPU cells do not fit in two queues of 10.
 
 ## Check the project budget and per-user usage
 
@@ -212,11 +284,14 @@ results. A missing terminal marker remains `UNKNOWN` to the caller.
 
 ## Step 3 — pack, do not serialize
 
-GPUs are plentiful; queue slots are not. Pack up to 8 independent runs into one
-8-GPU job — one process per GPU via `CUDA_VISIBLE_DEVICES`, each with its own log
-directory — instead of submitting 8 jobs. Stage submissions as slots free when
-the plan needs more than fits. Never self-limit to one GPU or serialize
-independent experiment arms that the plan allows to run in parallel.
+Queue slots are scarce (10 running per user per queue), so pack several
+independent runs into one job — one process per GPU via `CUDA_VISIBLE_DEVICES`,
+each with its own log directory — instead of one job per run. **The pack size is
+not fixed at 8.** Choose it by Step 1b: as large as the free GPUs on single nodes
+allow right now, and no larger. When no node has 8 free GPUs, an 8-GPU pack
+waits while 2- or 4-GPU packs of the same runs start at once. Stage submissions
+as slots free when the plan needs more than fits. Never self-limit to one GPU or
+serialize independent experiment arms that the plan allows to run in parallel.
 
 **Sub-node hazard.** PBS usually does **not** set `CUDA_VISIBLE_DEVICES` for
 jobs that request fewer than 8 GPUs (proven 2026-07-12, job 35247), so two
