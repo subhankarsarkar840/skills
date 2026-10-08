@@ -60,7 +60,7 @@
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "bcd134160e16aa79b5d5c95a6ee2378188b561a3a39e8e3eea9b38d88c643692",
+      "sha256": "744a6e0703529a2156e379b1d04b5684400c3447f13ded2895f3d606eb60691b",
       "required": true
     },
     {
