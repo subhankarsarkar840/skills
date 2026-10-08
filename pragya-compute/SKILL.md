@@ -1,6 +1,6 @@
 ---
 name: pragya-compute
-description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, where implementation checks run (debug queue first, standby allocation as fallback, a short normal job after 10 minutes of neither), GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
+description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, where implementation checks run (debug queue first, standby allocation as fallback, a short normal job after 10 minutes of neither), the standby allocation for any urgent short interactive work such as plotting a finished checkpoint, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
 allowed-tools: [Read, Bash, Write, Edit, Glob, Grep]
 ---
 
@@ -194,6 +194,8 @@ allocation first.** A check of 30 minutes or less goes to the free `debug` queue
 first; only when neither `debug` nor the standby has worked for more than 10
 minutes does the check become a normal compute job with a short walltime. The
 choice and its fallbacks are in "Where an implementation check runs" below.
+Other urgent short interactive work, such as plotting a finished checkpoint
+now, may also run on the standby node (see "Standby allocation" below).
 Everything else is submitted here as usual.
 
 **Interactive** (ssh into the node from other terminals is supported):
@@ -369,7 +371,7 @@ tmux new-session -d -s <job_name> \
 
 Monitor with the job's own log file or `tmux capture-pane -pt <job_name>`.
 
-## Standby allocation for implementation
+## Standby allocation for implementation and urgent short work
 
 The researcher spends most of the time planning and reviewing, when no GPU is
 needed, and implements in short bursts of a few hours. During those bursts an
@@ -378,11 +380,13 @@ So one interactive job, `diag_standby` (32 CPUs, 2 GPUs, one node), is held
 **only while some research-workflow unit is in state `IN_PROGRESS`** — the
 implementation stage — and released as soon as none is.
 
-**Who may use it.** Only an agent verifying its own code during implementation:
-a unit is `IN_PROGRESS` and the agent is checking that the change it just made
-runs and behaves. It is not for training runs, sweeps, scout diagnoses, or
-anything done while planning or reviewing — those go through a normal `qsub`
-(Step 2).
+**Who may use it.** Any short interactive work that is needed now and should
+not wait in the queue. Checking code during implementation is the most common
+case, but it is not the only one: plotting a finished checkpoint the researcher
+wants to see now, or a quick diagnostic, belongs here too (researcher ruling,
+2026-10-09). Use it whenever the work is urgent and short. It is not for
+training runs, sweeps, or anything else that runs for many hours — those go
+through a normal `qsub` (Step 2).
 
 **Everything is automatic.** `~/skills/pragya-compute/scripts/diag_standby_watch.sh`
 reads every unit root named in `research-workflow/references/profiles/*.json`
@@ -433,7 +437,8 @@ minutes or less in `debug` (below). A normal compute job is the last resort,
 only after both have failed for more than 10 minutes (the table below).
 
 A `qdel` — a release or a renewal — kills everything still running on that job's
-node. Keep verification runs short, and while two `diag_standby` jobs exist,
+node. Keep standby runs short, check the job's remaining walltime before a run
+of more than a few minutes, and while two `diag_standby` jobs exist,
 start new runs on the one with the most walltime left.
 
 ### Where an implementation check runs: `debug` first, standby as the fallback
@@ -469,9 +474,8 @@ qstat -f <JOB_ID> | grep -E "job_state|comment"   # after 5 minutes: R, or fall 
 
 Interactive works too (`qsub -I ... -q debug ...`), for 30 minutes. Ask for the
 GPUs the check needs (up to 2, like the standby) and set the walltime to the
-check's need plus a margin, never above `00:30:00`. The rule of the standby
-holds here too: `debug` is for checking code that is being written, not for
-training, sweeps or scout work.
+check's need plus a margin, never above `00:30:00`. `debug` is for checking
+code that is being written, not for training, sweeps or scout work.
 
 ## Installing packages — login node only
 
