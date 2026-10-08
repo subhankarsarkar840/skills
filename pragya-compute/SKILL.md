@@ -1,6 +1,6 @@
 ---
 name: pragya-compute
-description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size from the free GPUs per quota and per node, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
+description: Run compute on the Param Pragya PBS Pro cluster — login-node pre-flight, qsub templates for interactive and batch jobs, per-user queue caps, choosing the queue (standard, standard_ext, high) and the job size, where implementation checks run (debug queue first, standby allocation as fallback), from the free GPUs per quota and per node, GPU packing and CUDA_VISIBLE_DEVICES, tmux for long jobs, conda/venv activation, and offline package installs behind the proxy. Use whenever the task involves running a training script, sweep, pytest, ablation, or any other compute, or whenever the user mentions qsub, qstat, PBS, tmux, a node, a GPU, a walltime, or "launch the run" — even if they do not name the cluster.
 allowed-tools: [Read, Bash, Write, Edit, Glob, Grep]
 ---
 
@@ -189,9 +189,11 @@ ssh amilan033                          # reuses the same allocation
 that must survive a shell disconnect. Use interactive for short debugging,
 sanity checks, and REPL-style work.
 
-**Verifying code during implementation does not get a new job.** While a unit
-is `IN_PROGRESS`, it runs in the standby allocation — see "Standby allocation
-for implementation" below. Everything else is submitted here as usual.
+**Verifying code during implementation goes to `debug` or the standby
+allocation, never to a new job in `standard`.** A check of 30 minutes or less
+goes to the free `debug` queue first; the choice and its fallbacks are in
+"Where an implementation check runs" below. Everything else is submitted here
+as usual.
 
 **Interactive** (ssh into the node from other terminals is supported):
 
@@ -425,12 +427,49 @@ otherwise pick the GPU with the most free memory
 verifying on the same two GPUs, so check free memory before starting.
 
 If no `diag_standby` job is in state `R` although a unit is `IN_PROGRESS`, run
-the script and read the last lines of the log; do not fall back to a fresh
-`qsub -I`.
+the script and read the last lines of the log. Meanwhile, run checks of 30
+minutes or less in `debug` (below); do not submit a fresh `qsub -I` in
+`standard`.
 
 A `qdel` — a release or a renewal — kills everything still running on that job's
 node. Keep verification runs short, and while two `diag_standby` jobs exist,
 start new runs on the one with the most walltime left.
+
+### Where an implementation check runs: `debug` first, standby as the fallback
+
+The `debug` queue was probed on 2026-10-09 (jobs 104610 and 104613). It runs on
+the same nodes as the training runs (A100-SXM4-80GB, AMD EPYC 7763, 1 TB RAM),
+`~/GraphWNO` works there, and only the requested GPUs and CPUs are visible. It
+costs nothing (`cost_factor = 0`), has no GPU quota or per-user cap listed, and
+accepts both batch and interactive jobs; both probes started at once.
+Its one hard limit: **walltime at most `00:30:00`**. A longer request is
+rejected by `qsub` (`Job violates queue and/or server resource limits`, exit
+188), and a job that runs past its walltime is killed.
+
+| The check | Run it in |
+| --- | --- |
+| Fits in 30 minutes | **`debug`** |
+| Fits in 30 minutes, but the `debug` job is not running after 5 minutes (about two scheduler cycles) | `qdel` it and run on the **standby** node |
+| Fits in 30 minutes, `debug` is not usable (queue disabled or stopped, `qsub` rejects it) | the **standby** node |
+| Longer than 30 minutes, or it needs a long tmux session for iterative debugging | the **standby** node |
+| Standby GPUs too full for it: on both standby GPUs, free memory (`nvidia-smi --query-gpu=index,memory.free --format=csv`) is below the check's peak | **`debug`**, split into pieces of 30 minutes or less if it is longer |
+| No `diag_standby` job is running | **`debug`**, split the same way |
+| Neither works (standby full or absent, `debug` waiting more than 5 minutes) | keep the `debug` job queued and recheck both every few minutes; take whichever frees first |
+
+A `debug` job for a check:
+
+```bash
+qsub -N <check name> -P neural-operator.spons -q debug \
+     -l select=1:ncpus=16:ngpus=1 -l walltime=00:30:00 \
+     -o <log>.out -e <log>.err <check script>
+qstat -f <JOB_ID> | grep -E "job_state|comment"   # after 5 minutes: R, or fall back
+```
+
+Interactive works too (`qsub -I ... -q debug ...`), for 30 minutes. Ask for the
+GPUs the check needs (up to 2, like the standby) and set the walltime to the
+check's need plus a margin, never above `00:30:00`. The rule of the standby
+holds here too: `debug` is for checking code that is being written, not for
+training, sweeps or scout work.
 
 ## Installing packages — login node only
 
