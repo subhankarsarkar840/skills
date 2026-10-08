@@ -44,7 +44,7 @@ bash ~/skills/pragya-compute/scripts/free_gpus.sh   # all of it per queue and pe
 | Max queued jobs per user | 20 per queue |
 | Max walltime per job | 96:00:00 (`standard`, `standard_ext`, `high`; read live 2026-10-08) |
 | Max GPUs per job | 8 (one node) |
-| CPUs per GPU | 16 was enforced on 2026-10-04; see below |
+| CPUs per GPU | **not enforced** in `standard`, `standard_ext` or `high`, batch or interactive (tested 2026-10-08); it was enforced on 2026-10-04 — see below |
 
 `qsub` fails immediately when a cap is exceeded — the job is **not** queued.
 Always read the `qsub` output rather than assuming submission succeeded.
