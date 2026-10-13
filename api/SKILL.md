@@ -13,3 +13,17 @@ Report the command result briefly. Tell the user to run **Developer: Reload Wind
 in VS Code, or restart terminal Claude, to apply the selected billing mode.
 The current process keeps its original billing mode until restarted.
 Do not log out, change credentials, or restart VS Code yourself.
+
+## Billing commands for the maintainer
+
+The maintainer can also run these commands directly in a terminal:
+
+| Purpose | Command |
+| --- | --- |
+| Select API billing | `claude-billing api` |
+| Return to the Pro account | `claude-billing pro` |
+| Check the mode selected for the next launch | `claude-billing status` |
+
+After changing the mode, press `Ctrl+Shift+P` in VS Code and select
+**Developer: Reload Window**. For terminal Claude, exit the current session
+and run `claude` again. Run only the command for the mode you want.
