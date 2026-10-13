@@ -120,7 +120,7 @@
     {
       "name": "response-readability",
       "skill_file": "response-readability/SKILL.md",
-      "sha256": "5f89f105e65bdf514663c02230dd396ebc17e6b22af27f1a1e3249e9d8841093",
+      "sha256": "ec13f563414c3b9fcd7c65d0226e6ce0717458f8b3ee961eeddc0e7bd870d644",
       "required": true
     }
   ],

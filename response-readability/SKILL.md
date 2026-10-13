@@ -33,7 +33,8 @@ that has to be decoded.
 Indian and learned English from academic books, not from conversation. Formal,
 complete, simple sentences are what this reader parses fastest; informal
 compressed English — headline style, conversational shorthand — is what this
-reader parses slowest. Concretely:
+reader parses slowest. **This register rule is strict and has no
+exceptions.** Concretely:
 
 - **Every sentence is grammatically complete.** Subject, verb, and object are
   all present and spelled out. Never a fragment, never a headline-style
@@ -53,6 +54,28 @@ reader parses slowest. Concretely:
   "put off"; "remove", not "take out".
 - **Technical terms are fine and expected.** The constraint is on ordinary
   English, not on the vocabulary of the field.
+- **When unsure, choose the simpler word.** If you are not sure that a word is
+  common in Indian academic English, replace it with a simpler word. Formal
+  textbook words such as "brief", "adjudicate" or "subsequent" are acceptable.
+
+These words and phrases have already confused the reader. Never write the left
+column; write the right column instead.
+
+| Do not write | Write instead |
+| --- | --- |
+| one-off | done only once; used for only one review |
+| heads-up | a warning; a note in advance |
+| ballpark | a rough estimate |
+| on the fly | during the run; while the program runs |
+| sanity check | a quick check; a basic correctness check |
+| load-bearing | still needed; other code depends on it |
+| vendored upstream | copied from another project |
+| drop-in | usable without changes |
+| bit us once | caused a problem once |
+| sweep it back | add it back |
+
+Add a row to this table whenever the researcher says that a word was not
+understood. This table is the only list; other files point here.
 
 A worked example of the difference. This is the style that fails:
 
