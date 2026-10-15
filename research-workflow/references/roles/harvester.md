@@ -16,7 +16,7 @@ contract:
 mkdir -p <unit>/logs/harvest
 qsub -N harvest_<unit> -P neural-operator.spons -q debug \
      -l select=1:ncpus=16:ngpus=1 -l walltime=00:30:00 \
-     -W depend=afterany:<job1>:<job2>:... \
+     -W depend=afterany:<job1>:<job2>:... -v TASK_JSON=<absolute task.json path> \
      -o <unit>/logs/harvest/harvest.out -e <unit>/logs/harvest/harvest.err \
      <repository harvest.pbs>
 ```
