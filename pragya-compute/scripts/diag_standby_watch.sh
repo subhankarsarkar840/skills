@@ -33,7 +33,7 @@ TMUX_BIN=$HOME/bin/tmux
 LOG_FILE=$HOME/logs/diag_standby_watch.log
 LOCK_FILE=$HOME/logs/diag_standby_watch.lock
 
-QSUB_COMMAND="$QSUB -I -N $JOB_NAME -lselect=1:ncpus=32:ngpus=2 -lwalltime=24:00:00 -P neural-operator.spons -q standard -m bea"
+QSUB_COMMAND="$QSUB -I -N $JOB_NAME -lselect=1:ncpus=32:ngpus=2 -lwalltime=24:00:00 -P neural-operator.spons -q standard_ext -m bea"
 
 
 log() {

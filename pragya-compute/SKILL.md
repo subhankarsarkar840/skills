@@ -116,7 +116,7 @@ checks and urgent short work follow Step 4 instead.
 
 ```bash
 qsub -I -lselect=1:ncpus=128:ngpus=8 -lwalltime=00:10:00 \
-     -P neural-operator.spons -q standard -m bea
+     -P neural-operator.spons -q standard_ext -m bea
 ```
 
 **Batch** (no `ssh` into the node; read the `.o<jobid>` and `.e<jobid>` logs):
@@ -127,7 +127,7 @@ qsub -I -lselect=1:ncpus=128:ngpus=8 -lwalltime=00:10:00 \
 #PBS -l select=1:ncpus=128:ngpus=8
 #PBS -l walltime=04:00:00
 #PBS -P neural-operator.spons
-#PBS -q standard
+#PBS -q standard_ext   # chosen by Step 1; standard_ext is the most likely to have free GPUs
 #PBS -m bea
 #PBS -o /home/scai/phd/aiz228171/job.out
 #PBS -e /home/scai/phd/aiz228171/job.err
