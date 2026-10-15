@@ -10,9 +10,10 @@ Reconstruct context from canonical records and perform only the next allowed sta
 
 ## Required inputs
 
-- A matching repository profile, `unit_id`, and `record_mode`.
+- A matching repository profile and `unit_id`.
 - `task.json` in `READY` or `IN_PROGRESS`.
-- The approved contract named by `paths.plan`, whose hash matches `approved_plan_hash`.
+- `PLAN.md` whose digest matches `approved_plan_hash` (check 1 of `check_unit.sh`).
+- For a re-implementation, the current `reimpl/NN_<slug>.md`.
 - Exact allowed source, test, and record paths.
 
 Stop if any input is absent, stale, ambiguous, or outside the approved scope. Do not wait
@@ -24,57 +25,56 @@ May:
 
 - inspect the canonical execution path;
 - edit only approved source and necessary plumbing;
-- add or adapt the named wrong-behavior check;
-- update the implementation write-up, `task.json`, and the handoff;
+- add or adapt the named wrong-behaviour check;
+- write `REVIEWERS_GUIDE.md`, `reimpl/` plans, `task.json` and `LOG.md`;
 - run approved checks only through the compute-node workflow.
 
 May not:
 
-- change the hypothesis, baseline, split, metric, budget, run matrix, or stopping rule;
+- change the hypothesis, baseline, split, metric, budget, run matrix, or stopping rule
+  without a plan amendment ruled by the researcher;
 - broaden the source-path allowlist;
 - interpret scientific results;
-- submit, retry, cancel, or choose a run cell;
-- run Python, tests, notebooks, or training on a login node;
-- commit unless the attended handoff authorizes the commit operation.
+- run Python, tests, notebooks, or training on a login node.
 
-## Work sequence
+## Work sequence — first implementation
 
 1. Load `code-readability` before editing.
-2. Record `implementation_base_commit` in `task.json` before the first edit. It fixes the
-   diff range and must be an ancestor of `implementation_commit`.
-3. Declare `owned_paths` in `task.json` in the same edit — the files this unit will
-   change. Run `scripts/units.sh <unit_root>` first and stop if a live unit already
-   claims one of them: two units editing one file on the same branch strand each other,
-   and this is the only moment that is cheap to discover.
-4. Read the canonical implementation and the planned check.
-5. Make the smallest direct change that implements the frozen contract.
-6. Add a check that fails when the requested behavior is wrong.
-7. Verify only through `pragya-compute` when executable evidence is in scope.
-8. Review the changed code for a first-time reader.
-9. Give every commit a `Unit: <unit-id>` trailer. It is the only thing that attributes a
-   commit to an experiment once two units have committed to the same branch in turn.
-10. Write the implementation write-up where the mode puts it: `REVIEWERS_GUIDE.md`
-    sections 1–8 in full mode, `## What changed` plus `## Diff` in `EXPERIMENT.md` in
-    compact mode. Generate section 8 with
-    `scripts/reviewers_guide_diff.sh --task-json <task.json>`, which takes both commits
-    and the path restriction from the record so a foreign commit inside the frozen range
-    cannot appear as this unit's work.
-11. Run `scripts/check_lane.sh <task.json>` and resolve every violation before
-    `RUN_READY`. Submission runs it again and refuses on a violation.
-12. Record changed paths, evidence, unresolved items, and both commits.
+2. Set `implementation_base_commit` in `task.json` before the first edit. It is set once
+   and never overwritten.
+3. Declare `owned_paths` in the same edit. Run `scripts/units.sh <unit_root>` first and
+   stop if a live unit already claims one of them.
+4. Make the smallest direct change that implements the approved plan; the first
+   implementation follows `PLAN.md` directly and has no `reimpl/` file.
+5. Add a check that fails when the requested behaviour is wrong.
+6. Give every commit a `Unit: <unit-id>` trailer.
+7. Set `implementation_commit`.
+8. Write `REVIEWERS_GUIDE.md` from the template. Generate section 8 with
+   `scripts/reviewers_guide_diff.sh --task-json <task.json> --links`. Every snippet in
+   sections 1–2 carries a link to its full line range.
+9. Run `scripts/check_lane.sh <task.json>` and resolve every violation.
+10. Run `scripts/check_unit.sh <task.json>`. Set `RUN_READY` only when check 5 passes.
+11. Add one `LOG.md` line and set `next_action`.
+
+## Work sequence — re-implementation
+
+1. Write `reimpl/NN_<slug>.md` with the status line `current`, add a `LOG.md` line that
+   starts with "Re-implementation NN:", and set `IN_PROGRESS`.
+2. Implement, add or adapt the check, and commit with the `Unit:` trailer.
+3. Run the check on a compute node, then move `implementation_commit` forward together
+   with the new `verification` record. Never change `implementation_base_commit`.
+4. Rewrite `REVIEWERS_GUIDE.md` sections 1–7 for the whole change since
+   `implementation_base_commit`, and regenerate section 8.
+5. Set the plan file's status line to `done on DD-MM-YYYY (commit <sha>)`.
+6. Run `check_lane.sh` and `check_unit.sh`, and set `RUN_READY` when check 5 passes.
+
+## Before any submission
+
+Run `mkdir -p <unit>/logs/<cell>` for every cell just before its `qsub`. PBS opens the
+`#PBS -o` and `#PBS -e` paths outside the script, so a missing folder holds the job.
 
 ## Return and stop
 
-Return:
-
-- status: `RUN_READY` or `BLOCKED`;
-- changed paths;
-- `implementation_base_commit` and `implementation_commit`, or the exact reason either is
-  unavailable;
-- wrong-behavior check path and test name;
-- the exact command Stage C should run, and where its evidence will be written;
-- implementation write-up path;
-- unresolved items.
-
-Set `RUN_READY` only when the implementation commit is durable and the exact verification
-action is named. Otherwise leave `IN_PROGRESS` or set `BLOCKED`. Stop without submitting.
+Return the state (`RUN_READY` or `BLOCKED`), the changed paths, both commits, the check
+path and test name, the exact Stage C command and its evidence path, the guide path, and
+the unresolved items. Stop without submitting.

@@ -1,7 +1,7 @@
 # Routing and reconstruction
 
-Select one route per turn. This workflow coordinates bounded records and handoffs; it is
-not a controller and does not dispatch an authoring agent.
+Select one route per turn. This workflow coordinates bounded records; it is not a
+controller and does not dispatch an authoring agent.
 
 ## Select the repository profile
 
@@ -9,155 +9,129 @@ not a controller and does not dispatch an authoring agent.
 2. Compare it with each profile's exact `repository_root`.
 3. Select one profile only.
 4. Stop on an unknown or ambiguous root.
-5. Stop only when a field **the requested action requires** is `null`, or when
-   `submission_approval` is still pending. `paper_critical_path` is optional: `null` there
-   never blocks any action.
-
-`paper_critical_path: null` is a settled configuration, not a missing value — it declares
-that the repository has no paper deadline record. The pipe profile is configured that way
-on purpose, and both `doctor.sh` and the submission helper accept it explicitly. Contrast
-`submission_approval`, which is `pending_first_manual_pilot` on both profiles today and
-does stop submission.
+5. Stop only when a field **the requested action requires** is `null`.
+   `paper_critical_path`, `research_map_path`, and each track's `thread_root` and
+   `best_arm_ledger` are optional: `null` there blocks only the step that writes that
+   file. ESDM is configured with `null` ledgers on purpose.
 
 Treat a track's stable `track_id` as its record identifier. Treat `display_name` as
 human-facing text and `source_paths` as literal filesystem paths. Never correct a
-historical spelling by silently changing the literal path. Each track also carries its
-`unit_root` and its `consolidated_results_path`; those two live in `tracks[]` and nowhere
+historical spelling by silently changing the literal path. Each track carries its
+`unit_root`, `thread_root` and `best_arm_ledger`; those live in `tracks[]` and nowhere
 else.
 
-## Identify the active unit before reconstructing
+## Identify the active unit
 
-With one live unit this is obvious. With several it is not, and guessing wrong reconstructs
-the wrong experiment, so derive it rather than assuming:
-
-1. If the researcher named a `unit_id`, that is the active unit. Stop here.
-2. Otherwise run `scripts/units.sh <unit_root>` for the profile's tracks. It prints one
-   row per unit from the per-unit `task.json` records — no second source of truth, and it
-   writes nothing.
-3. Exactly one non-terminal unit: that is the active unit.
+1. If the researcher named a `unit_id`, that is the active unit.
+2. Otherwise run `scripts/units.sh <unit_root> ...` for the profile's tracks. It prints
+   one row per unit from the per-unit `task.json` records and writes nothing.
+3. Exactly one live unit (not `DONE`, `SUPERSEDED` or `CANCELLED`): that is the active
+   unit.
 4. More than one: ask which, and name the choice back. Never pick the most recently
    updated one silently.
 
-`units.sh` also reports a path claimed by two live units, which is the collision that
-would otherwise surface at `qsub` as an anonymous byte mismatch. Announce it when it
-appears, whatever route was selected.
+`units.sh` also reports a path claimed by two live units, and marks `STALE` a live unit
+whose runs have ended while its state is still `RUNNING`. Announce both whenever they
+appear.
 
 ## Reconstruct in order
 
-Read in this order and stop as soon as the next action is determined. The order depends on
-`record_mode`:
+Read in this order, and stop as soon as the next action is determined:
 
-**Full mode**
+1. the repository `AGENTS.md` and applicable policy files;
+2. the output of `scripts/check_unit.sh` on the active unit (route 0);
+3. the unit's `task.json`;
+4. sections 1–4 of `PLAN.md` (why, arms, approval, plan amendments);
+5. exactly one stage record: `REVIEWERS_GUIDE.md` for implementation review,
+   `task.json.runs` and the cell folders for waiting or harvest, `RESULTS.md` for the
+   decision.
 
-1. repository `AGENTS.md` and applicable policy files;
-2. the configured `PAPER_CRITICAL_PATH.md`, or skip this step when the profile's
-   `paper_critical_path` is `null`;
-3. active unit `task.json`;
-4. `TICKET.md`;
-5. the first screen of `PLAN.md`;
-6. current `notes.md`.
+Read `LOG.md` only when the reason for an event is needed, and the thread file only when
+the history of the problem is needed. Do not load every old record, all of `plan_docs/`,
+or raw logs merely to get bearings.
 
-**Compact mode**
+## Route 0 — `check_unit.sh` and its corrections
 
-1. repository `AGENTS.md` and applicable policy files;
-2. active unit `task.json`;
-3. `EXPERIMENT.md` in full — it is one page, and it is the ticket, plan, and handoff.
+`check_unit.sh` runs at the start of every session (all checks on the named unit, and
+check 4 on every live unit through `--live-sweep`), before every change of `state`, and
+inside the harvest job (checks 2 and 3). A schema version 2 record prints only
+`LEGACY <unit_id>`; such a unit is migrated before any other work on it.
 
-Then read exactly one stage-specific record:
+| # | Finding | Level | Correction by the agent |
+| --- | --- | --- | --- |
+| 1 | The current digest of `PLAN.md` differs from `approved_plan_hash` | Blocks all work on the unit | If the newest plan amendment is dated after `approved_plan_hash_at` and carries a ruling, rehash and log it. Otherwise, report the edit to the researcher. |
+| 2 | A run's `git_commit` differs from `implementation_commit`, or the run had uncommitted changes | Blocks harvest | If verification evidence exists at the run's commit, move `implementation_commit` forward. Otherwise, report the mismatch. |
+| 3 | `RESULTS.md` exists but `harvest.status` disagrees, or the harvested cells differ from `runs` | Blocks a new harvest | Complete the existing file, then update the status. |
+| 4 | Every job in `runs` has left the queue or has a `terminal_status.txt`, but `state` is still `RUNNING` | Blocks other work on the unit | Start the harvest. |
+| 5 | `REVIEWERS_GUIDE.md` is missing, names different commits from `task.json`, or has a linked range that has moved | Blocks leaving implementation; a moved range is a warning | Write or rewrite the guide. |
+| 6 | The unit has no row in its thread file, the thread file names a unit that does not exist, or the graph block differs from a fresh `units.sh --tree` | Warning | Add the row, or regenerate the graph block. |
 
-- `REVIEWERS_GUIDE.md` (full) or `EXPERIMENT.md` `## What changed` (compact) for
-  implementation review;
-- `launch_manifest.json` and `run.json` for submission;
-- `run.json` for waiting or harvest;
-- `RESULTS.md` for decision;
-
-and only then code, appendices, logs, or older records linked by those files.
-
-Do not load every old note, all of `plan_docs/`, the full journal, the consolidated
-results index, or raw logs merely to get bearings.
+**Rule for corrections:** a correction backed by evidence is made without asking. A
+correction without evidence is reported to the researcher and is never made
+automatically. Every correction adds one `LOG.md` line.
 
 ## Reviews and harvest
 
-`task.json.reviews` is the compact index of gates that were actually invoked. It starts
-empty and stays empty when the researcher never asks for one — that is the common case and
-it blocks nothing.
+`task.json.reviews` is the index of gates that were actually invoked. It starts empty and
+stays empty when the researcher never asks for one; that is the common case and it blocks
+nothing.
 
-Each entry records the gate, its unchanged verdict `status`, the canonical record path,
-when it was invoked, and its `resolution_status`:
-
-| `resolution_status` | Meaning | Blocks submission? |
+| `resolution_status` | Meaning | Blocks work? |
 | --- | --- | --- |
 | `OPEN` | Findings exist and nothing has been done | Only when `status` is `BLOCKED` |
 | `REMEDIED` | The record's named remedy is complete; `resolution_record_path` names the evidence | No |
 | `ACCEPTED` | The researcher read it and chose to proceed; `resolved_at` records when | No |
 
-A `PASS` entry may stay `OPEN` forever — there is nothing to resolve. Only `BLOCKED` plus
-`OPEN` pauses work, and only because the researcher asked for that gate in the first place.
-Any non-`OPEN` resolution must carry both `resolved_at` and `resolution_record_path`.
-
-`harvest` records `NOT_STARTED`, `PROVISIONAL_WRITTEN`, or `BLOCKED` and the exact record
-path. Treat a missing record, a stale status, or a conflict between the index and its
-linked record as a blocker; report it and never infer a pass. Only the front door updates
-the index, after reading the downstream record.
+`harvest.status` is `NOT_STARTED`, `PARTIAL`, `PROVISIONAL_WRITTEN` or `BLOCKED`, with
+the exact record path. Check 3 treats a conflict between the status and the record as a
+finding.
 
 ## Ordered route decision
 
-Evaluate these rows in order and take the first exact match. Reconstruct again after
-the route returns; never continue into a second row in the same turn.
+Evaluate these rows in order and take the first exact match. Reconstruct again after the
+route returns; never continue into a second row in the same turn.
 
 | # | Guard | Route |
 | --- | --- | --- |
-| 1 | Researcher asks for installation health | `doctor`, read-only |
-| 2 | Researcher asks for status / history / next | `status` |
-| 3 | Researcher names `/scout /teach /grill /code-comprehension /plan-comprehension /discuss` | Hand to that skill; stop at its output |
-| 4 | Researcher explicitly asks for a gate | `review-gate` at the named gate, if its artifact exists (G1: frozen contract; G2: implemented diff; G3: provisional record). Record the verdict unchanged; stop |
-| 5 | An invoked review is `BLOCKED` with `resolution_status: OPEN`, or `task.json.blocker` is set | Follow only that record's named remedy; stop if it changes science |
-| 6 | `BLOCKED`, no unresolved blocked review, and `blocker` is null | Restore `state` from `blocked_from`, clear `blocked_from`; stop |
-| 7 | No unit exists, or scope/claim unresolved | Stage A attended; stop at one decision |
-| 8 | `DRAFT`, contract unapproved | Stage A; draft the plan, propose `record_mode` from its volume, materialize the records, freeze the contract and store its `contract_digest.sh` output; stop at approval |
-| 9 | `DRAFT`, contract approved | Set `READY`; stop |
-| 10 | `READY` or `IN_PROGRESS` | `code-readability` plus implementer; record `implementation_base_commit`; stop at `RUN_READY` |
-| 11 | `RUN_READY`, `verification` is null | Stage C through `pragya-compute`; run the wrong-behavior check; record the evidence; stop |
-| 12 | `RUN_READY`, `verification` is `PASS` | Stage D through `pragya-compute`; stop at job ID plus resume command |
-| 13 | `RUNNING` | Stage E marker inspection; never infer success from queue disappearance |
-| 14 | `HARVESTING`, harvest not written | Harvester plus `experiment-record`; facts only; stop |
-| 15 | `HARVESTING`, harvest written | Set `NEEDS_DECISION`; replace the handoff; stop |
-| 16 | `NEEDS_DECISION` | `decide`; the researcher interprets first, then finalize both result levels |
-| — | Terminal, superseded, cancelled, or unmatched | `status`; report the blocker or the absence of an allowed transition |
+| 0 | Always, first | Run `check_unit.sh` on the named unit, and check 4 on every live unit. Apply the corrections that have evidence, and report the others. |
+| 1 | The researcher asks for installation health | `doctor`, read-only |
+| 2 | The researcher asks for status, history or the next step | `status`, which includes `units.sh --tree` for the thread in question |
+| 3 | The researcher names `/scout /teach /grill /code-comprehension /plan-comprehension /discuss` | Hand over to that skill, and stop at its output |
+| 4 | The researcher asks for a gate | `review-gate`; record the verdict unchanged |
+| 5 | The researcher gives a plan-amendment ruling | Record the plan amendment, rehash, and log it. If the plan amendment needs new code, start a re-implementation. |
+| 6 | A unit has ended runs and no harvest | Harvest (harvester role) |
+| 7 | `BLOCKED` with an open blocking review, or `blocker` set | Follow only the named remedy |
+| 8 | `BLOCKED`, with nothing still blocking | Restore the state from `blocked_from` |
+| 9 | No unit exists, or a scout report is to become a child unit | Stage A. If there is a scout report, seed "Why this unit exists" from its "Seed for the child unit" paragraph, and set `source_scout`. |
+| 10 | `DRAFT` | Draft the plan, and stop at approval |
+| 11 | `READY` or `IN_PROGRESS` | Implement or re-implement, then write the guide, and stop at `RUN_READY` |
+| 12 | `RUN_READY`, `verification` is `null` | Stage C |
+| 13 | `RUN_READY`, `verification` passed | Stage D, together with the `debug`-queue `harvest.pbs` |
+| 14 | `RUNNING` | Report the progress of the cells |
+| 15 | `NEEDS_DECISION` | Ask the one ruling question |
+| — | Terminal, or no row matches | `status` |
 
-Rows 1–4 run at any state — being blocked is exactly when the researcher wants `/scout` or
-a gate — but every route announces an open blocker before doing its work. Rows 7 and below
-are gated by row 5.
+Rows 1–5 run at any state, but every route announces an open blocker before doing its
+work. Rows 9 and below are gated by row 7.
 
 Row 4 checks only that the gate's artifact exists. It never requires a gate, and no other
 row ever waits for one.
 
-Row 6 is the only way out of `BLOCKED`. `BLOCKED` matches no stage row, so without it a
-remedied unit would fall through to `status` on every later turn while submission kept
-demanding `RUN_READY`.
+Row 8 is the only way out of `BLOCKED`. `BLOCKED` matches no stage row, so without it a
+remedied unit would fall through to `status` on every later turn.
 
-Note what 10 → 11 → 12 means: **implementation goes to submission without a review gate,
-but not without evidence.** Between code and `qsub` stand the frozen contract, the unit's
-own compute-node check recorded in `task.json.verification`, a null `blocker`, and the
-helper's clean-tree and hash validation. Row 11 is not a gate — nobody reviews it — but it
-is mandatory, because `RUN_READY` is a state and not proof that the check ever ran.
+Row 11 cannot set `RUN_READY` until check 5 passes, so the reviewer's guide is always
+written. Rows 11 → 12 → 13 mean that **implementation goes to submission without a review
+gate, but not without evidence**: the approved plan, the guide, the unit's own
+compute-node check recorded in `task.json.verification`, and a null `blocker`.
 
 For ordinary debugging, route by state: `scout` for diagnosis without production edits,
-Stage B for an approved fix, and the unit's own executable check for verification. Invoke
-`deep-debug` only when the researcher explicitly names it.
+a re-implementation for an approved fix, and the unit's own executable check for
+verification. Invoke `deep-debug` only when the researcher explicitly names it.
 
-## Handoff contract
+## Handoff
 
-Pass only:
-
-- `unit_id`, `record_mode`, and repository profile path;
-- current unit state and the one allowed next transition;
-- exact contract input paths and hashes;
-- allowed paths and actions;
-- route stop condition;
-- required returned status, evidence path, and unresolved items.
-
-Use this fresh-chat pointer rather than a context dump:
+A fresh chat needs only this pointer:
 
 ```text
 Resume unit <unit-id> using the research-workflow skill.
@@ -165,18 +139,17 @@ Role: <implementer | harvester>.
 Reconstruct context from canonical records and perform only the next allowed stage.
 ```
 
-Never include old chat transcripts in any handoff.
+Never include old chat transcripts in any handoff. `task.json.next_action` holds the one
+next sentence; `LOG.md` holds the history.
 
 ## Mode boundaries
 
-- `status` reconstructs; it does not advance state.
+- `status` reconstructs; it does not advance state, but route 0 still applies its
+  evidence-backed corrections.
 - `doctor` reports drift; it does not install, link, or repair.
-- `decide` waits for the researcher's interpretation before writing a conclusion.
+- `decide` (route 15) waits for the researcher's ruling before writing a conclusion.
 - `scout`, `teach`, `grill`, `code-comprehension`, `plan-comprehension`, and `discuss` are
   separate skills the researcher invokes by name. None of them changes task state, and none
-  is a submission gate. `discuss` is commonly used mid-`DRAFT`, between plan revisions; it
-  returns the researcher's ruling and Stage A continues from there.
+  is a submission gate.
 - `deep-debug` remains explicit-only.
 - `autonomous-campaign` remains post-ICLR and explicit-only.
-
-Do not split these modes into additional skills or create parallel lifecycle policy.

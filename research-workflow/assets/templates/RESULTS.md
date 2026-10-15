@@ -1,33 +1,43 @@
-# __SHORT_DESCRIPTION__ — results __DATE__
-
-Copy this skeleton into the unit at `<unit>/RESULTS.md` when harvest begins. It is the
-level-1 record: the detailed authority for this unit, provisional at harvest and final
-at decision.
-
-**`experiment-record` owns what goes in each section.** This file fixes only the
-headings and the front matter, so the front door can create the record before that skill
-runs. Read `experiment-record`'s own `references/template.md` for the content contract of
-every section below, and never let the two disagree — if a section here has no counterpart
-there, `experiment-record` wins.
+# Results — __UNIT_ID__
 
 - **Record status:** PROVISIONAL
-- **Repository profile:** `__PROFILE_ID__` (`__REPOSITORY_PROFILE_PATH__`)
-- **Unit ID:** `__UNIT_ID__`
-- **Track:** __TRACK_ID_AND_DISPLAY_NAME__
-- **Phase:** __PHASE_ID__
-- **Contract:** `__PLAN_OR_EXPERIMENT_PATH__`
-- **Commit:** `__IMPLEMENTATION_COMMIT__`
+- **Unit:** `__UNIT_ID__` · **Track:** `__TRACK_ID__` · **Thread:** `__THREAD_ID__`
+- **Plan:** `__PLAN_PATH__`
+- **Implementation commit:** `__IMPLEMENTATION_COMMIT__`
 
-## Why this was run
+The harvest job, or the first session after the runs end, writes everything
+between the two `facts` markers. It may rewrite that block, and it never touches
+anything outside it. `experiment-record` owns the content contract of every
+section below.
 
-## Setup
+<!-- facts:start -->
 
-## Results
+**Harvested at:** __DD-MM-YYYY HH:MM:SS__ · **Harvest job:** `__JOB_ID_OR_SESSION__`
 
-## Key findings
+## Cells
 
-<!-- pending researcher decision -->
+| Cell | Job | Commit | Status | Best epoch | Test L2 (physical) | Test L2 (normalised) | Per-field relative L2 | Plots |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| __CELL_ID__ | __JOB_ID__ | `__COMMIT__` | __SUCCEEDED_FAILED_RUN_FAILED_OR_UNKNOWN__ | __N__ | __VALUE__ | __VALUE__ | __FIELD=VALUE__ | __N__ files |
+
+## Provenance
+
+| Cell | `submission_provenance.txt` | Uncommitted changes at start | `terminal_status.txt` |
+| --- | --- | --- | --- |
+| __CELL_ID__ | __PRESENT_OR_MISSING__ | __NONE_OR_FILES__ | `training_exit=__N__` |
+
+## Plots
+
+| Cell | Plot files |
+| --- | --- |
+| __CELL_ID__ | __LINKS__ |
 
 ## Not verified
 
-## Artefacts
+- __CELLS_NOT_REACHED_FORMAT_NOT_RECOGNISED_OR_MISSING_EVIDENCE__
+
+<!-- facts:end -->
+
+## Researcher ruling
+
+<!-- pending researcher decision -->

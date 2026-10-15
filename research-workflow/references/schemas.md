@@ -1,188 +1,126 @@
 # Record schemas
 
-Use UTF-8 JSON with two-space indentation, sorted only when a script does so
-deterministically, and one trailing newline. Use ISO 8601 timestamps with a timezone.
-Represent unknown values as `null`; never use an empty string as a hidden state.
+Use UTF-8 JSON with two-space indentation and one trailing newline. Use ISO 8601
+timestamps with a timezone in JSON, and `dd-mm-yyyy hh:mm:ss` timestamps in Markdown
+headers. Represent unknown values as `null`; never use an empty string as a hidden state.
 
-Store repository-relative paths in `task.json` and Markdown records when the target is
-inside the same repository. Launch manifests, run records, profiles, and installation
-manifests use canonical absolute paths. Reject traversal before any mutation or
-submission.
+Store repository-relative paths in `task.json` and Markdown records. Profiles and the
+compatibility manifest use canonical absolute paths. Reject `..` segments and control
+characters in every path.
 
-## `task.json`
-
-Keep these top-level fields:
+## `task.json` (schema version 3)
 
 ```json
 {
-  "schema_version": 2,
-  "unit_id": "gm-p13-schedule-screen",
-  "track_id": "gm",
-  "phase_id": "phase1",
-  "record_mode": "full",
-  "state": "DRAFT",
-  "origin": {
-    "kind": "master_plan",
-    "source_path": "plan_docs/plan_gm_finalize/plan_phase1_cross_arch_rev4_2026_07_27.md",
-    "source_reference": "section 4"
-  },
+  "schema_version": 3,
+  "unit_id": "turb3d-fd-flux-lift-revival",
+  "track_id": "pipe_turbulent_3d",
+  "thread_id": "fd-turbulence-collapse",
+  "state": "NEEDS_DECISION",
+  "origin": {"kind": "researcher_request", "source_path": "...", "source_reference": "..."},
+  "parent_unit_id": "turb3d-fd-mass-flux-conserved-gated-lift",
+  "source_scout": "pigno_pipe/.../units/turb3d-fd-mass-flux-conserved-gated-lift/scout/SCOUT_lift.md",
   "paths": {
-    "plan": "experiments/gm/units/gm-p13-schedule-screen/PLAN.md",
-    "ticket": "experiments/gm/units/gm-p13-schedule-screen/TICKET.md",
-    "notes": "experiments/gm/units/gm-p13-schedule-screen/notes.md",
-    "reviewer_guide": "experiments/gm/units/gm-p13-schedule-screen/REVIEWERS_GUIDE.md",
-    "launch_manifest": "experiments/gm/units/gm-p13-schedule-screen/launch_manifest.json",
-    "run_record": "experiments/gm/units/gm-p13-schedule-screen/run.json",
-    "results": "experiments/gm/units/gm-p13-schedule-screen/RESULTS.md",
-    "consolidated_results": "plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md",
-    "decision": "experiments/gm/units/gm-p13-schedule-screen/DECISION.md"
+    "plan": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/PLAN.md",
+    "reviewer_guide": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/REVIEWERS_GUIDE.md",
+    "results": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/RESULTS.md",
+    "log": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/LOG.md"
   },
+  "approved_plan_hash": "sha256:<64 lowercase hex characters>",
+  "approved_plan_hash_at": "2026-10-03T11:20:00+05:30",
+  "implementation_base_commit": "<sha>",
+  "implementation_commit": "<sha>",
+  "verification": {"status": "PASS", "command": "...", "hostname": "amilan019", "pbs_job_id": "104600.pragya", "evidence_path": "..."},
+  "owned_paths": ["pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/train_turbulant_3d_fully_dev.py"],
+  "runs": [
+    {"cell_id": "FDR-PO-L4-XE", "job_id": "104634.pragya", "log_folder": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/logs/FDR-PO-L4-XE", "submitted_at": "2026-10-05T10:00:00+05:30"}
+  ],
+  "harvest": {"status": "PROVISIONAL_WRITTEN", "record_path": "...", "harvested_at": "...", "cells_harvested": ["FDR-PO-L4-XE"], "harvest_job_id": "104700.pragya"},
   "reviews": [],
-  "harvest": {
-    "status": "NOT_STARTED",
-    "record_path": null
-  },
-  "verification": null,
-  "approved_plan_hash": null,
-  "implementation_base_commit": null,
-  "implementation_commit": null,
-  "owned_paths": [],
-  "parent_unit_id": null,
-  "next_action": "Obtain researcher-owned hypothesis fields.",
+  "open_items": ["DEF-NUM-1 is still open."],
+  "superseded_by": null,
+  "next_action": "Ask the researcher for the one-line ruling.",
   "blocker": null,
   "blocked_from": null,
-  "updated_at": "2026-08-16T00:00:00+05:30"
+  "updated_at": "2026-10-09T18:00:00+05:30"
 }
 ```
 
-Required `state` values are `DRAFT`, `READY`, `IN_PROGRESS`, `RUN_READY`, `RUNNING`,
-`HARVESTING`, `NEEDS_DECISION`, `DONE`, `BLOCKED`, `SUPERSEDED`, and `CANCELLED`.
-`approved_plan_hash` uses `sha256:<64 lowercase hex characters>` and always hashes the
-file named by `paths.plan`.
+`pigno_pipe/...` abbreviates the full repository-relative path for this page only; real
+records always store the full path.
 
-`record_mode` is `full` or `compact`. In compact mode `ticket`, `notes`, `decision`, and
-`reviewer_guide` are `null` and `plan` names `EXPERIMENT.md`. `paths.plan` is the single
-contract pointer in both modes.
+| Field | Meaning |
+| --- | --- |
+| `schema_version` | `3`. `check_unit.sh` prints only `LEGACY <unit_id>` for a version 2 record. |
+| `unit_id`, `track_id` | Stable identifiers. `unit_id` equals the unit folder name. |
+| `thread_id` | The thread file `<thread_root>/<thread_id>.md` this unit belongs to |
+| `state` | One of `DRAFT`, `READY`, `IN_PROGRESS`, `RUN_READY`, `RUNNING`, `HARVESTING`, `NEEDS_DECISION`, `DONE`, `BLOCKED`, `SUPERSEDED`, `CANCELLED` |
+| `origin` | Provenance only: where the unit came from |
+| `parent_unit_id` | The only stored edge of the unit graph. A wrong or missing edge is corrected here, never in a drawing. |
+| `source_scout` | The scout report this unit responds to, or `null` |
+| `paths` | Exactly `plan`, `reviewer_guide`, `results` and `log` |
+| `approved_plan_hash` | `contract_digest.sh` output at approval, or at the newest recorded plan amendment |
+| `approved_plan_hash_at` | When that digest was recorded. Check 1 compares it with the date of the newest plan amendment. |
+| `implementation_base_commit` | Set once, when implementation first starts; **never overwritten**. The cumulative diff starts here. |
+| `implementation_commit` | The newest commit that changed owned code and has verification evidence. It moves forward after every re-implementation. The base must be its ancestor. |
+| `verification` | The check that ran at `implementation_commit` (below) |
+| `owned_paths` | The unit's lane (below) |
+| `runs` | One entry per cell: `cell_id`, `job_id`, `log_folder` (repository-relative), `submitted_at`. Cells packed into one job share its `job_id`. |
+| `harvest` | `status` (`NOT_STARTED`, `PARTIAL`, `PROVISIONAL_WRITTEN`, `BLOCKED`), `record_path`, `harvested_at`, `cells_harvested`, `harvest_job_id` |
+| `reviews` | Gates actually invoked (below) |
+| `open_items` | Short facts that are still unresolved |
+| `superseded_by` | The child unit, when `state` is `SUPERSEDED`; otherwise `null` |
+| `next_action` | One sentence only |
+| `blocker`, `blocked_from` | Below |
+| `updated_at` | Time of the last change |
 
-`DRAFT.md` is Stage A scratch and is **not** a record: it never appears in `paths`, is
-never hashed, and is deleted once materialization transfers its content. If a `DRAFT.md`
-outlives approval, that is a leftover to remove, not a contract.
+The fields `record_mode`, `phase_id`, `paths.ticket`, `paths.notes`, `paths.decision`,
+`paths.launch_manifest`, `paths.run_record` and `paths.consolidated_results` do not exist
+in version 3.
 
-`origin` is provenance only — where the unit came from, for a reader reconstructing it
-later. It never selects `record_mode`; the drafted plan's complexity and volume do, per
-[lifecycle.md](lifecycle.md). `master_plan` above is one example value, not a mode
-trigger and not a closed set. The mode is chosen while the unit is `DRAFT` and freezes at
-approval, so `record_mode` never changes on an approved unit.
+### The plan digest
 
-### The frozen contract bytes
-
-`approved_plan_hash` is **not** a plain hash of the file named by `paths.plan`. It is the
-digest printed by `scripts/contract_digest.sh`, and both the front door at approval and
-the submission helper before `qsub` must obtain it from that script rather than computing
-a hash by hand.
-
-- If the contract contains no `<!-- contract:end -->` line, the whole file is frozen.
-  Full mode's `PLAN.md` works this way, unchanged.
-- If it contains exactly one such line, only the bytes **strictly above it** are frozen.
-  Compact mode's `EXPERIMENT.md` must carry it, because that file's `## What changed`,
-  `## Diff`, `## Handoff`, and `## Outcome` sections are written after approval by design.
-  Hashing the whole file there would invalidate the approval hash the moment the unit was
-  implemented, and no compact unit could ever submit.
-- More than one marker, or a marker on the first line, stops the submission.
-
-Everything above the marker is frozen at approval and never edited again. Everything below
-it is the unit's working record.
-
-**The mode and the marker must agree exactly, in both directions.** `record_mode` must be
-literally `full` or `compact` — no other value, and not absent. A compact contract without
-the marker is rejected, and so is a full contract that carries one: `contract_digest.sh`
-honours a marker in whatever file it is given, so a stray marker in a `PLAN.md` would
-silently freeze less than the researcher approved while the submission still passed.
+`approved_plan_hash` is the output of `scripts/contract_digest.sh <PLAN.md>`: the SHA-256
+of the whole file, written as `sha256:<hex>`. Obtain it from the script, never by hand.
+Because the plan amendments live inside `PLAN.md`, every plan amendment changes the
+digest, and the agent records the new digest and time at once.
 
 ### `verification`
-
-The unit's own wrong-behavior check, run on a compute node. It is `null` until that check
-has produced evidence, and submission requires it:
 
 ```json
 {
   "status": "PASS",
-  "command": "pytest GM/tests/test_incumbent_configuration_parity.py",
+  "command": "pytest tests/test_fully_dev_lift.py",
   "hostname": "amilan004",
-  "pbs_job_id": "46685.pbshpc",
-  "evidence_path": "experiments/gm/units/gm-p13-schedule-screen/logs/checks/parity.log"
+  "pbs_job_id": "46685.pragya",
+  "evidence_path": "pigno_pipe/.../units/<unit>/logs/checks/lift.log"
 }
 ```
 
-All five keys are required and `status` must be `PASS`. `hostname` must look like a host
-name and must not contain `login`; `pbs_job_id` must look like a PBS job ID. Both have
-shapes, and accepting any non-empty string for them would let a check run anywhere satisfy
-the compute-node requirement. `evidence_path` is repository-relative, free of `..` and `.`
-segments, and **must name a file that exists** — a record pointing at a missing file is not
-evidence. `RUN_READY` on its own never proves this check ran, which is why the submission
-helper reads the record rather than trusting the state.
-
-`verification` is `null` at the moment a unit becomes `RUN_READY`, and Stage C fills it in
-afterwards. The state is the entry condition for running the check; the record is the entry
-condition for submitting.
+All five keys are required and `status` must be `PASS`. `hostname` must not contain
+`login`; `pbs_job_id` must look like a PBS job ID. `evidence_path` is repository-relative
+and must name a file that exists. It is `null` until Stage C has produced evidence.
 
 ### `blocker` and `blocked_from`
 
-`blocker` is the one-line reason the unit cannot advance, or `null`. Submission requires
-it to be `null`.
-
-`blocked_from` is the state the unit must return to when its blocker clears, and it is
-set at the same moment `state` becomes `BLOCKED`. Without it a remedied unit has no route
-back: `BLOCKED` matches no stage row, so routing would fall through to `status` forever
-while submission still demands `RUN_READY`. It is `null` whenever `state` is not
-`BLOCKED`.
-
-`phase_id` selects the section of `consolidated_results` that this unit's block belongs
-to. A unit without a phase uses `unassigned`.
-
-`implementation_base_commit` is the commit the implementation started from.
-`implementation_commit` is the commit that froze every declared execution path. The base
-must be an ancestor of the implementation commit; that frozen range is what
-`reviewers_guide_diff.sh` renders. A later record-only descendant commit may store
-`implementation_commit` without changing those paths.
+`blocker` is the one-line reason the unit cannot advance, or `null`. `blocked_from` is the
+state the unit returns to when its blocker clears, set at the same moment `state` becomes
+`BLOCKED`, and `null` otherwise.
 
 ### `owned_paths` — the unit's lane
 
 The repository-relative source and configuration files this unit may change. Declared at
-the start of Stage B, alongside `implementation_base_commit`, and frozen at `RUN_READY`.
-Same path rules as everywhere else: relative, no `..` or `.` segment, no control
-characters. Submission requires a non-empty array.
-
-A frozen commit range is not enough to say what a unit changed. Two units committing to
-one branch in turn produce two failures the range cannot see:
-
-- a foreign commit landing **inside** `implementation_base_commit..implementation_commit`
-  is a valid ancestor range, so it passes every guard and its hunks are rendered as this
-  unit's work in `REVIEWERS_GUIDE.md` §8;
-- a foreign edit to a frozen execution path **after** the unit froze fails submission with
-  `execution path differs from implementation_commit`, days later, naming no culprit.
-
-Paths do not interleave the way commits do, so the lane is the stable identity.
-`reviewers_guide_diff.sh --task-json` restricts the diff to it, and `check_lane.sh`
+the start of Stage B with `implementation_base_commit`. Relative, no `..` or `.` segment,
+no control characters. A unit in a terminal state releases its lane.
+`reviewers_guide_diff.sh --task-json` restricts the diff to the lane, and `check_lane.sh`
 compares it against what the unit's commits actually touched.
 
 ### The `Unit:` commit trailer
 
-Every commit that changes source carries one trailer line:
-
-```text
-Unit: gm-p13-schedule-screen
-```
-
-This is the **only** place the workflow reads a commit message; everywhere else a commit
-is just a SHA. `lane_common.sh` uses it to attribute each commit in the range, which is
-what lets `check_lane.sh` report *which* unit entered another's lane rather than only that
-a file changed. A commit with no trailer is attributed to `(untagged)` and still reported
-when it touches an owned path. `Unit: none` is the deliberate opt-out.
-
-`assets/git-hooks/commit-msg` enforces the trailer for source commits and exempts
-record-only commits. It is shipped inert — the installer wires no hooks — so symlink it
-per repository if you want it:
+Every commit that changes source carries one trailer line, `Unit: <unit-id>`. It is the
+only place the workflow reads a commit message. `Unit: none` is the deliberate opt-out for
+a commit that belongs to no unit. `assets/git-hooks/commit-msg` enforces the trailer; it
+is shipped inert, so link it per repository if wanted:
 
 ```bash
 ln -s <skill-root>/assets/git-hooks/commit-msg .git/hooks/commit-msg
@@ -190,13 +128,11 @@ ln -s <skill-root>/assets/git-hooks/commit-msg .git/hooks/commit-msg
 
 ### `reviews[]`
 
-One entry, appended only when a gate is actually invoked:
-
 ```json
 {
   "gate": "G2",
   "status": "PASS_WITH_FINDINGS",
-  "record_path": "plan_docs/plan_gm_finalize/reviews/g2_gm_p13_2026_08_16.md",
+  "record_path": "plan_docs/reviews/g2_<unit>_2026_08_16.md",
   "invoked_at": "2026-08-16T10:00:00+05:30",
   "resolution_status": "OPEN",
   "resolved_at": null,
@@ -204,426 +140,112 @@ One entry, appended only when a gate is actually invoked:
 }
 ```
 
-Every key above is required on every entry. `gate` is `G1`, `G2`, or `G3`. `status` is the
-gate's verdict — `PASS`, `PASS_WITH_FINDINGS`, or `BLOCKED` — and is never edited
-afterwards. `resolution_status` is `OPEN`, `REMEDIED`, or `ACCEPTED`.
+Every key is required. `gate` is `G1`, `G2` or `G3`. `status` is `PASS`,
+`PASS_WITH_FINDINGS` or `BLOCKED` and is never edited afterwards. `resolution_status` is
+`OPEN`, `REMEDIED` or `ACCEPTED`; anything other than `OPEN` carries both `resolved_at`
+and `resolution_record_path`. An empty array means no gate ever ran.
 
-`OPEN` requires `resolved_at` and `resolution_record_path` to both be `null`. Any other
-resolution requires both to be present: a resolution that claims to be settled must say
-when, and point at the evidence. The same gate may appear more than once when a re-gate
-happens; entries stay in invocation order.
+## Per-cell provenance files
 
-An empty array means no gate ever ran. There is no `NOT_RUN` status and no `required`
-flag — the absence of an entry carries that meaning exactly.
+Every PBS script that trains a cell writes three files into the cell's `log_folder`, with
+exactly these names and no suffix:
 
-`harvest` stores `NOT_STARTED`, `PROVISIONAL_WRITTEN`, or `BLOCKED` plus the record path.
+| File | Content |
+| --- | --- |
+| `submission_provenance.txt` | `host=`, `pbs_job_id=`, `git_commit=` (`git rev-parse HEAD`), `started=` (start time), one per line |
+| `executed_working_tree.diff` | `git diff` of the source tree at the start of the job; empty when the tree was clean |
+| `terminal_status.txt` | First line `training_exit=<code> finished=<time>`, followed by the content of `run_status.json` when the trainer wrote one |
 
-Every task, record, and result path is repository-relative, contains no `..` segment, and
-names a canonical record or source once non-null. The human-readable contract remains
-authoritative for scope, protocol, source paths, and scientific criteria; `task.json` is
-the compact state and pointer record.
+The folder must exist before `qsub`, because PBS opens the `#PBS -o` and `#PBS -e` paths
+outside the script. `pragya-compute` holds the PBS template.
 
-## Approved launch manifest
+A run's commit, for check 2, is the `git_commit` of the `header` record of
+`metrics.jsonl` when that file exists, and otherwise the `git_commit=` line of
+`submission_provenance.txt`. A non-empty `executed_working_tree.diff` means the run had
+uncommitted changes.
 
-Use the exact top-level fields below. The submission helper reads this manifest but
-never derives or changes its scientific cells.
+## Unit Markdown records
 
-```json
-{
-  "schema_version": 3,
-  "unit_id": "gm-p13-schedule-screen",
-  "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
-  "repository_profile_path": "/home/scai/phd/aiz228171/skills/research-workflow/references/profiles/esdm.json",
-  "experiment_directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen",
-  "task_json_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/task.json",
-  "approved_plan_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/PLAN.md",
-  "approved_plan_hash": "sha256:...",
-  "implementation_commit": "...",
-  "run_record_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/run.json",
-  "receipt_directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/receipts",
-  "bookkeeping_paths": [
-    "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/run.json",
-    "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/receipts"
-  ],
-  "cells": [
-    {
-      "cell_id": "incumbent",
-      "command": [
-        "/home/scai/phd/aiz228171/GraphWNO/bin/python",
-        "-m",
-        "GM.train_gm",
-        "--config",
-        "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
-      ],
-      "configuration_path": "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json",
-      "configuration_hash": "sha256:...",
-      "working_directory": "/home/scai/phd/aiz228171/scratch/ESDM",
-      "environment": {
-        "OMP_NUM_THREADS": "4"
-      },
-      "modules": [],
-      "resources": {
-        "project": "neural-operator.spons",
-        "queue": "standard",
-        "select": "1:ncpus=16:ngpus=1",
-        "walltime": "12:00:00"
-      },
-      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/results.json",
-      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/terminal.json",
-      "execution_paths": [
-        "/home/scai/phd/aiz228171/scratch/ESDM/GM/train_gm.py",
-        "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
-      ]
-    }
-  ]
-}
-```
+| File | Invariant |
+| --- | --- |
+| `PLAN.md` | Starts with a `dd-mm-yyyy hh:mm:ss` timestamp. Sections 1 why, 2 arms, 3 approval, 4 plan amendments, 5 technical appendix. No state line. Each plan amendment is a `### Plan amendment N — dd-mm-yyyy hh:mm:ss` heading under section 4. |
+| `LOG.md` | Newest entry first; one to three lines per event, each with a pointer to its evidence |
+| `reimpl/NN_<slug>.md` | Status line under the title, then a timestamp |
+| `REVIEWERS_GUIDE.md` | Header line `**Base:** \`<base>\` → **Implementation:** \`<commit>\``, equal to `task.json` |
+| `RESULTS.md` | Facts only between `<!-- facts:start -->` and `<!-- facts:end -->`; `## Researcher ruling` holds `<!-- pending researcher decision -->` until the ruling |
+| `scout/SCOUT_<slug>.md` | Status line under the title, then a timestamp |
 
-Rules:
+## Ledgers above the unit level
 
-- The manifest carries no gate object. Whether an invoked gate still blocks is a property
-  of `task.json`, which is where the helper reads it.
-- Resolve `repository_profile_path` through the installed skill's
-  `references/compatibility.json`; require the exact listed path and hash, matching
-  repository root, and `submission_approval` equal to `approved`.
-- Require `approved_plan_path` to be inside the repository and its SHA-256 to equal
-  `approved_plan_hash` after removing the `sha256:` prefix.
-- Bind `experiment_directory` to the unit with four checks, not one containment check —
-  a manifest declaring the repository root would otherwise pass while writing anywhere:
-  1. `experiment_directory` equals `dirname(approved_plan_path)`;
-  2. `basename(experiment_directory)` equals `unit_id`;
-  3. `experiment_directory` sits directly under the configured `unit_root` of the track
-     named by `task.json.track_id`;
-  4. `artifact_path`, `terminal_marker_path`, `run_record_path`, and `receipt_directory`
-     resolve inside `<experiment_directory>/`, with artifact and marker inside
-     `<experiment_directory>/logs/`.
-- Require `task_json_path` to be exactly `<experiment_directory>/task.json`, so a task
-  record parked somewhere convenient cannot stand in for the unit's own.
-- Require `task.json` to be tracked, clean, `schema_version` 2, `state` `RUN_READY`, and
-  bound to this manifest by `unit_id`, `paths.plan`, `paths.launch_manifest`,
-  `implementation_commit`, and `approved_plan_hash`. Reject any `reviews[]` entry that is
-  `BLOCKED` with `resolution_status` `OPEN`, and any entry whose shape is incomplete.
-- Require `blocker` to be `null` and `verification` to be a complete `PASS` record.
-  `RUN_READY` is a state, not evidence: it is reachable with an open blocker and with the
-  wrong-behavior check never run, so both are checked explicitly.
-- Require the launch manifest, approved contract, and `task.json` to be tracked, clean
-  files disjoint from both bookkeeping paths. Require the run record and receipt directory
-  to be disjoint and make them the only two bookkeeping paths.
-- Require every `cell_id` to be unique and safe as a record key.
-- Store `command` as an argument array. Never store a shell fragment or use `eval`. Reject
-  a control character in any argument: the helper renders argv one line at a time, so an
-  embedded newline would split one argument into two and run a command nobody wrote.
-- Require every declared path to be canonical and absolute. Configuration, artifact,
-  marker, working-directory, authority, bookkeeping, and execution paths must reject
-  control characters and DEL, and must resolve inside the repository.
-- Require `configuration_hash` to match the named source bytes.
-- Restrict `environment` to names matching `^[A-Za-z_][A-Za-z0-9_]*$` with control-free
-  string values, and `modules` to plain module names. These are the only setup the
-  generated script can express, and both are emitted as quoted data rather than
-  evaluated. There is deliberately no way to name a file to source, a pipeline, a loop,
-  or any other program that would run before the recorded command.
-- `resources` may carry one optional field, `min_free_gpu_mib` (positive integer):
-  the per-cell GPU headroom requirement. A cell requesting 1–7 GPUs then refuses to
-  start until every picked device has that much memory free, waiting up to 15 minutes
-  and then failing loudly instead of starting a run that will die of CUDA OOM. The
-  field is rejected for 0-GPU and full-node requests, where the generator would
-  silently ignore it. Without the field, the script picks the most-free devices and
-  starts immediately; a cell whose `environment` sets `CUDA_VISIBLE_DEVICES` skips
-  the pick entirely.
-- Require `working_directory` to be a canonical absolute directory inside the
-  repository. The helper invokes `qsub` from that directory; the job runs command argv
-  from the same directory.
-- Require `resources.project` to be `neural-operator.spons` and `resources.queue` to be
-  `standard` for these Pragya profiles.
-- Format `resources.select` as `1:ncpus=<n>:ngpus=<n>` without a `select=` prefix. Param Pragya requires `ncpus` to be exactly 16 times `ngpus` (for example `1:ncpus=16:ngpus=1` or `1:ncpus=32:ngpus=2`), and `qsub` rejects any other ratio.
-- Require at least one GPU and format `resources.walltime` as `HH:MM:SS`.
-- Read queue limits from live PBS policy and `qsub`; do not encode them here.
-- Treat `bookkeeping_paths` as the only allowed post-clean-check mutations before the
-  PBS job verifies the recorded commit and clean execution paths.
-- Require each execution path to exist in `implementation_commit`, remain byte-identical
-  through the submission `HEAD`, and be free of tracked, staged, untracked, or ignored
-  changes. Use literal Git pathspecs for every path supplied by a manifest.
-- Generate the `#PBS` directives from `resources`, `unit_id`, `cell_id`, and
-  `artifact_path`. Nothing parses a hand-written header, because no hand-written header
-  reaches `qsub`.
-- Immediately before submission, recheck `HEAD`, authority files, execution paths, and
-  hashes; write the generated PBS script into the receipt directory under a no-clobber
-  link and submit only that immutable file.
+| Ledger | Path | Authority for | Changed by |
+| --- | --- | --- | --- |
+| Research map | profile `research_map_path` | Which problems and defects exist, and whether each is open or closed | The agent when a thread opens; the researcher's ruling when a thread or defect closes |
+| Thread file | `<thread_root>/<thread_id>.md` | Which units worked on the problem, in which order, and why | The agent at approval, harvest, ruling and supersession. The graph block is changed only by `units.sh`. |
+| Best-arm ledger | track `best_arm_ledger` | Which arm is best, with its numbers and arguments | Only the researcher's ruling |
 
-The three submission authorities are the launch manifest, the approved contract, and
-`task.json`.
+**One authority per fact.** The map holds only the best arm's name and a link to the
+ledger, and only the thread's file path, not its units. Each thread row holds only a link
+to the unit's `RESULTS.md`, not its numbers. Each defect (for example DEF-WALL-1) has its
+own thread file and its own map row.
 
-## `run.json`
-
-The submission helper creates this file and owns every mutation. Never pre-create it:
-the helper's identity check requires a `submission_head` that is not known until it
-runs, so a hand-written copy can only fail. The shape below is documentation.
-Store cells in an object keyed by `cell_id`, not an array, so a retry cannot create a
-second scientific cell by accident.
-
-```json
-{
-  "schema_version": 3,
-  "unit_id": "gm-p13-schedule-screen",
-  "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
-  "launch_manifest_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/launch_manifest.json",
-  "implementation_commit": "...",
-  "submission_head": "...",
-  "cells": {
-    "incumbent": {
-      "submission_token": "...",
-      "state": "SUBMIT_INTENT",
-      "command": [
-        "/home/scai/phd/aiz228171/GraphWNO/bin/python",
-        "-m",
-        "GM.train_gm"
-      ],
-      "working_directory": "/home/scai/phd/aiz228171/scratch/ESDM",
-      "environment": {
-        "OMP_NUM_THREADS": "4"
-      },
-      "modules": [],
-      "configuration": {
-        "path": "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json",
-        "sha256": "sha256:..."
-      },
-      "generated_pbs_script": {
-        "path": ".../units/gm-p13-schedule-screen/receipts/gm-p13-schedule-screen_incumbent_<token>.pbs",
-        "sha256": "sha256:..."
-      },
-      "resources": {
-        "project": "neural-operator.spons",
-        "queue": "standard",
-        "select": "1:ncpus=16:ngpus=1",
-        "walltime": "12:00:00"
-      },
-      "artifact_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/results.json",
-      "terminal_marker_path": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/logs/incumbent/terminal.json",
-      "execution_paths": [
-        "/home/scai/phd/aiz228171/scratch/ESDM/GM/train_gm.py",
-        "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
-      ],
-      "receipt": {
-        "directory": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units/gm-p13-schedule-screen/receipts",
-        "queue_stdout_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qstat.stdout",
-        "queue_stderr_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qstat.stderr",
-        "qsub_stdout_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qsub.stdout",
-        "qsub_stderr_path": ".../receipts/gm-p13-schedule-screen_incumbent_<token>.qsub.stderr"
-      },
-      "qstat_exit_code": 0,
-      "qsub": {
-        "exit_code": null,
-        "job_id": null,
-        "failure_reason": null
-      },
-      "timestamps": {
-        "registered_at": "2026-08-16T00:00:00+05:30",
-        "submit_intent_at": "2026-08-16T00:00:00+05:30",
-        "submitted_at": null,
-        "submission_failed_at": null
-      }
-    }
-  }
-}
-```
-
-The helper writes `SUBMIT_INTENT`, then `SUBMITTED` or `SUBMISSION_FAILED`.
-`SUBMISSION_FAILED` must retain a null `qsub.job_id` and a factual `failure_reason`.
-Preserve exact queue and `qsub` stdout and stderr in the named durable receipt paths even
-when parsing fails. Stage E may later classify terminal evidence as `SUCCEEDED`,
-`FAILED`, `INCOMPLETE`, `UNKNOWN`, or `CANCELLED` without removing submission provenance.
-
-The receipt paths above are abbreviated for readability; every one of them is stored as a
-canonical absolute path.
-
-The current submission `HEAD` must equal or descend from `implementation_commit`. Every
-declared execution path must be byte-identical to that commit and clean in the working
-tree. This avoids requiring a tracked record to contain its own Git hash while keeping
-the executed code tied to one frozen commit.
-
-**The submitted PBS file is generated in full, never copied.** There is no approved PBS
-script and no `submit_path_allowlist`. The helper writes the whole file from the manifest
-cell:
-
-```bash
-#!/bin/bash
-#PBS -N gm-p13-schedule-screen_incumbent
-#PBS -P neural-operator.spons
-#PBS -q standard
-#PBS -l select=1:ncpus=16:ngpus=1
-#PBS -l walltime=12:00:00
-#PBS -o .../logs/incumbent/results.json.out
-#PBS -e .../logs/incumbent/results.json.err
-
-# Generated by submit_run.sh from the launch manifest. Do not edit: the
-# receipt records this file's hash, and run.json points at this path.
-# unit: gm-p13-schedule-screen  cell: incumbent
-set -euo pipefail
-export OMP_NUM_THREADS=4
-
-exec /home/scai/phd/aiz228171/skills/research-workflow/scripts/run_with_terminal_marker.sh \
-  --marker ... --repository-root ... --commit ... --submission-head ... \
-  --unit-id ... --cell-id ... --working-directory ... --execution-path ... \
-  -- /home/scai/phd/aiz228171/GraphWNO/bin/python -m GM.train_gm
-```
-
-Every value is manifest data rendered with `printf '%q'`, so a path containing a space or
-a bracket stays one word and nothing is re-parsed as shell. `generated_pbs_script.sha256`
-pins the exact bytes submitted, and the file itself stays in the receipt directory under
-a no-clobber link.
-
-This is what makes the provenance property hold **by construction** rather than by
-inspection: everything ahead of the wrapper `exec` is emitted by the generator itself —
-the quoted setup data and, for a cell requesting 1–7 GPUs, a fixed device-selection
-block for the sub-node hazard — so a stale training command, a leftover `exit 0`, or a
-debugging `exec` has nowhere to sit. It is
-also why `source` and free-form setup steps are absent from the schema — a sourced file
-is unrestricted shell, and admitting one would move the hole rather than close it. Where
-an environment really is needed, name the interpreter absolutely
-(`/home/scai/phd/aiz228171/GraphWNO/bin/python`), which is what this repository's PBS
-scripts already do.
-
-Selecting GPUs by free memory is deliberately **not** expressible here. It needs a wait
-loop, and a loop is a program; if it becomes necessary it belongs in reviewed adapter code
-invoked by the wrapper, parameterised by the manifest — not as manifest-supplied shell.
-
-**Open question — decide at the first submission pilot.** `pragya-compute` says to pack
-up to eight independent runs into one 8-GPU job, because queue slots are the scarce
-resource. A manifest cell records exactly one command and becomes exactly one PBS job, so
-a six-arm matrix spends six queue slots. The two rules pull against each other. The
-candidate resolution is a reviewed pack adapter — one cell whose recorded command is an
-adapter script that launches the arms on their own GPUs — but no such adapter exists yet.
-Neither rule may win by silent default: decide this, and record the decision, when the
-first multi-arm unit reaches Stage D.
-
-The helper never writes `task.json`. A multi-cell matrix calls it once per cell, and the
-unit stays `RUN_READY` throughout; the workflow sets `RUNNING` once, after the last cell
-has a durable outcome.
-
-## Terminal marker
-
-The compute-node wrapper writes one atomic marker:
-
-```json
-{
-  "schema_version": 1,
-  "unit_id": "gm-p13-schedule-screen",
-  "cell_id": "incumbent",
-  "status": "SUCCEEDED",
-  "exit_status": 0,
-  "started_at": "2026-08-12T00:00:00Z",
-  "finished_at": "2026-08-12T01:00:00Z",
-  "hostname": "amilan001",
-  "pbs_job_id": "12345.pbshpc",
-  "implementation_commit": "0123456789abcdef0123456789abcdef01234567",
-  "submission_head": "fedcba9876543210fedcba9876543210fedcba98",
-  "working_directory": "/home/scai/phd/aiz228171/scratch/ESDM",
-  "execution_paths": [
-    "/home/scai/phd/aiz228171/scratch/ESDM/GM/train_gm.py",
-    "/home/scai/phd/aiz228171/scratch/ESDM/configs/incumbent.json"
-  ],
-  "failure_reason": null
-}
-```
-
-The marker's shape is unchanged at workflow 2.0 and stays `schema_version` 1.
-
-Accept only `SUCCEEDED` with exit status zero or `FAILED` with a nonzero exit status.
-Require the marker's PBS job ID to match `run.json`. Missing or malformed markers remain
-`UNKNOWN` regardless of queue disappearance. The wrapper requires the recorded
-`submission_head`, checks that the job's current `HEAD` equals it exactly, and requires
-the same canonical working directory recorded for the cell. It also requires the
-exported `RESEARCH_WORKFLOW_SUBMISSION_HEAD`, preflights a temporary marker before the
-command, refuses an existing marker, and publishes the final marker without clobbering.
+The graph block of a thread file lies between a line that starts with
+`<!-- graph:start` and the line `<!-- graph:end -->`. Exactly one of each must exist, in
+that order. Every unit whose `thread_id` names the thread has one row in the table, and
+every row names an existing unit (check 6).
 
 ## Repository profile
 
-Each profile contains:
+Each profile contains exactly these fields:
 
-- `schema_version` (3), `profile_id`, `repository_root`, and `agent_instruction_path`;
-- `tracks` entries, each with a stable `track_id`, `display_name`, literal `source_paths`,
-  an approved `unit_root` or `null`, and a `consolidated_results_path` or `null`;
+- `schema_version` (4), `profile_id`, `repository_root`, `agent_instruction_path`;
+- `tracks`, each with `track_id`, `display_name`, literal `source_paths`, `unit_root`
+  (or `null`), `thread_root` (or `null`) and `best_arm_ledger` (or `null`);
+- `research_map_path` or `null`;
 - `results_policy` as one string;
-- paper critical-path location or `null`;
-- queue-health command as an argument array;
-- terminal-marker wrapper path and review-gate policy source;
-- conditional skill routes;
-- `submission_approval`.
+- `paper_critical_path` or `null`;
+- `queue_health_command` as an argument array;
+- `review_gate_policy_source`;
+- `conditional_skill_routes`.
 
 ```json
 {
-  "track_id": "gm",
-  "display_name": "Gradient-matching finalization",
-  "source_paths": ["/home/scai/phd/aiz228171/scratch/ESDM/GM"],
-  "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units",
-  "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md"
+  "track_id": "pipe_turbulent_3d",
+  "display_name": "3D turbulent straight-pipe flow",
+  "source_paths": ["/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d"],
+  "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/units",
+  "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/plan_docs/threads",
+  "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/best_arms/LEDGER.md"
 }
 ```
 
-**`tracks[]` is the only per-track authority.** There is no second array of record roots
-beside it; two places holding a `unit_root` is two places that can disagree.
-
-A `null` unit root, consolidated path, or paper path blocks the stage that needs it.
-`submission_approval` is the researcher's standing consent that this repository may submit
-jobs at all; while it is `pending...` every submission is refused, and `submit_run.sh`
-accepts only the exact profile schema with it equal to `approved`. It replaces
-`submit_path_allowlist`, which had no referent once the PBS file became generated.
-Every entry in `conditional_skill_routes` must name a skill that exists in
-`compatibility.json`'s `supporting_skills`. Never infer a path from a legacy script.
+**`tracks[]` is the only per-track authority.** A ledger path may name a file that does
+not exist yet; it is created when its first entry is written. Every entry in
+`conditional_skill_routes` must name a skill listed in `compatibility.json`'s
+`supporting_skills`.
 
 ## Compatibility manifest
 
-Use these top-level fields:
-
 ```json
 {
-  "schema_version": 1,
-  "workflow_version": "2.0",
+  "schema_version": 2,
+  "workflow_version": "3.0",
   "canonical_skills_root": "/home/scai/phd/aiz228171/skills",
   "discovery_roots": [
-    {
-      "id": "codex",
-      "path": "/home/scai/phd/aiz228171/.codex/skills",
-      "required": true
-    }
+    {"id": "codex", "path": "/home/scai/phd/aiz228171/.codex/skills", "required": true}
   ],
   "supporting_skills": [
-    {
-      "name": "code-readability",
-      "skill_file": "/home/scai/phd/aiz228171/skills/code-readability/SKILL.md",
-      "sha256": "<64 lowercase hex characters>",
-      "required": true
-    }
+    {"name": "code-readability", "skill_file": "/home/scai/phd/aiz228171/skills/code-readability/SKILL.md", "required": true}
   ],
   "profiles": [
-    {
-      "id": "esdm",
-      "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "<64 lowercase hex characters>",
-      "required": true
-    }
+    {"id": "esdm", "path": "research-workflow/references/profiles/esdm.json", "sha256": "<64 lowercase hex characters>", "required": true}
   ],
   "managed_files": [
-    {
-      "id": "workflow-schemas",
-      "path": "research-workflow/references/schemas.md",
-      "sha256": "<64 lowercase hex characters>",
-      "required": true
-    }
+    {"id": "workflow-schemas", "path": "research-workflow/references/schemas.md", "sha256": "<64 lowercase hex characters>", "required": true}
   ],
   "instruction_files": [
     {
-      "id": "codex-global",
-      "path": "/home/scai/phd/aiz228171/.codex/AGENTS.md",
-      "rule_set": "global_codex",
-      "required_lines": [
-        "For research work, invoke the global research-workflow skill before acting."
-      ],
-      "required": true
-    },
-    {
-      "id": "esdm-root",
-      "path": "/home/scai/phd/aiz228171/scratch/ESDM/AGENTS.md",
+      "id": "pipe-root",
+      "path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/AGENTS.md",
       "rule_set": "repository",
       "required_lines": [
         "For research work, invoke the research-workflow skill first.",
@@ -637,28 +259,14 @@ Use these top-level fields:
 }
 ```
 
-The manifest's own `schema_version` stays 1 — its shape did not change at workflow 2.0.
-`workflow_version` is the version the whole package moves together, and it is `"2.0"`.
+**Pinned files.** Only code, and data that code reads, keep a pinned hash: every file
+under `research-workflow/scripts/`, `research-workflow/assets/git-hooks/commit-msg`,
+`research-workflow/references/schemas.md`, and the profiles. `doctor.sh` checks every
+pinned hash. A supporting skill is checked for existence only and carries no hash, because
+its prose is meant to improve as the workflow is used. `compatibility.json` itself is
+never listed, to avoid a self-hash.
 
-Every discovery, supporting-skill, profile, managed-file, and instruction entry uses
-the exact fields shown by its entry type. IDs and paths are unique. `managed_files`
-hashes every core workflow file and every promoted-skill reference, but deliberately
-excludes `compatibility.json` to avoid a self-hash. `instruction_files` explicitly lists
-the global account instructions and every active repository instruction copy; repository
-entries require the same four lines. `doctor` reports every missing or mismatched
-required file but never updates or repairs it.
-
-## Markdown record invariants
-
-- Keep the handoff replaceable, never an append-only transcript: `notes.md` in full mode,
-  `task.json.next_action` plus `blocker` in compact mode.
-- Keep the implementation write-up in execution order and name the wrong-behavior check.
-- Create `GATE_REPORT.md` only after a gate has been invoked; never copy or soften a gate
-  verdict.
-- Keep Stage F `Key findings` exactly `<!-- pending researcher decision -->`.
-- Finalize `RESULTS.md` only from the confirmed decision, then write the one marked block
-  in `RESULTS_CONSOLIDATED.md` through `update_consolidated_results.sh`.
-- Delimit every consolidated unit block with `<!-- unit:<unit_id>:start -->` and
-  `<!-- unit:<unit_id>:end -->`, and precede every phase section with
-  `<!-- phase:<phase_id> -->`. Unbalanced, duplicated, or nested markers stop the update.
-- Add one four-line journal entry per completed scientific decision.
+Every entry uses the exact fields shown for its type, and IDs and paths are unique.
+`instruction_files` lists the global account instructions and every active repository
+instruction copy; repository entries require the same four lines. `doctor` reports every
+missing or mismatched required file but never updates or repairs it.

@@ -1,38 +1,40 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "unit_id": "__UNIT_ID__",
   "track_id": "__TRACK_ID__",
-  "phase_id": "__PHASE_ID__",
-  "record_mode": "compact",
+  "thread_id": "__THREAD_ID__",
   "state": "DRAFT",
   "origin": {
     "kind": "__ORIGIN_KIND__",
     "source_path": "__SOURCE_PATH__",
     "source_reference": "__SOURCE_REFERENCE__"
   },
+  "parent_unit_id": null,
+  "source_scout": null,
   "paths": {
-    "plan": "__PLAN_OR_EXPERIMENT_PATH__",
-    "ticket": null,
-    "notes": null,
-    "reviewer_guide": null,
-    "launch_manifest": "__LAUNCH_MANIFEST_PATH__",
-    "run_record": "__RUN_RECORD_PATH__",
-    "results": "__RESULTS_PATH__",
-    "consolidated_results": "__CONSOLIDATED_RESULTS_PATH__",
-    "decision": null
+    "plan": "__UNIT_DIRECTORY__/PLAN.md",
+    "reviewer_guide": "__UNIT_DIRECTORY__/REVIEWERS_GUIDE.md",
+    "results": "__UNIT_DIRECTORY__/RESULTS.md",
+    "log": "__UNIT_DIRECTORY__/LOG.md"
   },
-  "reviews": [],
-  "harvest": {
-    "status": "NOT_STARTED",
-    "record_path": null
-  },
-  "verification": null,
   "approved_plan_hash": null,
+  "approved_plan_hash_at": null,
   "implementation_base_commit": null,
   "implementation_commit": null,
+  "verification": null,
   "owned_paths": [],
-  "parent_unit_id": null,
-  "next_action": "__ONE_BOUNDED_ACTION__",
+  "runs": [],
+  "harvest": {
+    "status": "NOT_STARTED",
+    "record_path": null,
+    "harvested_at": null,
+    "cells_harvested": [],
+    "harvest_job_id": null
+  },
+  "reviews": [],
+  "open_items": [],
+  "superseded_by": null,
+  "next_action": "__ONE_SENTENCE__",
   "blocker": null,
   "blocked_from": null,
   "updated_at": "__TIMESTAMP__"

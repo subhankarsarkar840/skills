@@ -8,6 +8,17 @@ description: Reconstruct and route manual research work from durable repository 
 Use the repository as memory and one chat as a bounded worker. Never reconstruct a
 research unit from chat memory when durable records exist.
 
+## Names used in this skill
+
+| Name | Meaning | Where it is recorded |
+| --- | --- | --- |
+| **Plan amendment** | A change to the approved `PLAN.md`, made only on the researcher's ruling. It can happen in any non-terminal state and does not change `state`. | `## 4. Plan amendments` of `PLAN.md`, plus one `LOG.md` line |
+| **Re-implementation** | A return to implementation after the first implementation. The unit moves back to `IN_PROGRESS`. It happens because a plan amendment needs new code, or because the code must change while the plan stays the same. | `reimpl/NN_<slug>.md`, a new `implementation_commit` with new verification, a rewritten `REVIEWERS_GUIDE.md`, and a `LOG.md` line that starts with "Re-implementation NN:" |
+| **Thread** | One research problem or defect, followed through all the units that worked on it | `<track>/plan_docs/threads/<thread_id>.md` |
+
+A plan amendment and a re-implementation are independent. A plan amendment may need no
+new code, and a re-implementation may happen without any plan amendment.
+
 ## Start every request
 
 1. Resolve the repository root without changing it.
@@ -15,12 +26,19 @@ research unit from chat memory when durable records exist.
    - [ESDM profile](references/profiles/esdm.json)
    - [pipe profile](references/profiles/pipe.json)
 3. Stop if no profile matches, more than one profile matches, or a profile value the
-   requested action requires is `null` or pending. `paper_critical_path` is optional;
-   `null` there never blocks an action.
+   requested action requires is `null`. `paper_critical_path`, `research_map_path`,
+   `thread_root` and `best_arm_ledger` are optional; `null` there blocks only the step
+   that needs that file.
 4. Read the repository `AGENTS.md` and applicable policy files.
-5. Reconstruct only enough state to determine the next allowed action. Follow
+5. **Route 0, always first.** Run `scripts/check_unit.sh <task.json>` on the named or
+   active unit, and `scripts/check_unit.sh <task.json> --live-sweep <unit_root> ...` so
+   that check 4 runs on every live unit. Make each correction that has evidence behind
+   it without asking (the correction table in [routing.md](references/routing.md)),
+   and report the others. Then harvest every unit whose jobs have ended but that has no
+   harvest (fallback B of the automatic harvest).
+6. Reconstruct only enough state to determine the next allowed action. Follow
    [routing.md](references/routing.md).
-6. Lead with exactly this decision surface:
+7. Lead with exactly this decision surface:
 
 ```text
 Status: <one sentence>
@@ -28,9 +46,6 @@ Need from you: <none or one scientific decision>
 Next: <one bounded action>
 ```
 
-State the unit's `record_mode` in that first response. For a unit that does not exist yet,
-state the mode you expect and mark it provisional — the mode is chosen from the finished
-plan draft, by complexity and volume rather than by origin, and it freezes at approval.
 Add at most five short bullets unless the researcher asks for more detail.
 
 ## Choose one immediate route
@@ -48,90 +63,97 @@ route; do not copy its policy into this front door.
 Read [lifecycle.md](references/lifecycle.md) before changing unit state. Read
 [schemas.md](references/schemas.md) before creating or changing a workflow record.
 
+## Steps that happen without an instruction
+
+These steps need no scientific judgement, so the agent performs them as soon as their
+evidence exists:
+
+- **Harvest.** At submission, the agent submits `harvest.pbs` to the `debug` queue with
+  `depend=afterany` on every cell job. Every new session also harvests each unit whose
+  jobs have ended but that has no harvest.
+- **The reviewer's guide.** It is written at the end of the implementation and rewritten
+  at the end of every re-implementation.
+- **Closing a superseded parent.** When a child unit is approved, its parent becomes
+  `SUPERSEDED` with `superseded_by` set. The parent's harvest still runs.
+- **Thread graphs.** `units.sh --tree --write-thread` regenerates the graph block of a
+  thread file at every approval, supersession and change of state in that thread.
+- **Stale records.** A correction of `check_unit.sh` that has evidence behind it is made
+  without asking. A correction without evidence is reported and never made.
+
 ## Preserve human boundaries
 
-- Let the researcher choose priority, hypothesis, scope, approval, and scientific
-  conclusion.
+- Let the researcher choose priority, hypothesis, scope, approval, every plan amendment,
+  and the scientific conclusion.
+- The best arm, the meaning of a result, and the closing of a defect are the
+  researcher's rulings. The researcher's ruling may be one line.
 - Never select the next experiment, branch on observed metrics, or reinterpret a
   review verdict.
 - **Never invoke `review-gate` on your own initiative and never wait for one.** Gates are
   the researcher's to request. A gate that never ran is not a blocker; a `BLOCKED` gate
   that did run pauses work until it is remedied or accepted.
-- Never create a controller, event ledger, automatic retry, reconciliation loop, or
-  automatic authoring-worker dispatch in this profile.
+- Never create a controller, event ledger, automatic retry of a training run, or
+  automatic authoring-worker dispatch in this profile. The automatic steps above are the
+  complete list.
 - Never invoke `deep-debug` unless the researcher explicitly names it.
 - Never invoke `autonomous-campaign` before ICLR or without an explicit post-ICLR
   request that satisfies that skill's prerequisites.
-- Use a manually opened fresh chat for implementer or harvester work. Do not embed a
-  stale task summary in the handoff.
 - Stop when the selected route reaches its stated boundary.
 
 ## Skills the researcher invokes by name
 
 Hand these over and stop at their output. None of them changes task state, and none is a
 submission gate: `scout`, `teach`, `grill`, `code-comprehension`, `plan-comprehension`,
-`discuss`.
+`discuss`. A scout report may later seed a child unit (route 9).
 
 ## Use durable records
 
-Copy only the templates the current stage and record mode need:
+Every unit has the same files; a small unit simply has a short `PLAN.md`.
 
-- compact mode: [experiment](assets/templates/EXPERIMENT.md),
-  [task state](assets/templates/task.json), [results](assets/templates/RESULTS.md)
-- full mode: [ticket](assets/templates/TICKET.md), [plan](assets/templates/PLAN.md),
-  [task state](assets/templates/task.json), [current handoff](assets/templates/notes.md),
-  [reviewer's guide](assets/templates/REVIEWERS_GUIDE.md),
-  [results](assets/templates/RESULTS.md), [decision](assets/templates/DECISION.md)
-- when submitting: [launch manifest](assets/templates/launch_manifest.json) only.
-  `submit_run.sh` creates and owns `run.json`; never pre-create it, because the
-  helper's identity check requires a submission `HEAD` that is unknown until it runs.
-  [The run record's shape](references/schemas.md) is documentation, not a template.
-- per track, once: [consolidated results](assets/templates/RESULTS_CONSOLIDATED.md)
-- as needed: [critical path](assets/templates/PAPER_CRITICAL_PATH.md),
-  [gate index](assets/templates/GATE_REPORT.md), and
-  [journal entry](assets/templates/JOURNAL_ENTRY.md)
+| File | Template | Written |
+| --- | --- | --- |
+| `task.json` | [task state](assets/templates/task.json) | At creation, and at every stop |
+| `PLAN.md` | [plan](assets/templates/PLAN.md) | Stage A; plan amendments only on a ruling |
+| `LOG.md` | [log](assets/templates/LOG.md) | After every event, newest first |
+| `reimpl/NN_<slug>.md` | [re-implementation](assets/templates/reimpl.md) | Before each re-implementation |
+| `REVIEWERS_GUIDE.md` | [reviewer's guide](assets/templates/REVIEWERS_GUIDE.md) | End of every implementation and re-implementation |
+| `RESULTS.md` | [results](assets/templates/RESULTS.md) | By the harvest; the ruling later |
+| `scout/SCOUT_<slug>.md` | `scout` skill | When the researcher asks for a scout |
+| `logs/<cell>/` | provenance files of `pragya-compute` | By the PBS script of each cell |
 
-Create optional records only when they contain information. Keep exactly one level-1
-results record at `task.json.paths.results` and one level-2 index per track at
-`paths.consolidated_results`; let `experiment-record` own the level-1 format.
+Above the unit level there are exactly three ledgers, each the only authority for its
+facts:
 
-For the proposed GM P1.3 pilot, adapt
-[test_incumbent_configuration_parity.py](assets/checks/test_incumbent_configuration_parity.py)
-inside the pilot's canonical test directory. Do not execute or treat the global template
-as a repository test. Record its compute-node evidence with the implementation.
+| Ledger | Template | Authority for |
+| --- | --- | --- |
+| `research_map_path` of the profile (one per repository) | [research map](assets/templates/RESEARCH_MAP.md) | Which problems and defects exist, open or closed |
+| `<thread_root>/<thread_id>.md` (one per problem, per track) | [thread](assets/templates/THREAD.md) | Which units worked on the problem, in which order, and why |
+| `best_arm_ledger` of the track (one per track) | [best-arm ledger](assets/templates/BEST_ARM_LEDGER.md) | Which arm is best, with its numbers and arguments |
+
+ESDM also keeps its [critical path](assets/templates/PAPER_CRITICAL_PATH.md).
+
+The first line under the title of every supporting file (`reimpl/*.md`, `scout/*.md`)
+states its status: `current`, `done on DD-MM-YYYY (commit <sha>)`, or
+`superseded by <file>`. Every plan-like file (`PLAN.md`, `reimpl/*.md`, scout reports,
+thread files) starts with a `dd-mm-yyyy hh:mm:ss` timestamp.
 
 ## Use the bounded scripts
 
-- Run `scripts/doctor.sh` against the
-  [compatibility manifest](references/compatibility.json) only for read-only discovery
-  and schema checks. Never repair drift automatically.
-- Run `scripts/submit_run.sh` only after `pragya-compute` confirms the launch manifest,
-  clean execution tree, and allowed PBS path.
-- The submission helper authenticates the profile through this installed skill's
-  compatibility manifest, rechecks declared hashes, reads `task.json` as a submission
-  authority, binds every output to the unit's experiment directory, snapshots the PBS
-  script into the receipt directory, and submits that snapshot from the cell's working
-  directory.
-- Run `scripts/contract_digest.sh` to obtain `approved_plan_hash` at approval. Never
-  compute that hash by hand: in compact mode only the bytes above `<!-- contract:end -->`
-  are frozen, and a plain file hash would break every compact submission.
-- Run `scripts/reviewers_guide_diff.sh --task-json <task.json>` to render the
-  implementation diff. It reads the frozen `implementation_base_commit` →
-  `implementation_commit` range *and* restricts the diff to the unit's `owned_paths`, so a
-  foreign commit that landed inside the range cannot appear as this unit's work.
-- Run `scripts/units.sh <unit_root>` to identify the active unit when more than one is
-  live, and to see a path two live units both claim. Read-only.
-- Run `scripts/check_lane.sh <task.json>` before `RUN_READY`. Submission runs it again and
-  refuses on a violation.
-- Run `scripts/update_consolidated_results.sh` for every edit to a track's
-  `RESULTS_CONSOLIDATED.md`. Never edit that file by hand.
-- Use the configured terminal-marker wrapper inside the PBS job, passing the exported
-  submission `HEAD`, recorded working directory, and exact execution paths. A missing
-  marker is `UNKNOWN`, never success.
-- Never run Python, pytest, training, or another compute command on a Pragya login node.
+| Script | Use |
+| --- | --- |
+| `scripts/check_unit.sh <task.json> [--live-sweep <unit_root> ...]` | The six record checks; route 0, and before every change of `state` |
+| `scripts/units.sh <unit_root> ... [--tree [--thread <id>] [--write-thread <file>]]` | List units, report overlap between live units, draw or write the thread graph |
+| `scripts/contract_digest.sh <PLAN.md>` | The digest for `approved_plan_hash`; never compute it by hand |
+| `scripts/reviewers_guide_diff.sh --task-json <task.json> [--links]` | Section 8 of the reviewer's guide, restricted to `owned_paths` |
+| `scripts/check_lane.sh <task.json>` | Before `RUN_READY`; it names a unit that entered another unit's lane |
+| `scripts/doctor.sh` | Installation health, read-only; never repair drift automatically |
 
-The scripts provide mechanics only. They do not choose scientific work or advance a
-unit without the required evidence.
+Submission is a direct `qsub` of a hand-written PBS script that writes the three
+provenance files of each cell (`pragya-compute` holds the template). The retired
+submission helper is in `archive/` and is not used.
+
+Never run Python, pytest, training, or another compute command on a Pragya login node.
+The scripts above are bash, `jq`, `git` and `qstat` only. They provide mechanics only,
+and they never choose scientific work.
 
 ## Style
 

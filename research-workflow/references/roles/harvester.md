@@ -1,68 +1,79 @@
 # Harvester role
 
-Begin with this pointer:
+The harvest needs no instruction. It runs in one of two ways, and both follow this
+contract:
 
-```text
-Resume unit <unit-id> using the research-workflow skill.
-Role: harvester.
-Reconstruct context from canonical records and perform only the next allowed stage.
+- **A — the `debug`-queue job.** At submission, the agent submits the repository's
+  `harvest.pbs` with `depend=afterany` on every cell job. It starts when the last cell
+  job ends.
+- **B — the first session after the runs end.** Route 0 finds a unit whose jobs have ended
+  but that has no complete harvest, and harvests it. Fallback B also completes any cells
+  that job A did not reach.
+
+## The `debug`-queue job
+
+```bash
+mkdir -p <unit>/logs/harvest
+qsub -N harvest_<unit> -P neural-operator.spons -q debug \
+     -l select=1:ncpus=16:ngpus=1 -l walltime=00:30:00 \
+     -W depend=afterany:<job1>:<job2>:... \
+     -o <unit>/logs/harvest/harvest.out -e <unit>/logs/harvest/harvest.err \
+     <repository harvest.pbs>
 ```
+
+The `debug` queue is free and its walltime is at most 30 minutes. The harvest reads only
+text files. If a unit has too many cells, the script processes the cells in order,
+records the cells it did not reach, sets `harvest.status` to `PARTIAL`, and exits with
+code 3; fallback B completes them. The repository's `harvest.pbs` holds the exact
+resource request that `debug` accepts.
 
 ## Required inputs
 
-- The frozen contract and run matrix.
-- `task.json` in `HARVESTING` or a terminal `RUNNING` state ready to enter it.
-- `run.json`, every durable `qsub` receipt, and every available terminal marker.
-- Expected artifact paths and the unit's `paths.results`.
+- `task.json` in `RUNNING` (check 4 has found every job ended) or `HARVESTING`.
+- `task.json.runs` and, for each cell, `logs/<cell>/log.txt`,
+  `submission_provenance.txt` or the `metrics.jsonl` header, `terminal_status.txt`, and
+  the plot files.
+- `paths.results`.
 
-Stop if provenance cannot be tied to the frozen unit. Preserve uncertainty rather than
-repairing or inferring it.
+Run checks 2 and 3 of `check_unit.sh` first. Stop if provenance cannot be tied to the
+unit. Preserve uncertainty rather than repairing or inferring it.
+
+## Classification of each cell
+
+| Evidence | Cell status |
+| --- | --- |
+| `training_exit=0` and `run_failed: false` | `SUCCEEDED` |
+| `training_exit=0` and `run_failed: true` | `FAILED_RUN` |
+| `training_exit` not 0 | `FAILED` |
+| No `terminal_status.txt` after the job has left the queue | `UNKNOWN` |
+
+A cell whose `log.txt` matches no known final-evaluation format is recorded as "format not
+recognised", never guessed.
 
 ## Authority
 
 May:
 
-- read receipts, markers, logs, artifacts, and frozen records;
-- validate commit, command, configuration, job ID, and matrix completeness;
-- classify cells using the lifecycle evidence table;
-- extract and tabulate metrics without interpretation;
-- create or update the provisional `RESULTS.md` through `experiment-record`;
-- update `task.json` and the handoff with factual status.
+- read provenance files, logs, metrics and plots;
+- classify cells with the table above;
+- write the block between `<!-- facts:start -->` and `<!-- facts:end -->` of
+  `RESULTS.md`, creating the file from the template when it is missing;
+- update `task.json.harvest` and set `HARVESTING`, then `NEEDS_DECISION` when every cell
+  is classified;
+- fill the "Outcome" cell of the unit's thread row with facts only;
+- add one `LOG.md` line.
 
 May not:
 
-- edit scientific source, configurations, or the approved contract;
+- edit scientific source, configurations, or the approved plan;
 - rerun, retry, cancel, replace, or omit a cell;
-- call a missing marker success;
-- **write anything to `RESULTS_CONSOLIDATED.md`** — that file is written once, at
-  decision time, and every line in it is the researcher's interpretation;
-- select a winner, explain a mechanism, recommend a branch, or write the researcher's
-  conclusion.
+- write anything under `## Researcher ruling`;
+- select a winner, explain a mechanism, recommend a branch, or write a conclusion.
 
-Before the researcher responds, do not write phrases such as "this suggests," "the
-likely cause," "therefore the method," or any recommended scientific branch.
-
-## Work sequence
-
-1. Enumerate every expected cell, including missing, failed, incomplete, cancelled, and
-   unknown cells.
-2. Verify each cell's recorded commit, command, configuration, PBS identity, receipt,
-   terminal marker, and required artifacts.
-3. Record protocol validity and everything not verified.
-4. Extract raw metrics and factual comparisons only.
-5. Use `experiment-record` to write the provisional level-1 record.
-6. Leave `Key findings` exactly `<!-- pending researcher decision -->`.
-7. Set `harvest.status` to `PROVISIONAL_WRITTEN` with that record's exact path.
+Before the researcher responds, do not write phrases such as "this suggests", "the likely
+cause", "therefore the method", or any recommended scientific branch.
 
 ## Return and stop
 
-Return:
-
-- status: `HARVESTING` or `BLOCKED`;
-- provisional `RESULTS.md` path;
-- cell-completeness table;
-- provenance evidence paths;
-- unresolved and unverified items;
-- the next action for the researcher.
-
-Stop before any conclusion. The front door sets `NEEDS_DECISION`.
+Return the state, the `RESULTS.md` path, the cell table, the cells not reached or not
+recognised, and the one ruling question for the researcher. Stop before any conclusion.
