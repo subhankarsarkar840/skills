@@ -19,6 +19,11 @@ guess which of several topics was meant.
 
 ## Teach in this shape
 
+**A question that fits on one screen gets one screen.** If the answer fits within the
+screen limits of rule 3, give it in one response: the mental model in a short paragraph,
+then the anchored answer. Show no route, no screen number, and no closing question. Use
+the multi-screen shape below only when the answer cannot fit on one screen.
+
 1. **Mental model first.** One paragraph, no notation, no tables, no code. What the thing
    is for, what it replaces, and what would be different if it did not exist. If the
    researcher stated a starting point, begin from it. If the topic concerns this
@@ -59,6 +64,8 @@ guess which of several topics was meant.
 7. **Stop and wait.** End each intermediate screen with the one question the next screen
    answers, then stop. Do not append the next screen because the stopping point felt
    small. End the final screen without inventing another question.
+   A reply of only `c` means "continue": show the next screen on the route, with no
+   comment on the reply.
    When the researcher asks a side question, answer that question before continuing.
    Keep the route at the same position, and resume the route only when the researcher
    asks to continue. If the side question reveals a missing prerequisite, revise the
