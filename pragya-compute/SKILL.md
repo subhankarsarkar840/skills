@@ -25,6 +25,13 @@ ssh <node>                              # e.g. amilan033; reuses the allocation
 
 ## Step 1 — read the caps and the free GPUs before every GPU submission
 
+**Never copy the queue of an older script or an earlier job.** The aim of every
+submission is that the job starts as soon as possible at the lowest charge. The
+free GPUs of each pool change from hour to hour, so a queue that suited an
+earlier job may be full now. Before every submission outside `debug`, choose
+the queue again by the decision at the end of this step, and pass it at
+submission (`qsub -q <queue>`), so that a committed script need not change.
+
 ```bash
 bash ~/skills/pragya-compute/scripts/free_gpus.sh   # read-only; allowed on the login node
 ```
@@ -85,8 +92,11 @@ comment, `qstat -f <job> | grep comment`:
    2-GPU jobs.
 5. When a queue reaches 10 running jobs, send the next jobs to the next queue
    (`qmove <queue> <job>` keeps the job ID).
-6. Read every job's comment one scheduler cycle after submission. Move or
-   resubmit smaller any job that waits while another pool has room.
+6. Read every job's comment one scheduler cycle after submission. A job that
+   waits while another pool has room is deleted and submitted again to that
+   pool, or submitted smaller. Do not rely on `qmove` for a job that waits on
+   `std_high_gpu_quota`: a job moved from `standard` to `standard_ext` kept that
+   comment, while the same job submitted afresh to `standard_ext` started at once.
 
 ## Step 2 — submit
 

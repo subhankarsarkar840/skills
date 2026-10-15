@@ -67,3 +67,14 @@ There is no conda init in `~/.bashrc` and no `conda.sh` anywhere under `$HOME`;
 conda comes from the `anaconda/2025.06` module. Calling the environment's own
 interpreter by path is what every working PBS script in the ESDM repository
 already does.
+
+## A queue copied from an older script, and `qmove` against the quota
+
+On 2026-10-16 (00:30 IST) a 1-GPU verification job of unit `turb3d-cache-identity`
+was submitted with `-q standard`, copied from an older unit script. It waited with
+the comment `would exceed overall limit on resource std_high_gpu_quota`: `standard`
+held 231 GPUs and `high` 11, the whole pool of 242, while `standard_ext` used 105
+of its 162. `qmove standard_ext 109564.pragya` moved the job, but one scheduler
+cycle later it still waited with the same comment. The same script, deleted and
+submitted afresh with `-q standard_ext` (job `109574.pragya`), started at once on
+`amilan014`.
