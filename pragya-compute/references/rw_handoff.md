@@ -47,7 +47,7 @@ code must come from the copy.
 
 log_folder=<absolute path of the unit>/logs/<cell>
 data_directory=<absolute path into the original data/>
-cache_directory=<absolute path into the original processed_data/>
+cache_root=<absolute path of the original processed_data/>
 python_executable=/home/scai/phd/aiz228171/GraphWNO/bin/python   # trap 2: no conda in a batch shell
 
 # The frozen copy of the code, passed by freeze_and_submit.sh through qsub -v.
@@ -72,7 +72,7 @@ git diff -- <source folder> > "$log_folder/executed_working_tree.diff" || true
 
 cd "$CODE_COPY/<trainer folder, relative to the repository root>"
 "$python_executable" <trainer>.py <arguments> \
-    --data-directory "$data_directory" --cache-directory "$cache_directory" \
+    --data-directory "$data_directory" --cache-root "$cache_root" \
     --log-folder "$log_folder"
 training_exit=$?
 # The trainer may exit 0 although the run failed, so the terminal status also
@@ -84,9 +84,13 @@ exit "$training_exit"
 
 Pass every data and cache argument that the trainer has, not only these two. For example,
 the fully developed trainer of the pipe project also reads `--journal` (a file under
-`data/`) and `--wall-geometry-cache-directory` (a folder under `processed_data/`). A packed job repeats the provenance block and the
-training command once per cell, each with its own `log_folder` and its own GPU (Step 3 of
-`SKILL.md`); a cell variable such as `$CELL` may complete a literal path, as in
+`data/`) and `--wall-geometry-cache-directory` (a folder under `processed_data/`). The
+pipe trainers name their dataset cache folder inside `--cache-root` by a contract hash;
+run one cache preflight job before the cells when the unit changed the code that builds
+the cache (Stage D of research-workflow).
+
+A packed job repeats the provenance block and the training command once per cell, each
+with its own `log_folder` and its own GPU (Step 3 of `SKILL.md`); a cell variable such as `$CELL` may complete a literal path, as in
 `log_folder=<absolute path of the unit>/logs/$CELL`.
 
 ## 3. Submit, record, and submit the harvest

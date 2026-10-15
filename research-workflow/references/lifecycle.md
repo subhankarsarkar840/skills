@@ -209,8 +209,14 @@ its `owned_paths` as claimed, so another unit may start editing the same files. 
 that has any run without a frozen copy keeps its lane until it is terminal. A
 re-implementation claims the lane again (see "Re-implementation" above).
 
-A cache that a queued job reads must still never be rebuilt in place, because the
-caches are shared and are not frozen. Give a changed cache a new folder name.
+**Cache preflight.** A cache that a queued job reads must never be rebuilt in place,
+because the caches are shared and are not frozen. When the trainer names its cache folder
+by a hash of the code and data that build it (the pipe project's FD and CI trainers do,
+through `--cache-root`), changed code finds or builds its own folder. Before the first
+cell of a unit is submitted, one job builds that folder (for the pipe trainers, the
+trainer with `--epochs 0`), so that every cell only reads it and no two cells build the
+same folder at the same time. A unit whose code does not change the cache needs no
+preflight, because the folder already exists.
 
 ## Stage E — wait
 
