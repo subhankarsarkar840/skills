@@ -32,6 +32,14 @@ earlier job may be full now. Before every submission outside `debug`, choose
 the queue again by the decision at the end of this step, and pass it at
 submission (`qsub -q <queue>`), so that a committed script need not change.
 
+**`standard_ext` is the most likely queue to have free GPUs.** `standard` and
+`high` share one pool of 242 GPUs, which most users fill, while `standard_ext`
+has its own pool of 162 at the same 1× charge. On 2026-10-08 and on 2026-10-16
+jobs waited in `standard` on that shared pool while `standard_ext` had free GPUs,
+and the same jobs submitted to `standard_ext` started within a minute
+(`references/evidence.md`). Look at `standard_ext` first, but still read the
+live free GPUs: this is an observation, not a guarantee.
+
 ```bash
 bash ~/skills/pragya-compute/scripts/free_gpus.sh   # read-only; allowed on the login node
 ```
