@@ -158,17 +158,18 @@ in parallel.
 `CUDA_VISIBLE_DEVICES`, so two such jobs on one node both use device 0 and run
 out of memory. On some nodes the variable arrives pre-set as a GPU UUID.
 Respect a pre-set value; when it is absent, pick the GPU with the most free
-memory and apply a headroom check. The research-workflow submission helper
-writes this pick into its generated PBS scripts, and a cell with
-`resources.min_free_gpu_mib` also gets a wait of up to 15 minutes for that much
-free memory. A hand-written script must do both itself.
+memory and apply a headroom check. Every PBS script is hand-written, so the
+script must do both itself; `units/turb3d-fully-developed/run_matrix_cell.pbs`
+of the pipe project shows a pick with a wait for free memory.
 
 **Dead-node hazard.** Some nodes appear free but refuse `ssh`. Check that the
 node is reachable before relying on an allocation. `qalter` can repin a queued
 job without breaking an `afterok` dependency.
 
-Packing under research-workflow is an open question; see
-`references/rw_handoff.md`.
+Packing under research-workflow is allowed: each packed cell keeps its own log
+folder and its own entry in `task.json.runs`. A research-workflow cell script
+writes three provenance files, and every `-o`/`-e` folder must exist before
+`qsub`; the template and the rule are in `references/rw_handoff.md`.
 
 ## Step 4 — where an implementation check or urgent short work runs
 
@@ -178,7 +179,9 @@ Two places avoid the queue wait:
   and accepts batch and interactive jobs. The walltime is at most `00:30:00`; a
   longer request is rejected (exit 188), and a job past its walltime is killed.
   It is for checking code under development, not for training, sweeps or
-  scout work.
+  scout work. It is also the queue of the research-workflow harvest job, which
+  waits on the cell jobs with `-W depend=afterany:...` and reads only text files
+  (`research-workflow/references/roles/harvester.md`).
 - **`diag_standby`.** It is one interactive job (32 CPUs, 2 GPUs), held
   automatically while some research-workflow unit is `IN_PROGRESS`. It serves
   any urgent short interactive work: implementation checks, plotting a finished
@@ -265,6 +268,6 @@ dependency must be installed in its own right.
 | --- | --- |
 | `references/office_docs.md` | using the pptx, docx, xlsx or pdf skills |
 | `references/budget.md` | checking the project budget or per-user spend (`amgr`) |
-| `references/rw_handoff.md` | research-workflow asks this skill to submit a run |
+| `references/rw_handoff.md` | research-workflow submits a run: the provenance PBS template, the folder rule, and the harvest job |
 | `references/standby_watcher.md` | the standby job is missing or behaves unexpectedly |
 | `references/evidence.md` | a rule here seems wrong and its dated evidence is needed |

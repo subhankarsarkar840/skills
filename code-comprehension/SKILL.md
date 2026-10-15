@@ -12,9 +12,11 @@ yet, say so and stop — reading it is cheaper than this route.
 ## Required inputs
 
 - `unit_id` and its repository profile.
-- The frozen contract (`PLAN.md` in full record mode, `EXPERIMENT.md` in compact mode).
+- The unit's `PLAN.md`, which is always the contract, including its plan amendments.
 - `implementation_base_commit` and `implementation_commit` from `task.json`, which fix
-  the exact diff under discussion.
+  the exact diff under discussion. The reviewer's guide is cumulative: the range runs
+  from the fixed base to the newest implementation commit, so it covers the first
+  implementation and every re-implementation (`reimpl/*.md`) together.
 
 Stop if the two commits are missing or the base is not an ancestor of the
 implementation commit. Without a frozen range there is no single diff to teach.

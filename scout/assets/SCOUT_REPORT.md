@@ -1,8 +1,12 @@
 # Scout report — __UNIT_ID__: __QUESTION__
 
-**Date:** __TIMESTAMP__  
+**Status:** current
+
+**Written:** __DD-MM-YYYY HH:MM:SS__  
 **Scope:** __ALLOWED_PATHS_OR_SOURCES__  
 **Files changed:** none except this report and the diagnostic scripts listed below
+
+Save this report as `<unit>/scout/SCOUT_<slug>.md`.
 
 ## Diagnostics run
 
@@ -35,8 +39,21 @@ __BOUNDED_ANSWER_OR_NOT_DETERMINED__
 
 - __UNRESOLVED_FACT__
 
+## Possible fixes
+
+Ranked, most promising first. Each fix is described in words only; choosing one is
+the researcher's decision.
+
+| Rank | Fix, in words | Finding it addresses | Expected visible effect (plot or metric, and direction) | Cost and risk |
+| --- | --- | --- | --- | --- |
+| 1 | __FIX__ | __FINDING__ | __EFFECT__ | __COST_AND_RISK__ |
+
 ## Smallest following question
 
 __QUESTION_OR_NONE__
+
+## Seed for the child unit
+
+__ONE_PARAGRAPH_THAT_ROUTE_9_COPIES_INTO_SECTION_1_OF_THE_NEXT_PLAN__
 
 This report does not authorize implementation, priority changes, or a run.

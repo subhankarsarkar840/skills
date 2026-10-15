@@ -1,51 +1,76 @@
 # Research-workflow handoff
 
-When `research-workflow` requests submission, accept only an approved run
-manifest. The handoff must contain:
+When `research-workflow` reaches Stage D, the agent submits each cell by a direct
+`qsub` of a hand-written PBS script. There is no submission helper and no launch
+manifest. Several arms may be packed into one job; each packed cell is still one entry
+of `task.json.runs`, and the entries share the job ID.
 
-- `unit_id`, lifecycle state, and allowed transition;
-- exact `repository_profile_path`, `repository_profile_sha256`,
-  `compatibility_manifest_path`, and `compatibility_manifest_sha256`;
-- canonical manifest path and hash;
-- approved PBS script path and hash;
-- recorded commit, working directory, command, configuration, resources, and expected
-  artefact paths;
-- run-record registration target, durable-receipt directory, and terminal-marker path;
-- the experiment directory and the unit's `task.json` path.
+Do not require a review gate. Gates are the researcher's to invoke. Read `task.json`
+only to see whether a gate that *was* invoked came back `BLOCKED` and is still `OPEN`.
 
-Do not require a review gate. Gates are the researcher's to invoke, and most units have
-none; the helper reads `task.json` to see whether a gate that *was* invoked came back
-blocked and is still unresolved.
+## 1. Create every output folder before `qsub`
 
-Reject missing, unresolved, ambiguous, or unapproved inputs. Apply the hostname, PBS,
-queue, environment, and submission rules of `SKILL.md`. The registration helper
-generates the unique submission token, performs bookkeeping and `qsub`, and may not run
-training on the login node.
+PBS opens the `#PBS -o` and `#PBS -e` paths outside the script, before the script
+starts, so the script cannot create that folder. A missing folder holds the job: job
+`98538.pragya` was held after 21 failed start attempts for this reason. Just before each
+`qsub`, run:
 
-Return exact submission facts:
-
-```
-unit_id             <unchanged input value>
-submission_token    <helper-generated unique token>
-submission_status   SUBMITTED | SUBMISSION_FAILED
-qsub_exit_status    <integer>
-qsub_stdout         <exact captured stdout>
-qsub_stderr         <exact captured stderr>
-job_id              <validated PBS job ID, absent on failure>
-receipt_path        <canonical durable receipt path>
-terminal_marker     <expected success/failure marker path>
-resume_command      <exact read-only resume command, only after success>
+```bash
+mkdir -p <unit>/logs/<cell>
 ```
 
-Never synthesize a job ID. Preserve the durable receipt even when `qsub` fails. Return
-facts only: do not change workflow task state, select the next experiment, or interpret
-results. A missing terminal marker remains `UNKNOWN` to the caller.
+The script itself creates any further folder that it writes to.
 
-## Packing under research-workflow — an open question
+## 2. The per-cell provenance block
 
-A research-workflow launch-manifest cell records exactly one command and becomes
-exactly one PBS job. Packing several arms into one job under that workflow
-therefore needs a reviewed adapter script as the cell's command, and no such
-adapter exists yet. The question is recorded beside the run-record schema in
-`research-workflow/references/schemas.md` and is to be decided at the first
-submission pilot.
+Every PBS script that trains a cell writes three files into `logs/<cell>/`, with
+exactly these names and no suffix. The block below is modelled on
+`units/turb3d-fully-developed/run_matrix_cell.pbs` (lines 103–121) of the pipe project.
+
+```bash
+#!/bin/bash
+#PBS -N <unit>_<cell>
+#PBS -P neural-operator.spons
+#PBS -q <queue chosen by Step 1>
+#PBS -l select=1:ncpus=16:ngpus=1
+#PBS -l walltime=<HH:MM:SS>
+#PBS -o <repository>/<unit>/logs/<cell>/<cell>.pbs.out
+#PBS -e <repository>/<unit>/logs/<cell>/<cell>.pbs.err
+
+repository=<absolute repository root>
+log_folder=<absolute path of logs/<cell>>
+python_executable=/home/scai/phd/aiz228171/GraphWNO/bin/python   # trap 2: no conda in a batch shell
+
+# The provenance of this run: host, job, commit and any uncommitted change.
+cd "$repository"
+{
+    echo "cell=<cell> job=$PBS_JOBID host=$(hostname) started=$(date -Is)"
+    echo "commit=$(git rev-parse HEAD)"
+    echo "arguments=<the trainer arguments of this cell>"
+} > "$log_folder/submission_provenance.txt"
+git diff -- <source folder> > "$log_folder/executed_working_tree.diff" || true
+
+cd <trainer folder>
+"$python_executable" <trainer>.py <arguments> --log-folder "$log_folder"
+training_exit=$?
+# The trainer may exit 0 although the run failed, so the terminal status also
+# carries run_status.json when the trainer writes one.
+echo "training_exit=$training_exit finished=$(date -Is)" | tee "$log_folder/terminal_status.txt"
+cat "$log_folder/run_status.json" >> "$log_folder/terminal_status.txt" 2>/dev/null || true
+exit "$training_exit"
+```
+
+A packed job repeats the provenance block and the training command once per cell, each
+with its own `log_folder` and its own GPU (Step 3 of `SKILL.md`).
+
+## 3. Record each job and submit the harvest
+
+After each `qsub`, add one entry to `task.json.runs`: `cell_id`, `job_id`, `log_folder`
+(repository-relative) and `submitted_at`. Never synthesize a job ID; a failed `qsub` is
+reported with its exact output and gets no entry.
+
+When every cell has a job ID, submit the repository's harvest job to the `debug` queue
+with `-W depend=afterany:<job1>:<job2>:...` on every cell job. The exact command is in
+`research-workflow/references/roles/harvester.md`. Then set the unit to `RUNNING`.
+
+Return facts only: do not select the next experiment or interpret results.

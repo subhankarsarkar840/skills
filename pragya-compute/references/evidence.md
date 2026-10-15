@@ -42,8 +42,9 @@ On 2026-10-08, `high_ext` showed `enabled = False` and `started = False`.
 
 PBS did not set `CUDA_VISIBLE_DEVICES` for a job with fewer than 8 GPUs on
 2026-07-12 (job 35247). On amilan006 on 2026-08-19 (job 49324), it arrived
-pre-set as a GPU UUID. The research-workflow submission helper has emitted the
-device pick in its generated PBS scripts since 2026-08-18.
+pre-set as a GPU UUID. The research-workflow submission helper emitted the
+device pick in its generated PBS scripts from 2026-08-18 until the helper was
+retired on 2026-10-15; hand-written PBS scripts now make the pick themselves.
 
 ## The `debug` queue
 

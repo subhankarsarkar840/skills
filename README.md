@@ -49,22 +49,33 @@ Three agent definitions in `~/.claude/agents/` serve the governance layer:
 | --- | --- | --- |
 | `research-workflow/scripts/doctor.sh --mode global` | Reports on manifest shape, profile and script hashes, discovery symlinks, and the boot lines in every instruction file. Read-only. | Any time. |
 | `research-workflow/scripts/refresh_compatibility.sh` | Records the bytes on disk as the new pinned hashes, after showing the drift for review. It verifies nothing. | After editing any pinned file. |
-| `research-workflow/tests/run_all.sh` | Runs the behavioural regression suites for the workflow scripts. Two suites execute the terminal-marker wrapper and are skipped on a login node. | After editing anything under `scripts/`. |
+| `research-workflow/tests/run_all.sh` | Runs the behavioural regression suites for the workflow scripts (helpers, doctor, lanes, unit tree, `check_unit.sh`). | After editing anything under `scripts/`; run it once in the `debug` queue. |
 
-Doctor enforces hashes only where silent drift is dangerous: scripts, git
-hooks, and repository profiles. Prose files keep informational pins that a
-refresh keeps truthful.
+Doctor pins hashes only for code and the data that code reads: the scripts, the
+git hook, `references/schemas.md`, and the repository profiles. Templates and
+prose carry no pin; git holds their history.
+
+The workflow's own scripts are `check_unit.sh` (the six record checks),
+`units.sh` (unit list, overlap report and thread graphs), `contract_digest.sh`,
+`reviewers_guide_diff.sh`, `check_lane.sh`, `esdm_status.sh` and `doctor.sh`.
+The unit templates are `task.json`, `PLAN.md`, `LOG.md`, `reimpl.md`,
+`REVIEWERS_GUIDE.md` and `RESULTS.md`; the ledger templates are `THREAD.md`,
+`RESEARCH_MAP.md` and `BEST_ARM_LEDGER.md`; ESDM also keeps
+`PAPER_CRITICAL_PATH.md`. The retired submission helper and its tests are in
+`research-workflow/archive/`.
 
 ## Where research state lives
 
 The skills hold no research state. A track's durable records live in its own
-repository: the plan of record, reviews and `RESULTS_CONSOLIDATED.md` under
-`plan_docs/`, and per-unit runtime state under the profile's `unit_root`
-(`experiments/<track_id>/units/` in ESDM). The two repository profiles,
+repository: per-unit records under the profile's `unit_root`
+(`experiments/<track_id>/units/` in ESDM), and, in the pipe project, three
+ledgers above the units — `plan_docs/RESEARCH_MAP.md`, one thread file per
+problem under each track's `plan_docs/threads/`, and each track's
+`best_arms/LEDGER.md`. The two repository profiles,
 `research-workflow/references/profiles/esdm.json` and `pipe.json`, are the
-path authority for this. `submission_approval` in each profile is the
-researcher's standing consent to submit jobs at all; both are still
-`pending_first_manual_pilot`.
+path authority for this. Submission is a direct `qsub` of a hand-written PBS
+script that writes the per-cell provenance files (`pragya-compute`,
+`references/rw_handoff.md`).
 
 ## Standing rules, repeated so they are never in only one place
 

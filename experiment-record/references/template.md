@@ -1,72 +1,45 @@
-# <Short description> — results <YYYY-MM-DD>
+# Results — <unit_id>
 
 - **Record status:** PROVISIONAL
-- **Repository profile:** `<profile id>` (`<repository_profile_path>`)
-- **Unit ID:** `<unit_id>`
-- **Track:** <stable track id and display name>
-- **Phase:** <phase_id, or unassigned>
-- **Contract step:** <PLAN.md or EXPERIMENT.md path and step>
-- **Commit:** `<full executed commit SHA>`
+- **Unit:** `<unit_id>` · **Track:** `<track_id>` · **Thread:** `<thread_id>`
+- **Plan:** `<paths.plan>`
+- **Implementation commit:** `<full implementation_commit SHA>`
 
-## Why this was run
+<!-- The harvest writes only between the facts markers. The ruling route writes only
+under "Researcher ruling". This skeleton is the same as
+research-workflow/assets/templates/RESULTS.md; keep the two identical in structure. -->
 
-<State the preregistered question. If this corrects an earlier run, state the defect.>
+<!-- facts:start -->
 
-## Setup
+**Harvested at:** <dd-mm-yyyy hh:mm:ss> · **Harvest job:** `<PBS job ID, or "session">`
 
-| Field | Value |
-| --- | --- |
-| Dataset / split | |
-| Conditions / $M$ values | |
-| Seeds | |
-| Architecture | |
-| Node / edge features | |
-| Key hyperparameters | |
-| Metric definition | |
-| Epochs / LR schedule / batch size | |
-| Executed command | |
-| Configuration path / hash | |
-| Run manifest / hash | |
-| PBS job ID | |
-| Terminal marker / status | |
-| Environment | |
-| Hardware / walltime | |
+## Cells
 
-## Results
+| Cell | Job | Commit | Status | Best epoch | Test L2 (physical) | Test L2 (normalised) | Per-field relative L2 | Plots |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | |
 
-| Condition | Metric (mean ± std) | Gate | Pass? | Protocol status |
-| --- | --- | --- | --- | --- |
-| | | | | |
+<!-- Status is SUCCEEDED, FAILED_RUN, FAILED, UNKNOWN, NOT_REACHED or
+FORMAT_NOT_RECOGNISED. A cell without a measurement keeps empty metric cells. -->
 
-<details>
-<summary>Per-seed raw values</summary>
+## Provenance
 
-| Condition | Seed | Value | Run status |
+| Cell | `submission_provenance.txt` | Uncommitted changes at start | `terminal_status.txt` |
 | --- | --- | --- | --- |
 | | | | |
 
-</details>
+## Plots
 
-## Key findings
-
-<!-- pending researcher decision -->
+| Cell | Plot files |
+| --- | --- |
+| | |
 
 ## Not verified
 
-- <Missing, assumed, skipped, contaminated, or single-seed evidence.>
+- <Missing evidence, cells not reached, formats not recognised, single-seed limits.>
 
-## Artefacts
+<!-- facts:end -->
 
-| Artefact | Path |
-| --- | --- |
-| This record (level 1) | `<paths.results>` |
-| Consolidated index (level 2) | `<paths.consolidated_results, or none>` |
-| Decision record | `<DECISION.md, or EXPERIMENT.md#outcome>` |
-| G3 record | `<path, or none — the researcher did not invoke G3>` |
-| `results.json` | |
-| `run.log` | |
-| Submission receipt | |
-| Run manifest | |
-| Configuration | |
-| Cached data | |
-| Plots | |
+## Researcher ruling
+
+<!-- pending researcher decision -->

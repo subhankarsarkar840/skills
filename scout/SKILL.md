@@ -1,13 +1,13 @@
 ---
 name: scout
-description: Bounded diagnosis of one question, with permission to write and run throwaway diagnostic scripts on a compute node and to report what they showed. Writes a scout report and nothing else. Use when the researcher asks what is going on, why a number looks wrong, or whether an assumption holds — and does not want the fix yet.
+description: Bounded diagnosis of one question, with permission to write and run throwaway diagnostic scripts on a compute node and to report what they showed. Writes a scout report and nothing else. Use when the researcher asks what is going on, why a number looks wrong, or whether an assumption holds.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash]
 ---
 
 # Scout
 
 Answer one bounded question with evidence. Diagnosis only: this route ends at a report,
-never at a patch.
+never at a patch. The report may describe possible fixes in words, ranked, so that the next unit can start from them.
 
 ## Required inputs
 
@@ -27,13 +27,13 @@ May:
   `pragya-compute` on a PBS compute node, writing their output to
   `<unit>/logs/diagnostics/`;
 - compare evidence and rule out factual hypotheses;
-- write `SCOUT_REPORT.md` at the unit path.
+- write the report at `<unit>/scout/SCOUT_<slug>.md`.
 
 May not:
 
 - touch production source, tests, configurations, plans, or task state;
-- end with a patch, a suggested diff, or an implementation branch;
-- launch a scientific run, or submit through the workflow's submission helper;
+- end with a patch, a suggested diff, or an implementation branch (fixes are described in words only);
+- launch a scientific run;
 - choose paper priority or a scientific direction;
 - run Python, pytest, or any computing command on a Pragya login node.
 
@@ -45,17 +45,24 @@ through `experiment-record` rather than burying the numbers in a scout report.
 
 ## Report contract
 
-Write `SCOUT_REPORT.md` from `assets/SCOUT_REPORT.md`, stating:
+Write `<unit>/scout/SCOUT_<slug>.md` from `assets/SCOUT_REPORT.md`. The first line
+under the title is the status line (`current`, or `superseded by <file>`), followed by
+a `dd-mm-yyyy hh:mm:ss` timestamp. The report states:
 
 - the bounded answer, or `not determined`;
 - confidence and exactly what would raise it;
 - evidence with exact paths, lines, hashes, or run identities;
 - hypotheses ruled out and how;
 - unresolved facts;
-- the smallest question that could follow.
+- **possible fixes**, ranked, in a table with the columns: fix in words, finding it
+  addresses, expected visible effect, cost and risk;
+- the smallest question that could follow;
+- a final paragraph **"Seed for the child unit"**, which route 9 of `research-workflow`
+  copies into section 1 of the next unit's `PLAN.md`.
 
 Separate direct evidence from inference. Never describe a nonterminal run's metrics as
-usable evidence.
+usable evidence. A possible fix is a description in words, never a patch or a diff, and
+choosing one is the researcher's decision.
 
 ## Return and stop
 
