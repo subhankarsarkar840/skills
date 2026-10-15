@@ -58,7 +58,7 @@ with a conclusion that does not follow (`PASS_WITH_FINDINGS` / `INTERPRETATION`
 
 **ID** encodes provenance and must never be reused or renumbered:
 `<reviewer><phase><number>` — reviewer `R` repo-reviewer (Claude), `G` the GPT
-external (gpt-5.6-terra by default, gpt-5.6-sol for a critical review), `K`
+external (gpt-6-astra, medium by default and high for a critical review), `K`
 kimi-k3; phase `B` blind, `E` exploration. So `G-B-03`, `R-E-01`.
 
 **severity**

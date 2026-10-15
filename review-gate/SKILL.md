@@ -6,7 +6,7 @@ allowed-tools: [Read, Glob, Grep, Bash, Agent]
 
 # The review gate
 
-Fable 5 / Opus 5 writes the plan, writes the code, launches it, reads its own
+Fable 5.1 / Opus 5 writes the plan, writes the code, launches it, reads its own
 logs, and writes the revival plan. That is a closed loop with no independent
 error signal. This skill is the error signal.
 
@@ -91,8 +91,8 @@ about to be submitted. For G1 it is every wave the plan authorises, which is why
 a cheap first stage of an expensive plan still sits high on the ladder.
 
 **Below the full roster, pick reviewers in this order:** the GPT external via
-`external-explorer` — gpt-5.6-terra by default, sol only for a critical review,
-per "Which GPT model, at which reasoning effort" below — then `repo-reviewer` as
+`external-explorer` — gpt-6-astra at medium by default, high only for a
+critical review, per "Which GPT model, at which reasoning effort" below — then `repo-reviewer` as
 the second family, kimi-k3 third. "Full roster" is all three, one per family.
 
 **The G3 column is about the verdict, not the roster.** Whatever roster ran,
@@ -116,7 +116,7 @@ new blocker, or turns the remedy into a new experiment.
 
 | Reviewer | Agent | Model | Enters at |
 | --- | --- | --- | --- |
-| G | `external-explorer` | gpt-5.6-terra or gpt-5.6-sol via `codex` — see below | the single external — always first in |
+| G | `external-explorer` | gpt-6-astra via `codex`, at medium or high — see below | the single external — always first in |
 | R | `repo-reviewer` | Opus | second model family |
 | K | `external-explorer` | kimi-k3 via `kimi` | full roster only |
 
@@ -126,31 +126,30 @@ adding a prior.
 
 ### Which GPT model, at which reasoning effort
 
-**Default: gpt-5.6-terra at high.** Every ordinary review starts here — an
+**There is one GPT model now: `gpt-6-astra`.** The old split between a cheap
+terra workhorse and an expensive sol for critical reviews is gone. Astra runs
+every GPT review, so the only choice left is the reasoning effort.
+
+**Default: gpt-6-astra at medium.** Every ordinary review starts here — an
 incremental change, a submit script, a config or plumbing check, anything the
-user called easy. Terra at high is the cheap workhorse and handles most of what
-this gate ever sees.
+user called easy. Medium is the workhorse setting and handles most of what this
+gate ever sees.
 
-**Critical review: gpt-5.6-sol at medium, or high.** Reserve sol for a review
-that genuinely matters — a from-scratch subsystem, a physics kernel, a result
-whose correctness the project rests on. **Medium is the normal sol setting.**
+**Critical review: gpt-6-astra at high.** Reserve high for a review that
+genuinely matters — a from-scratch subsystem, a physics kernel, a result whose
+correctness the project rests on. High costs considerably more than medium, so
+name in the record why the step up was needed.
 
-**Use sol at high with caution on hard review tasks.** A hard task at high burns
-a lot for an answer that is often no better than medium's — reach for it only
-when medium has already run and visibly under-read the problem, and say in the
-record why the step up was needed.
-
-**Never run gpt-5.6-sol at extra-high, max, or ultra.** Those tiers are very
+**Never run gpt-6-astra at extra-high, max, or ultra.** Those tiers are very
 expensive and are not available to this gate at any severity. If a question
 seems to need them, the honest move is to narrow the question, not to raise the
 tier.
 
 | Situation | Model | Effort |
 | --- | --- | --- |
-| ordinary / easy review — the default | gpt-5.6-terra | high |
-| critical review | gpt-5.6-sol | medium |
-| critical, and medium demonstrably under-read it | gpt-5.6-sol | high — with caution, justify it |
-| anything | gpt-5.6-sol | **never** xhigh / max / ultra |
+| ordinary / easy review — the default | gpt-6-astra | medium |
+| critical review | gpt-6-astra | high — justify it in the record |
+| anything | gpt-6-astra | **never** xhigh / max / ultra |
 
 ### When a reviewer is out of quota
 
@@ -285,7 +284,7 @@ Fill `references/adjudication_template.md`. Rules:
 
 ### 5. Consult the advisor
 
-The `advisor` agent is gpt-5.6-sol; its full contract is in
+The `advisor` agent is gpt-6-astra; its full contract is in
 `.claude/agents/advisor.md`. Pick its reasoning effort per question — `medium`
 for a bounded factual question, `high` for everything else, including a gate
 adjudication and a plan of record. **Never `xhigh`, `max`, or `ultra`:** the

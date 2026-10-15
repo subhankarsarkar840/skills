@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Project code copied as a style example. It belongs to the ABB pipe project and
+# must never reach the public GitHub remote of this repository.
+code-readability/examples/

@@ -40,7 +40,7 @@ kernel notation.
 | Documents and machine fixes | `pdf`, `docx`, `pptx`, `kindle-epub`, and the three glibc-fix skills | Vendored or machine-specific; low coupling to the research system. |
 
 Three agent definitions in `~/.claude/agents/` serve the governance layer:
-`advisor` is a GPT-5.6-sol second opinion that argues and never decides, while
+`advisor` is a GPT-6-astra second opinion that argues and never decides, while
 `repo-reviewer` and `external-explorer` exist only to serve `review-gate`.
 
 ## The verification loop
@@ -70,4 +70,41 @@ researcher's standing consent to submit jobs at all; both are still
 
 Never run compute on a Param Pragya login node. Review gates run only when the
 researcher asks for one. The researcher owns every scientific decision.
-gpt-5.6-sol never runs above reasoning effort `high`.
+gpt-6-astra never runs above reasoning effort `high`.
+
+## Switching Claude between API billing and Pro
+
+These commands control the same billing switch as the `/api` and `/pro`
+commands inside Claude Code. The switch applies to the terminal `claude`
+command and the Claude Code VS Code extension on this account.
+
+To select Experiential Labs API billing, run:
+
+```bash
+claude-billing api
+```
+
+To return to the saved Claude Pro account, run:
+
+```bash
+claude-billing pro
+```
+
+To check the billing mode selected for the next launch, run:
+
+```bash
+claude-billing status
+```
+
+After changing the mode, apply it to the interface you use:
+
+- In VS Code, press `Ctrl+Shift+P` and run **Developer: Reload Window**.
+- In a terminal, close the running Claude session and start `claude` again.
+
+Existing Claude processes retain their billing mode until restarted. The
+status command reports the next-launch selection; it does not change a
+running session. Keep the saved Pro login: use `/pro` or `claude-billing pro`
+to return to Pro instead of running `/logout`.
+
+The slash-command definitions are [api/SKILL.md](api/SKILL.md) and
+[pro/SKILL.md](pro/SKILL.md). The shared controller is `~/bin/claude-billing`.

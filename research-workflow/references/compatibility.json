@@ -48,7 +48,7 @@
     {
       "name": "code-readability",
       "skill_file": "code-readability/SKILL.md",
-      "sha256": "b0354e767433253e7e8df7e100e268d7d69640ca17181acac2c4041cfb46ff30",
+      "sha256": "a676136669be2eb8d999c01c05854af1949d725131b856214d5be84ae6c6b175",
       "required": true
     },
     {
@@ -60,7 +60,7 @@
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "d56106d8de9743bb952baa2f9faa1d707e27d2820cc0698906e85afb4ac76ad8",
+      "sha256": "3ac90f72ef2867e420d69e720e258faf52e2bcf392e1afd0c6bf3e00e083f837",
       "required": true
     },
     {
