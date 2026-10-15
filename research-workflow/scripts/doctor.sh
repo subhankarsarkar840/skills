@@ -155,18 +155,17 @@ check_profile_shape() {
       and (split("/") | all(. != ".."));
     (keys | sort) == ([
       "agent_instruction_path", "conditional_skill_routes", "paper_critical_path",
-      "profile_id", "queue_health_command", "repository_root", "results_policy",
-      "review_gate_policy_source", "schema_version", "submission_approval",
-      "terminal_marker_wrapper_path", "tracks"
+      "profile_id", "queue_health_command", "repository_root", "research_map_path",
+      "results_policy", "review_gate_policy_source", "schema_version", "tracks"
     ] | sort)
-    and .schema_version == 3
+    and .schema_version == 4
     and .profile_id == $profile_id
     and (.repository_root | safe_absolute_path)
     and (.agent_instruction_path | safe_absolute_path)
     and (.tracks | type == "array" and length > 0)
     and all(.tracks[];
       (keys | sort) == ([
-        "consolidated_results_path", "display_name", "source_paths", "track_id",
+        "best_arm_ledger", "display_name", "source_paths", "thread_root", "track_id",
         "unit_root"
       ] | sort)
       and (.track_id | type == "string" and test("^[A-Za-z0-9._-]+$"))
@@ -175,14 +174,14 @@ check_profile_shape() {
       and all(.source_paths[]; safe_absolute_path)
       and (.source_paths | length == (unique | length))
       and (.unit_root == null or (.unit_root | safe_absolute_path))
-      and (.consolidated_results_path == null
-        or (.consolidated_results_path | safe_absolute_path)))
+      and (.thread_root == null or (.thread_root | safe_absolute_path))
+      and (.best_arm_ledger == null or (.best_arm_ledger | safe_absolute_path)))
     and ([.tracks[].track_id] | length == (unique | length))
+    and (.research_map_path == null or (.research_map_path | safe_absolute_path))
     and (.results_policy | safe_text)
     and (.paper_critical_path == null or (.paper_critical_path | safe_absolute_path))
     and (.queue_health_command | type == "array" and length > 0)
     and all(.queue_health_command[]; safe_text)
-    and (.terminal_marker_wrapper_path | safe_absolute_path)
     and (.review_gate_policy_source | safe_absolute_path)
     and (.conditional_skill_routes | type == "array")
     and all(.conditional_skill_routes[];
@@ -190,8 +189,6 @@ check_profile_shape() {
       and (.match | safe_text)
       and (.skill | type == "string" and test("^[A-Za-z0-9._-]+$")))
     and ([.conditional_skill_routes[] | [.match, .skill]] | length == (unique | length))
-    and (.submission_approval | type == "string"
-      and test("^(approved|pending([._-][A-Za-z0-9._-]+)?)$"))
   ' "$profile_path" >/dev/null 2>&1; then
     report_ok "profile has the exact required schema: $profile_id"
     return 0
@@ -278,7 +275,6 @@ check_profile_control_paths() {
   local profile_path="$1"
   local profile_id="$2"
   local control_path
-  local submit_approval
 
   check_profile_control_path "$(jq -r '.repository_root' "$profile_path")" \
     "directory" "$profile_id repository root"
@@ -292,24 +288,23 @@ check_profile_control_paths() {
   if [[ -n "$control_path" ]]; then
     check_profile_control_path "$control_path" "file" "$profile_id paper critical path"
   fi
-  # The consolidated index is created at the first decision, so it may not exist yet.
+  # The three ledgers are created when their first entry is written, so they may
+  # not exist yet; only their paths must be canonical.
+  control_path="$(jq -r '.research_map_path // empty' "$profile_path")"
+  if [[ -n "$control_path" ]]; then
+    check_profile_future_path "$control_path" "$profile_id research map"
+  fi
   while IFS= read -r control_path; do
-    check_profile_future_path "$control_path" "$profile_id consolidated results path"
-  done < <(jq -r '.tracks[].consolidated_results_path // empty' "$profile_path")
-  check_profile_control_path "$(jq -r '.terminal_marker_wrapper_path' "$profile_path")" \
-    "file" "$profile_id terminal-marker wrapper"
+    check_profile_future_path "$control_path" "$profile_id thread root"
+  done < <(jq -r '.tracks[].thread_root // empty' "$profile_path")
+  while IFS= read -r control_path; do
+    check_profile_future_path "$control_path" "$profile_id best-arm ledger"
+  done < <(jq -r '.tracks[].best_arm_ledger // empty' "$profile_path")
   check_profile_control_path "$(jq -r '.review_gate_policy_source' "$profile_path")" \
     "file" "$profile_id review-gate policy"
   while IFS= read -r control_path; do
     check_profile_control_path "$control_path" "file" "$profile_id queue-health executable"
   done < <(jq -r '.queue_health_command[] | select(startswith("/"))' "$profile_path")
-
-  # There is no approved-script allowlist to walk: the PBS file is generated from the
-  # launch manifest. This flag is the researcher's standing consent to submit at all.
-  submit_approval="$(jq -r '.submission_approval' "$profile_path")"
-  if [[ "$submit_approval" != "approved" ]]; then
-    report_not_checked "submission awaits approval: $profile_id ($submit_approval)"
-  fi
 }
 
 check_profiles() {
@@ -354,9 +349,8 @@ check_supporting_skills() {
     # Existence only, deliberately. A SKILL.md is prose meant to improve as the
     # workflow gets used, and pinning its bytes made every intended edit look
     # like corruption -- which trains people to stop running doctor at all.
-    # Git owns the history of these files now. The sha256 stays in the manifest
-    # so the schema is unchanged and refresh_compatibility.sh still has a slot
-    # to write, but it is not enforced here.
+    # Git owns the history of these files, so the manifest carries no hash for
+    # them (decision D2 of the 2026-10-15 revision).
     check_regular_file "$skill_file" "$required" "supporting skill $skill_name"
   done < <(jq -c '.supporting_skills[]' "$compatibility_path")
 }
@@ -365,7 +359,6 @@ check_managed_files() {
   local managed_entry
   local managed_id
   local managed_path
-  local declared_path
   local expected_hash
   local required
 
@@ -374,22 +367,15 @@ check_managed_files() {
     managed_path="$(jq -r '.path' <<<"$managed_entry")"
     expected_hash="$(jq -r '.sha256' <<<"$managed_entry")"
     required="$(jq -r '.required' <<<"$managed_entry")"
-    declared_path="$managed_path"
     managed_path="$(resolve_manifest_path "$managed_path" "$canonical_skills_root")"
     if ! check_regular_file "$managed_path" "$required" "managed file $managed_id"; then
       continue
     fi
-    # Pin bytes only for things that run. A modified submit_run.sh or lib/ file
-    # builds and fires a qsub, so silent drift there is a real hazard; a modified
-    # template or reference page is ordinary authoring. Templates and prose keep
-    # their existence check -- a missing one still breaks the workflow -- but
-    # their contents are git's business, not doctor's.
-    case "$declared_path" in
-      */scripts/*|*/git-hooks/*)
-        check_file_hash "$managed_path" "$expected_hash" "managed file $managed_id" ;;
-      *)
-        report_ok "managed file present (contents not pinned): $managed_id" ;;
-    esac
+    # Every managed file is pinned. The manifest lists only code and the data
+    # that code reads (scripts, the git hook, schemas.md); templates and prose
+    # are not listed at all, because their contents are git's business
+    # (decision D2 of the 2026-10-15 revision).
+    check_file_hash "$managed_path" "$expected_hash" "managed file $managed_id"
   done < <(jq -c '.managed_files[]' "$compatibility_path")
 }
 
@@ -624,8 +610,8 @@ validate_compatibility_manifest() {
       "canonical_skills_root", "discovery_roots", "instruction_files", "managed_files",
       "profiles", "schema_version", "supporting_skills", "workflow_version"
     ] | sort)
-    and .schema_version == 1
-    and .workflow_version == "2.0"
+    and .schema_version == 2
+    and .workflow_version == "3.0"
     and (.canonical_skills_root | safe_absolute_path)
     and (.discovery_roots | type == "array" and length > 0)
     and all(.discovery_roots[];
@@ -637,10 +623,9 @@ validate_compatibility_manifest() {
     and ([.discovery_roots[].path] | length == (unique | length))
     and (.supporting_skills | type == "array" and length > 0)
     and all(.supporting_skills[];
-      (keys | sort) == ["name", "required", "sha256", "skill_file"]
+      (keys | sort) == ["name", "required", "skill_file"]
       and (.name | type == "string" and test("^[A-Za-z0-9._-]+$"))
       and (.skill_file | safe_text)
-      and (.sha256 | hash)
       and (.required | type == "boolean"))
     and ([.supporting_skills[].name] | length == (unique | length))
     and ([.supporting_skills[].skill_file] | length == (unique | length))

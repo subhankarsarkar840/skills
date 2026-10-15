@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "workflow_version": "2.0",
+  "schema_version": 2,
+  "workflow_version": "3.0",
   "canonical_skills_root": "/home/scai/phd/aiz228171/skills",
   "discovery_roots": [
     {
@@ -48,79 +48,66 @@
     {
       "name": "code-readability",
       "skill_file": "code-readability/SKILL.md",
-      "sha256": "a676136669be2eb8d999c01c05854af1949d725131b856214d5be84ae6c6b175",
       "required": true
     },
     {
       "name": "review-gate",
       "skill_file": "review-gate/SKILL.md",
-      "sha256": "13a8d0617a9ca551ecdafe894eddb28e7b1e862cef4e53f9dc05693c05770536",
       "required": true
     },
     {
       "name": "pragya-compute",
       "skill_file": "pragya-compute/SKILL.md",
-      "sha256": "3ac90f72ef2867e420d69e720e258faf52e2bcf392e1afd0c6bf3e00e083f837",
       "required": true
     },
     {
       "name": "experiment-record",
       "skill_file": "experiment-record/SKILL.md",
-      "sha256": "c1213e779d7bba777cdf3de1cd1b8cdc2300fe26c7ada8936bf5deba9e23fcb1",
       "required": true
     },
     {
       "name": "deep-debug",
       "skill_file": "deep-debug/SKILL.md",
-      "sha256": "f6cadfb2de147a5b6d129a8794d515072dcf79bd086a2e6dd2e091c73033d248",
       "required": false
     },
     {
       "name": "autonomous-campaign",
       "skill_file": "autonomous-campaign/SKILL.md",
-      "sha256": "b1ed113a67292ba5e73f8c9d8cd434fd6e2be29e5134a26ea0b9e46fba3c715f",
       "required": false
     },
     {
       "name": "discuss",
       "skill_file": "discuss/SKILL.md",
-      "sha256": "3329ee8e331ee73c93b783e37753fe50b1824073eff342dc03d90e6bfe0f4928",
       "required": false
     },
     {
       "name": "scout",
       "skill_file": "scout/SKILL.md",
-      "sha256": "956d0df722211355ece7066d3f6797c0e1ca465e7f21b813db83c1fadc462859",
       "required": true
     },
     {
       "name": "teach",
       "skill_file": "teach/SKILL.md",
-      "sha256": "c059786f0e3f51ea60ca1b584333d8c68e0b65bb0c4a3d6b876eb1992389a39a",
       "required": true
     },
     {
       "name": "grill",
       "skill_file": "grill/SKILL.md",
-      "sha256": "3df3ba9f3a534e30b36134cb85ff77562a4dce4bad4211e16412e0cfc374a58a",
       "required": true
     },
     {
       "name": "code-comprehension",
       "skill_file": "code-comprehension/SKILL.md",
-      "sha256": "c53d3f0e440778b8a41e6a68d1647addd42a71d4ae1ae55c922ba15b0208c651",
       "required": true
     },
     {
       "name": "plan-comprehension",
       "skill_file": "plan-comprehension/SKILL.md",
-      "sha256": "1bf3a299388c45f859dc0f576cee3791ea6e669f5a862bbe839b2ba77dd54036",
       "required": true
     },
     {
       "name": "response-readability",
       "skill_file": "response-readability/SKILL.md",
-      "sha256": "aa573b96ef833661392d262537f6a14b6812bec2d226f5bf660211a2d8449aab",
       "required": true
     }
   ],
@@ -128,47 +115,17 @@
     {
       "id": "esdm",
       "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "3d2cfc688e70b592d20fdd9b07e73637c8eb03e44d4fc2c9332ad6b44c9d7750",
+      "sha256": "b73ba43e15d5db9f632ec096fce5e79d4cc638bf958ebc3c3dad3a471f5ea995",
       "required": true
     },
     {
       "id": "pipe",
       "path": "research-workflow/references/profiles/pipe.json",
-      "sha256": "7be86906d95e6cce25f3d7159024e3433c847e8238d68e29765d6d73bf44207e",
+      "sha256": "803180078101d1cc574d09cc4065faed6ff9dacd60e78f5f2cc9b7aacc4485f0",
       "required": true
     }
   ],
   "managed_files": [
-    {
-      "id": "experiment-record-references-repository-profiles.md",
-      "path": "experiment-record/references/repository-profiles.md",
-      "sha256": "639bb629964e0a94580782d944c1641252eef18342a63b1d673e7126cc444423",
-      "required": true
-    },
-    {
-      "id": "experiment-record-references-template.md",
-      "path": "experiment-record/references/template.md",
-      "sha256": "b3e497be84d47e91201986e6e8e814cf183017b65bbef7daefcb40c10c6d8a38",
-      "required": true
-    },
-    {
-      "id": "research-workflow-SKILL.md",
-      "path": "research-workflow/SKILL.md",
-      "sha256": "0d04e6d6e1defd4f57426ae71c55ff87b675e1311cba4c06643a8caf51a8d3d0",
-      "required": true
-    },
-    {
-      "id": "research-workflow-agents-openai.yaml",
-      "path": "research-workflow/agents/openai.yaml",
-      "sha256": "b719643c2eec337d549ddad48f9f1238b56f3fddd5026a20957b71ea3ba04d29",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-checks-test_incumbent_configuration_parity.py",
-      "path": "research-workflow/assets/checks/test_incumbent_configuration_parity.py",
-      "sha256": "5725b5f5dcae5ddd83f803b848f8f134fd2fde4cc463702810333a97e9e5b22d",
-      "required": true
-    },
     {
       "id": "research-workflow-assets-git-hooks-commit-msg",
       "path": "research-workflow/assets/git-hooks/commit-msg",
@@ -176,111 +133,9 @@
       "required": true
     },
     {
-      "id": "research-workflow-assets-templates-DECISION.md",
-      "path": "research-workflow/assets/templates/DECISION.md",
-      "sha256": "4b6b64fa81c9d1aeba956749677d77e6f02bab62d88cde77ae464f1685a1a239",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-EXPERIMENT.md",
-      "path": "research-workflow/assets/templates/EXPERIMENT.md",
-      "sha256": "3e3cc5c594b9022e0fec52d26dc7aae9916570bcdcb1f3c94adecc75fd8b44d9",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-GATE_REPORT.md",
-      "path": "research-workflow/assets/templates/GATE_REPORT.md",
-      "sha256": "7a428e7e38e727beaba79545f3c27244d36cab7022ccc7e9f0389282825eb555",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-JOURNAL_ENTRY.md",
-      "path": "research-workflow/assets/templates/JOURNAL_ENTRY.md",
-      "sha256": "f914099d905b6c2d719dce5f7a5e5a4be09d8de130a2a6aeae8127409220be3f",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-PAPER_CRITICAL_PATH.md",
-      "path": "research-workflow/assets/templates/PAPER_CRITICAL_PATH.md",
-      "sha256": "e03aa37285333c22ee3b69ed5429ab144957f6849cf3cf3eb4481b3faf8b5dcd",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-PLAN.md",
-      "path": "research-workflow/assets/templates/PLAN.md",
-      "sha256": "e72960b63b209a989021ba05a47f2e9a4491612b9a45c3b6736f7eb7e12087dc",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-RESULTS.md",
-      "path": "research-workflow/assets/templates/RESULTS.md",
-      "sha256": "5ab94220f22bfff3e2a892ffee4aa4f166de61672773da706d13a19d2c0df4cf",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-RESULTS_CONSOLIDATED.md",
-      "path": "research-workflow/assets/templates/RESULTS_CONSOLIDATED.md",
-      "sha256": "f213ed7d61dc4ee2fda684a0e04a38195ec70085d51f43bc110f3c4b1cb0e8b3",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-REVIEWERS_GUIDE.md",
-      "path": "research-workflow/assets/templates/REVIEWERS_GUIDE.md",
-      "sha256": "03e535d5a1907e6870d2b05c56b97752b2e5c5b284e9a960781671902f70b9e1",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-TICKET.md",
-      "path": "research-workflow/assets/templates/TICKET.md",
-      "sha256": "30031f958e54945c58903ce5659970d43319465ac32a20f5617b37e8750e0094",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-launch_manifest.json",
-      "path": "research-workflow/assets/templates/launch_manifest.json",
-      "sha256": "2d7a59a2bb4918384b3025e884e0486c3f82f0df55b1834ae04632a5b380eeba",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-notes.md",
-      "path": "research-workflow/assets/templates/notes.md",
-      "sha256": "956fa5603614706bbbd3864678553da4f98f4c736a38c1093df7b0486e5dc7a1",
-      "required": true
-    },
-    {
-      "id": "research-workflow-assets-templates-task.json",
-      "path": "research-workflow/assets/templates/task.json",
-      "sha256": "a4d3191fcbc2228f7f2c6558b33864d8b07a4cfcb66001205e68dea9dc883da7",
-      "required": true
-    },
-    {
-      "id": "research-workflow-references-lifecycle.md",
-      "path": "research-workflow/references/lifecycle.md",
-      "sha256": "1fcb04e8101b769288988409f2a08eff19e73a7a3b3cc10501278fd13f8c2b83",
-      "required": true
-    },
-    {
-      "id": "research-workflow-references-roles-harvester.md",
-      "path": "research-workflow/references/roles/harvester.md",
-      "sha256": "60d062b70c919f5ba8e6d77c6580230717c8263dc40dd878b150e40f5ae3285e",
-      "required": true
-    },
-    {
-      "id": "research-workflow-references-roles-implementer.md",
-      "path": "research-workflow/references/roles/implementer.md",
-      "sha256": "e2cb87e9c69e41f59f00da8033deb46bf0639e08e31a6451ce7ae598527460ac",
-      "required": true
-    },
-    {
-      "id": "research-workflow-references-routing.md",
-      "path": "research-workflow/references/routing.md",
-      "sha256": "d0e2cd65ae6dbba0cb427d0328b6042b29c5ab951231a923e13eeeb9f9751848",
-      "required": true
-    },
-    {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "e0d9efacdff702c9eb62ace69cbbb5f50c1050cfafc0d419065c1f8e797ebdc5",
+      "sha256": "39552c60c8a32734dd2c2bcdfacade889dcf03659f8285b94dd4fb5feb50e971",
       "required": true
     },
     {
@@ -290,15 +145,21 @@
       "required": true
     },
     {
+      "id": "research-workflow-scripts-check_unit.sh",
+      "path": "research-workflow/scripts/check_unit.sh",
+      "sha256": "a7359444ad9317c1ae4d1ce53bb72ebf623ce09740c62b1b4ce8bcbf1a3681d7",
+      "required": true
+    },
+    {
       "id": "research-workflow-scripts-contract_digest.sh",
       "path": "research-workflow/scripts/contract_digest.sh",
-      "sha256": "eb235ac1866ff46a9623cb3716630207b2a3c2ded730530474fe2f5cf73a3a7c",
+      "sha256": "754de35e51f9d841a5b01ad8a2b8a7ffb3d04b5f5d7a64cd868c5b02993a4a1c",
       "required": true
     },
     {
       "id": "research-workflow-scripts-doctor.sh",
       "path": "research-workflow/scripts/doctor.sh",
-      "sha256": "77a7049b635c7e13458bad293c5a7cfc7b2ae02d8d24560d3fb3e8e7fa62702e",
+      "sha256": "961d745cc710babb230b0e9c5d61c92204a707e5ea10df297af4369d31b0b90d",
       "required": true
     },
     {
@@ -314,57 +175,33 @@
       "required": true
     },
     {
-      "id": "research-workflow-scripts-lib-submit_records.sh",
-      "path": "research-workflow/scripts/lib/submit_records.sh",
-      "sha256": "9fdea3bfb2a1487cfaedf4d78cb6021eadc67f2e5e115145e38cc5b11f6e947d",
-      "required": true
-    },
-    {
-      "id": "research-workflow-scripts-lib-submit_validation.sh",
-      "path": "research-workflow/scripts/lib/submit_validation.sh",
-      "sha256": "8b0e9b916b387e7df2b66f639626b7408326ee21b045f8aca259039440691df7",
+      "id": "research-workflow-scripts-lib-unit_common.sh",
+      "path": "research-workflow/scripts/lib/unit_common.sh",
+      "sha256": "447880118a0df78b93e55afccc0df4bcf697eed1b58219300daf652d5fb6dede",
       "required": true
     },
     {
       "id": "research-workflow-scripts-lib-workflow_common.sh",
       "path": "research-workflow/scripts/lib/workflow_common.sh",
-      "sha256": "0b6055fd255c77d86b3f57af9e4e10d39da5cbd17f69f5d3d44d4eaa7c8c459b",
+      "sha256": "ddc886f1aeacef5284cf5f81073b60eea5ec132171aed175ec65d6169969f0a5",
+      "required": true
+    },
+    {
+      "id": "research-workflow-scripts-refresh_compatibility.sh",
+      "path": "research-workflow/scripts/refresh_compatibility.sh",
+      "sha256": "77aa58beef88347cf920bc74665c88dec0219a4da344a06b78478c7151467906",
       "required": true
     },
     {
       "id": "research-workflow-scripts-reviewers_guide_diff.sh",
       "path": "research-workflow/scripts/reviewers_guide_diff.sh",
-      "sha256": "fbbd346dbd16297408fa043b83da690194b5723f1fce866aa32f1521932abb64",
-      "required": true
-    },
-    {
-      "id": "research-workflow-scripts-run_with_terminal_marker.sh",
-      "path": "research-workflow/scripts/run_with_terminal_marker.sh",
-      "sha256": "2657f97a346e295f6079a517f5452cb226c02366b539b16e9305980560dcb353",
-      "required": true
-    },
-    {
-      "id": "research-workflow-scripts-submit_run.sh",
-      "path": "research-workflow/scripts/submit_run.sh",
-      "sha256": "1aea2690192559f7450e51357e6c771407ebbe6cd129eb2efe53f8aae824279c",
+      "sha256": "4cb40eff4f7fa6b167932ab865620a4387f47ee4ac85c211b9eff4f5bb49f41a",
       "required": true
     },
     {
       "id": "research-workflow-scripts-units.sh",
       "path": "research-workflow/scripts/units.sh",
-      "sha256": "6cc9084544a1a1e85f651f2af02cb5bd302b95b5744e920b3a9c89d1a5c75a58",
-      "required": true
-    },
-    {
-      "id": "research-workflow-scripts-update_consolidated_results.sh",
-      "path": "research-workflow/scripts/update_consolidated_results.sh",
-      "sha256": "57ea58914d993b6cf73d14151526277f0e85d90fd4a7021de467ac481de857a8",
-      "required": true
-    },
-    {
-      "id": "scout-assets-SCOUT_REPORT.md",
-      "path": "scout/assets/SCOUT_REPORT.md",
-      "sha256": "6af7b759f7478dadba73883eb4e216a8c804d73730105ec9d1c4c40164a453a5",
+      "sha256": "7fa722589bbb4b9f1fb54fe8adc547459f3efd76e9716aacf32fa102deb78d7f",
       "required": true
     }
   ],

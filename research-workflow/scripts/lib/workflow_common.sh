@@ -95,48 +95,13 @@ workflow_sha256_prefixed() {
   printf 'sha256:%s\n' "$(workflow_sha256_raw "$1")"
 }
 
-readonly WORKFLOW_CONTRACT_END_MARKER='<!-- contract:end -->'
-
-# The frozen contract is the whole file, unless it carries an explicit
-# <!-- contract:end --> marker. Compact mode's EXPERIMENT.md does, because its
-# implementation, diff, handoff, and outcome sections are written after approval
-# by design; hashing the whole file there would invalidate the approval hash the
-# moment the unit was implemented. Lookup is by marker and never by heading text,
-# so every heading above it stays free to rename.
-workflow_frozen_contract_lines() {
-  local contract_path="$1"
-  local marker_count
-  local marker_line_number
-  local contract_line_count
-
-  marker_count="$(grep -c -x -F -- "$WORKFLOW_CONTRACT_END_MARKER" "$contract_path" || true)"
-  if [[ "$marker_count" -eq 0 ]]; then
-    cat "$contract_path"
-    return
-  fi
-  [[ "$marker_count" -eq 1 ]] ||
-    workflow_fail "contract has $marker_count contract:end markers: $contract_path"
-
-  marker_line_number="$(
-    grep -n -x -F -- "$WORKFLOW_CONTRACT_END_MARKER" "$contract_path" | cut -d: -f1
-  )"
-  contract_line_count=$((marker_line_number - 1))
-  [[ "$contract_line_count" -gt 0 ]] ||
-    workflow_fail "contract:end marker is the first line, so nothing is frozen: $contract_path"
-  head -n "$contract_line_count" "$contract_path"
-}
-
-# Hashes exactly the bytes workflow_frozen_contract_lines prints, so the digest and
-# every check that reads the frozen text always agree on where the contract ends.
+# The digest stored in task.json.approved_plan_hash: the SHA-256 of the whole
+# PLAN.md. Plan amendments live inside PLAN.md, so every amendment changes the
+# digest, and the agent records the new digest at the same time.
 workflow_contract_digest() {
   local contract_path="$1"
 
-  printf 'sha256:%s\n' \
-    "$(workflow_frozen_contract_lines "$contract_path" | sha256sum | awk '{print $1}')"
-}
-
-workflow_contract_has_end_marker() {
-  grep -q -x -F -- "$WORKFLOW_CONTRACT_END_MARKER" "$1"
+  workflow_sha256_prefixed "$contract_path"
 }
 
 workflow_sync_path_if_supported() {

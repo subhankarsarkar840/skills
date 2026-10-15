@@ -152,17 +152,18 @@ exactly these names and no suffix:
 
 | File | Content |
 | --- | --- |
-| `submission_provenance.txt` | `host=`, `pbs_job_id=`, `git_commit=` (`git rev-parse HEAD`), `started=` (start time), one per line |
+| `submission_provenance.txt` | Line 1 `cell=<cell> job=<PBS job ID> host=<host> started=<time>` (a `gpu=` field may follow `host=`); line 2 `commit=<git rev-parse HEAD>`; further lines may record the mode, the arguments and the cache folder |
 | `executed_working_tree.diff` | `git diff` of the source tree at the start of the job; empty when the tree was clean |
 | `terminal_status.txt` | First line `training_exit=<code> finished=<time>`, followed by the content of `run_status.json` when the trainer wrote one |
 
 The folder must exist before `qsub`, because PBS opens the `#PBS -o` and `#PBS -e` paths
 outside the script. `pragya-compute` holds the PBS template.
 
-A run's commit, for check 2, is the `git_commit` of the `header` record of
-`metrics.jsonl` when that file exists, and otherwise the `git_commit=` line of
-`submission_provenance.txt`. A non-empty `executed_working_tree.diff` means the run had
-uncommitted changes.
+A run's commit, for check 2, is `environment.git_commit` of the `header` record (the
+first line) of `metrics.jsonl` when that file exists, and otherwise the `commit=` line of
+`submission_provenance.txt`. The run had uncommitted changes when
+`environment.source_files_uncommitted_changes` of that header is not empty, or, without a
+header, when `executed_working_tree.diff` is not empty.
 
 ## Unit Markdown records
 

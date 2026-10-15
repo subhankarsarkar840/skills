@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "profile_id": "esdm",
   "repository_root": "/home/scai/phd/aiz228171/scratch/ESDM",
   "agent_instruction_path": "/home/scai/phd/aiz228171/scratch/ESDM/AGENTS.md",
@@ -11,7 +11,8 @@
         "/home/scai/phd/aiz228171/scratch/ESDM/GM"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units",
-      "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md"
+      "thread_root": null,
+      "best_arm_ledger": null
     },
     {
       "track_id": "sp2cdm_spatial_kip",
@@ -20,17 +21,17 @@
         "/home/scai/phd/aiz228171/scratch/ESDM/sp2cdm/spatial/KIP"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/sp2cdm_spatial_kip/units",
-      "consolidated_results_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_cmmd_krr/plan_spatial_cmmd_kip_2nd_phase/RESULTS_CONSOLIDATED.md"
+      "thread_root": null,
+      "best_arm_ledger": null
     }
   ],
+  "research_map_path": null,
   "results_policy": "unit_local_RESULTS_md",
   "paper_critical_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/PAPER_CRITICAL_PATH.md",
   "queue_health_command": [
     "bash",
     "/home/scai/phd/aiz228171/skills/research-workflow/scripts/esdm_status.sh"
   ],
-  "terminal_marker_wrapper_path": "/home/scai/phd/aiz228171/skills/research-workflow/scripts/run_with_terminal_marker.sh",
   "review_gate_policy_source": "/home/scai/phd/aiz228171/skills/review-gate/SKILL.md",
-  "conditional_skill_routes": [],
-  "submission_approval": "pending_first_manual_pilot"
+  "conditional_skill_routes": []
 }

@@ -53,7 +53,7 @@ write_profile() {
     --arg instruction_path "$instruction_path" \
     --arg canonical_skills_root "$canonical_skills_root" '
     {
-      schema_version: 3,
+      schema_version: 4,
       profile_id: "fixture",
       repository_root: $repository_root,
       agent_instruction_path: $instruction_path,
@@ -62,16 +62,15 @@ write_profile() {
         display_name: "Fixture track",
         source_paths: [$repository_root + "/src"],
         unit_root: ($repository_root + "/records"),
-        consolidated_results_path: ($repository_root + "/records/RESULTS_CONSOLIDATED.md")
+        thread_root: ($repository_root + "/plan_docs/threads"),
+        best_arm_ledger: ($repository_root + "/best_arms/LEDGER.md")
       }],
+      research_map_path: ($repository_root + "/plan_docs/RESEARCH_MAP.md"),
       results_policy: "unit_local_RESULTS_md",
       paper_critical_path: ($repository_root + "/PAPER_CRITICAL_PATH.md"),
       queue_health_command: ["bash", $repository_root + "/status.sh"],
-      terminal_marker_wrapper_path:
-        ($canonical_skills_root + "/research-workflow/scripts/run_with_terminal_marker.sh"),
       review_gate_policy_source: ($canonical_skills_root + "/supporting-one/SKILL.md"),
-      conditional_skill_routes: [{match: "fixture condition", skill: "supporting-one"}],
-      submission_approval: "pending_fixture_review"
+      conditional_skill_routes: [{match: "fixture condition", skill: "supporting-one"}]
     }
   ' > "$profile_path"
 }
@@ -81,12 +80,11 @@ write_compatibility() {
   local canonical_skills_root="$2"
   local discovery_root="$3"
   local profile_hash="$4"
-  local supporting_skill_hash="$5"
-  local managed_file_hash="$6"
-  local global_instruction_path="$7"
-  local repository_instruction_path="$8"
-  local repository_copy_path="$9"
-  local claude_instruction_path="${10}"
+  local managed_file_hash="$5"
+  local global_instruction_path="$6"
+  local repository_instruction_path="$7"
+  local repository_copy_path="$8"
+  local claude_instruction_path="$9"
 
   jq -n \
     --arg canonical_skills_root "$canonical_skills_root" \
@@ -94,7 +92,6 @@ write_compatibility() {
     --arg readability_rule "$READABILITY_BOOT_RULE" \
     --arg discovery_root "$discovery_root" \
     --arg profile_hash "$profile_hash" \
-    --arg supporting_skill_hash "$supporting_skill_hash" \
     --arg managed_file_hash "$managed_file_hash" \
     --arg global_instruction_path "$global_instruction_path" \
     --arg repository_instruction_path "$repository_instruction_path" \
@@ -104,14 +101,13 @@ write_compatibility() {
     --arg repository_rule_two "$REPOSITORY_BOOT_RULE_TWO" \
     --arg repository_rule_three "$REPOSITORY_BOOT_RULE_THREE" '
     {
-      schema_version: 1,
-      workflow_version: "2.0",
+      schema_version: 2,
+      workflow_version: "3.0",
       canonical_skills_root: $canonical_skills_root,
       discovery_roots: [{id: "fixture-discovery", path: $discovery_root, required: true}],
       supporting_skills: [{
         name: "supporting-one",
         skill_file: "supporting-one/SKILL.md",
-        sha256: $supporting_skill_hash,
         required: true
       }],
       profiles: [{
@@ -124,13 +120,6 @@ write_compatibility() {
         id: "workflow-pinned",
         path: "research-workflow/scripts/pinned_probe.sh",
         sha256: $managed_file_hash,
-        required: true
-      }, {
-        # Deliberately the wrong hash. Prose is not byte-enforced, so doctor must
-        # still report zero failures -- that is what proves the split works.
-        id: "workflow-lifecycle",
-        path: "research-workflow/references/lifecycle.md",
-        sha256: "0000000000000000000000000000000000000000000000000000000000000000",
         required: true
       }],
       instruction_files: [
@@ -186,11 +175,7 @@ prepare_workflow_and_support_files() {
     "$workflow_root/references" \
     "$workflow_root/scripts" \
     "$support_root"
-  printf '%s\n' '# fixture lifecycle' > "$workflow_root/references/lifecycle.md"
-  printf '%s\n' '#!/usr/bin/env bash' > "$workflow_root/scripts/run_with_terminal_marker.sh"
-  # Doctor pins bytes only under scripts/, so the managed-file hash cases need a
-  # script to act on. lifecycle.md stays in the manifest as the prose case: it
-  # must be reported present without its contents being enforced.
+  # Every managed file is pinned, so one script is enough for the hash cases.
   printf '%s\n' '#!/usr/bin/env bash' > "$workflow_root/scripts/pinned_probe.sh"
   printf '%s\n' 'name: supporting-one' > "$support_root/SKILL.md"
 }
@@ -247,7 +232,6 @@ run_global_success_and_aggregate_drift_case() {
     "$skills_root" \
     "$discovery_root" \
     "$(sha256sum "$profile_path" | awk '{print $1}')" \
-    "$(sha256sum "$support_root/SKILL.md" | awk '{print $1}')" \
     "$(sha256sum "$managed_path" | awk '{print $1}')" \
     "$global_instruction" \
     "$repository_instruction" \
@@ -259,8 +243,10 @@ run_global_success_and_aggregate_drift_case() {
   "$DOCTOR" --mode global --skills-root "$skills_root" > "$output_path"
   assert_contains "$output_path" 'profile has the exact required schema: fixture'
   assert_contains "$output_path" 'managed file workflow-pinned hash matches'
-  # The prose entry carries a deliberately wrong hash and must still pass.
-  assert_contains "$output_path" 'managed file present (contents not pinned): workflow-lifecycle'
+  # The ledgers do not exist yet; only their paths must be canonical.
+  assert_contains "$output_path" 'profile future path is canonical: fixture research map'
+  assert_contains "$output_path" 'profile future path is canonical: fixture thread root'
+  assert_contains "$output_path" 'profile future path is canonical: fixture best-arm ledger'
   assert_contains "$output_path" '0 failures'
 
   printf '%s\n' 'support drift' >> "$support_root/SKILL.md"
@@ -304,7 +290,6 @@ run_staged_success_case() {
     "$canonical_root" \
     "/future/discovery" \
     "$(sha256sum "$profile_path" | awk '{print $1}')" \
-    "$(sha256sum "$support_root/SKILL.md" | awk '{print $1}')" \
     "$(sha256sum "$managed_path" | awk '{print $1}')" \
     "/future/global-AGENTS.md" \
     "/future/repository/AGENTS.md" \
@@ -346,7 +331,6 @@ run_invalid_profile_shape_case() {
     "$skills_root" \
     "$discovery_root" \
     "$(sha256sum "$profile_path" | awk '{print $1}')" \
-    "$(sha256sum "$support_root/SKILL.md" | awk '{print $1}')" \
     "$(sha256sum "$managed_path" | awk '{print $1}')" \
     "$global_instruction" \
     "$repository_instruction" \

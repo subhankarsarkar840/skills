@@ -80,7 +80,7 @@ write_task_record() {
     {
       unit_id: $unit_id,
       state: $state,
-      record_mode: "compact",
+      schema_version: 3,
       next_action: "continue",
       implementation_base_commit: (if $base == "" then null else $base end),
       implementation_commit: (if $implementation == "" then null else $implementation end),
@@ -407,7 +407,7 @@ test_hook_exempts_a_record_only_commit() {
 
   make_repository "$repository_root"
   run_hook_against_staged_file "$repository_root" \
-    "plan_docs/plan_gm_finalize/RESULTS_CONSOLIDATED.md" "record the P1.3 harvest" ||
+    "plan_docs/RESEARCH_MAP.md" "record a thread ruling" ||
     fail "a plan_docs-only commit must not need a trailer"
   pass "hook exempts a plan_docs-only commit"
 }

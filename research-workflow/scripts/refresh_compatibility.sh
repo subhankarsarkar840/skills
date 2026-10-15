@@ -40,7 +40,6 @@ done
 # Print "id<TAB>expected<TAB>actual" for every pinned entry whose file has moved.
 collect_drift() {
   jq -r '
-    (.supporting_skills[] | [.name, .skill_file, .sha256] | @tsv),
     (.managed_files[]     | [.id,   .path,       .sha256] | @tsv),
     (.profiles[]          | [.id,   .path,       .sha256] | @tsv)
   ' "$COMPATIBILITY" \
@@ -93,8 +92,7 @@ cp "$COMPATIBILITY" "$temporary_file"
 printf '%s\n' "$drift" | while IFS=$'\t' read -r entry_id _ actual_hash; do
   inner="$(mktemp)"
   jq --arg id "$entry_id" --arg hash "$actual_hash" '
-    (.supporting_skills[] | select(.name == $id) | .sha256) = $hash
-    | (.managed_files[]   | select(.id   == $id) | .sha256) = $hash
+    (.managed_files[]   | select(.id   == $id) | .sha256) = $hash
     | (.profiles[]        | select(.id   == $id) | .sha256) = $hash
   ' "$temporary_file" > "$inner" && mv "$inner" "$temporary_file"
 done
