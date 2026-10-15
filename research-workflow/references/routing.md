@@ -60,7 +60,7 @@ inside the harvest job (checks 2 and 3). A schema version 2 record prints only
 | # | Finding | Level | Correction by the agent |
 | --- | --- | --- | --- |
 | 1 | The current digest of `PLAN.md` differs from `approved_plan_hash` | Blocks all work on the unit | If the newest plan amendment is dated after `approved_plan_hash_at` and carries a ruling, rehash and log it. Otherwise, report the edit to the researcher. |
-| 2 | A run's `git_commit` differs from `implementation_commit`, or the run had uncommitted changes | Blocks harvest | If verification evidence exists at the run's commit, move `implementation_commit` forward. Otherwise, report the mismatch. |
+| 2 | A run executed code (the code files of `owned_paths`, without the unit's `task.json` and `.md` records) that differs from its reference implementation — the `implementation_commit` of its `runs` entry, or else the unit's — or the run had uncommitted changes | Blocks harvest | If verification evidence exists at the run's commit, record that commit as the run's `implementation_commit`. Otherwise, report the mismatch. |
 | 3 | `RESULTS.md` exists but `harvest.status` disagrees, or the harvested cells differ from `runs` | Blocks a new harvest | Complete the existing file, then update the status. |
 | 4 | Every job in `runs` has left the queue or has a `terminal_status.txt`, but `state` is still `RUNNING` | Blocks other work on the unit | Start the harvest. |
 | 5 | `REVIEWERS_GUIDE.md` is missing, names different commits from `task.json`, or has a linked range that has moved | Blocks leaving implementation; a moved range is a warning | Write or rewrite the guide. |

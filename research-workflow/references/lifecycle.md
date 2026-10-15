@@ -174,7 +174,9 @@ recover: complete the named remedy, set the blocking review's `resolution_status
    and `#PBS -e` paths outside the script, so the script cannot create that folder. Run
    `mkdir -p <unit>/logs/<cell>` just before each `qsub`.
 3. Submit by `qsub`, and record each job in `task.json.runs` (`cell_id`, `job_id`,
-   `log_folder`, `submitted_at`). Several cells packed into one job share its `job_id`.
+   `log_folder`, `submitted_at`, and `implementation_commit`: the unit's
+   `implementation_commit` at the moment of submission). Several cells packed into one
+   job share its `job_id`.
 4. Submit the harvest job to the `debug` queue with `-W depend=afterany:<job1>:<job2>...`
    on every cell job, and record its ID in `harvest.harvest_job_id`. The exact command is
    in the harvester role.

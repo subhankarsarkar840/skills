@@ -135,7 +135,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "39552c60c8a32734dd2c2bcdfacade889dcf03659f8285b94dd4fb5feb50e971",
+      "sha256": "98a422f4b4374f516812e4782da98d6baa14037214787a02592b4e7b24f6e307",
       "required": true
     },
     {
@@ -147,7 +147,7 @@
     {
       "id": "research-workflow-scripts-check_unit.sh",
       "path": "research-workflow/scripts/check_unit.sh",
-      "sha256": "a7359444ad9317c1ae4d1ce53bb72ebf623ce09740c62b1b4ce8bcbf1a3681d7",
+      "sha256": "6dec8d09ca528b00d9e28813edd29f391670f5ee65eed587a8a2560041b871ab",
       "required": true
     },
     {

@@ -66,7 +66,8 @@ with its own `log_folder` and its own GPU (Step 3 of `SKILL.md`).
 ## 3. Record each job and submit the harvest
 
 After each `qsub`, add one entry to `task.json.runs`: `cell_id`, `job_id`, `log_folder`
-(repository-relative) and `submitted_at`. Never synthesize a job ID; a failed `qsub` is
+(repository-relative), `submitted_at`, and `implementation_commit` (the unit's
+`implementation_commit` at submission). Never synthesize a job ID; a failed `qsub` is
 reported with its exact output and gets no entry.
 
 When every cell has a job ID, submit the repository's harvest job to the `debug` queue

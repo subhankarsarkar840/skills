@@ -7,8 +7,8 @@ set -euo pipefail
 # The six checks, each printed as "CHECK<n> <LEVEL> <unit_id>: <message>":
 #
 #   1 BLOCKER             PLAN.md differs from approved_plan_hash
-#   2 BLOCKS-HARVEST      a run's commit differs from implementation_commit, or
-#                         the run had uncommitted source changes
+#   2 BLOCKS-HARVEST      a run executed code that differs from its reference
+#                         implementation, or had uncommitted source changes
 #   3 BLOCKS-NEW-HARVEST  RESULTS.md and task.json.harvest disagree
 #   4 BLOCKER             every job in runs has ended, but state is still RUNNING
 #   5 BLOCKS-RUN-READY    REVIEWERS_GUIDE.md is missing or names other commits;
@@ -220,29 +220,66 @@ run_commit_and_dirty_flag() {
   fi
 }
 
+# Prints the literal pathspecs of the unit's code: owned_paths without the
+# unit's own records (task.json and every .md file), so that a commit that only
+# records an event never counts as a code change.
+owned_code_pathspecs() {
+  local unit_relative_folder
+  local owned_path
+
+  unit_relative_folder="${task_json_path#"$repository_root"/}"
+  unit_relative_folder="$(dirname "$unit_relative_folder")"
+  while IFS= read -r owned_path; do
+    [[ -n "$owned_path" ]] || continue
+    if [[ "$owned_path" == *.md || "$owned_path" == "$unit_relative_folder/task.json" ]]; then
+      continue
+    fi
+    workflow_literal_pathspec "$owned_path"
+  done < <(lane_owned_paths "$task_json_path")
+}
+
+# Each run is compared with its own reference implementation: the
+# implementation_commit of its runs entry, which records the implementation in
+# force when the cell was submitted, or else the unit's implementation_commit.
+# The comparison covers only the code files of owned_paths.
 check_run_commits() {
-  local implementation_commit
+  local unit_implementation_commit
+  local code_pathspecs=()
+  local pathspec
   local cell_id
   local job_id
   local log_folder
+  local run_reference
+  local reference_commit
   local evidence
   local run_commit
   local dirty_flag
 
-  implementation_commit="$(full_commit "$(lane_task_field "$task_json_path" implementation_commit)")"
-  while IFS=$'\t' read -r cell_id job_id log_folder; do
+  unit_implementation_commit="$(lane_task_field "$task_json_path" implementation_commit)"
+  while IFS= read -r pathspec; do
+    code_pathspecs+=("$pathspec")
+  done < <(owned_code_pathspecs)
+
+  while IFS=$'\t' read -r cell_id job_id log_folder run_reference; do
     [[ -n "$cell_id" ]] || continue
     evidence="$(run_commit_and_dirty_flag "$repository_root/$log_folder")"
     [[ -n "$evidence" ]] || continue
-    run_commit="$(cut -f1 <<<"$evidence")"
+    run_commit="$(full_commit "$(cut -f1 <<<"$evidence")")"
     dirty_flag="$(cut -f2 <<<"$evidence")"
-    if [[ "$(full_commit "$run_commit")" != "$implementation_commit" || -z "$implementation_commit" ]]; then
-      report_finding 2 BLOCKS-HARVEST "run $cell_id ($job_id) executed commit $run_commit, but implementation_commit is ${implementation_commit:-null}: move implementation_commit forward only if verification evidence exists at that commit"
+    reference_commit="$(full_commit "${run_reference:-$unit_implementation_commit}")"
+
+    # A unit that declares no code files has no code to compare.
+    if [[ ${#code_pathspecs[@]} -eq 0 ]]; then
+      :
+    elif [[ -z "$run_commit" || -z "$reference_commit" ]]; then
+      report_finding 2 BLOCKS-HARVEST "run $cell_id ($job_id): its executed commit or its reference implementation_commit does not resolve to a commit: report it to the researcher"
+    elif ! git -C "$repository_root" diff --quiet "$reference_commit" "$run_commit" -- ${code_pathspecs+"${code_pathspecs[@]}"}; then
+      report_finding 2 BLOCKS-HARVEST "run $cell_id ($job_id) executed code at ${run_commit:0:7} that differs from its reference implementation ${reference_commit:0:7}: record the run's implementation_commit only if verification evidence exists at that commit"
     fi
     if [[ "$dirty_flag" == "yes" ]]; then
       report_finding 2 BLOCKS-HARVEST "run $cell_id ($job_id) had uncommitted source changes at start: report it to the researcher"
     fi
-  done < <(unit_runs "$task_json_path")
+  done < <(jq -r '(.runs // [])[] | [.cell_id, .job_id, .log_folder, (.implementation_commit // "")] | @tsv' "$task_json_path")
 }
 
 # --- check 3 ------------------------------------------------------------------

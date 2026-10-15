@@ -219,9 +219,41 @@ test_check2_reports_a_run_at_another_commit() {
   build_clean_unit run-commit
   add_run_with_provenance "$(git -C "$repository_root" rev-parse HEAD~1)"
   run_check
-  grep -q "^CHECK2 BLOCKS-HARVEST unit-a: run C1 (1.pragya) executed commit" <<<"$check_output" ||
+  grep -q "^CHECK2 BLOCKS-HARVEST unit-a: run C1 (1.pragya) executed code at" <<<"$check_output" ||
     fail "check 2 should report the commit mismatch, got: $check_output"
-  pass "check 2 reports a run that executed another commit"
+  pass "check 2 reports a run that executed other code"
+}
+
+# A commit that only records the submission (here LOG.md and task.json) comes
+# after the implementation; the run executed it, and its code is the same.
+test_check2_accepts_a_record_only_commit() {
+  build_clean_unit run-record-commit
+  edit_task "$task_json_path" '.owned_paths += ["units/unit-a/LOG.md", "units/unit-a/task.json"]'
+  printf '# Log — unit-a\n' > "$unit_folder/LOG.md"
+  git -C "$repository_root" add "units/unit-a/LOG.md" "units/unit-a/task.json"
+  git -C "$repository_root" commit --quiet -m "Record the submission"
+  add_run_with_provenance "$(git -C "$repository_root" rev-parse HEAD)"
+  run_check
+  if grep -q "^CHECK2" <<<"$check_output"; then
+    fail "a record-only commit must not count as a code change, got: $check_output"
+  fi
+  pass "check 2 accepts a run at a record-only commit"
+}
+
+# A cell submitted before a re-implementation keeps its own reference: it ran the
+# base code, and its runs entry says so, although the unit has moved on.
+test_check2_uses_the_implementation_of_each_run() {
+  local earlier_commit
+
+  build_clean_unit run-own-reference
+  earlier_commit="$(git -C "$repository_root" rev-parse HEAD~1)"
+  add_run_with_provenance "$earlier_commit"
+  edit_task "$task_json_path" ".runs[0].implementation_commit = \"$earlier_commit\""
+  run_check
+  if grep -q "^CHECK2" <<<"$check_output"; then
+    fail "a run must be compared with its own implementation_commit, got: $check_output"
+  fi
+  pass "check 2 compares each run with its own implementation_commit"
 }
 
 test_check2_reports_uncommitted_changes() {
@@ -231,7 +263,7 @@ test_check2_reports_uncommitted_changes() {
   run_check
   grep -q "^CHECK2 BLOCKS-HARVEST unit-a: run C1 (1.pragya) had uncommitted source changes" <<<"$check_output" ||
     fail "check 2 should report uncommitted changes, got: $check_output"
-  if grep -q "executed commit" <<<"$check_output"; then
+  if grep -q "executed code at" <<<"$check_output"; then
     fail "the commit itself matches and must not be reported"
   fi
   pass "check 2 reports a run with uncommitted changes"
@@ -347,6 +379,8 @@ test_a_version_two_record_is_legacy
 test_check1_reports_an_unexplained_plan_edit
 test_check1_offers_a_rehash_after_a_ruled_amendment
 test_check2_reports_a_run_at_another_commit
+test_check2_accepts_a_record_only_commit
+test_check2_uses_the_implementation_of_each_run
 test_check2_reports_uncommitted_changes
 test_check3_reports_results_without_harvest_status
 test_check3_reports_missing_cells

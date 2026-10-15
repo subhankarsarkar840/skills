@@ -33,7 +33,7 @@ characters in every path.
   "verification": {"status": "PASS", "command": "...", "hostname": "amilan019", "pbs_job_id": "104600.pragya", "evidence_path": "..."},
   "owned_paths": ["pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/train_turbulant_3d_fully_dev.py"],
   "runs": [
-    {"cell_id": "FDR-PO-L4-XE", "job_id": "104634.pragya", "log_folder": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/logs/FDR-PO-L4-XE", "submitted_at": "2026-10-05T10:00:00+05:30"}
+    {"cell_id": "FDR-PO-L4-XE", "job_id": "104634.pragya", "log_folder": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/logs/FDR-PO-L4-XE", "submitted_at": "2026-10-05T10:00:00+05:30", "implementation_commit": "7480c45..."}
   ],
   "harvest": {"status": "PROVISIONAL_WRITTEN", "record_path": "...", "harvested_at": "...", "cells_harvested": ["FDR-PO-L4-XE"], "harvest_job_id": "104700.pragya"},
   "reviews": [],
@@ -65,7 +65,7 @@ records always store the full path.
 | `implementation_commit` | The newest commit that changed owned code and has verification evidence. It moves forward after every re-implementation. The base must be its ancestor. |
 | `verification` | The check that ran at `implementation_commit` (below) |
 | `owned_paths` | The unit's lane (below) |
-| `runs` | One entry per cell: `cell_id`, `job_id`, `log_folder` (repository-relative), `submitted_at`. Cells packed into one job share its `job_id`. |
+| `runs` | One entry per cell: `cell_id`, `job_id`, `log_folder` (repository-relative), `submitted_at`, and `implementation_commit`, the implementation in force when the cell was submitted. Cells packed into one job share its `job_id`. A re-implementation moves the unit's `implementation_commit` forward, but never changes the entries of cells already submitted. |
 | `harvest` | `status` (`NOT_STARTED`, `PARTIAL`, `PROVISIONAL_WRITTEN`, `BLOCKED`), `record_path`, `harvested_at`, `cells_harvested`, `harvest_job_id` |
 | `reviews` | Gates actually invoked (below) |
 | `open_items` | Short facts that are still unresolved |
