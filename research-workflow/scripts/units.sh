@@ -10,7 +10,8 @@ set -euo pipefail
 #
 # The overlap report is the cheap version of the collision that would otherwise
 # surface days later at qsub, with no indication of which unit caused it. Only
-# live units (not DONE, SUPERSEDED or CANCELLED) enter it.
+# live units (not DONE, SUPERSEDED or CANCELLED) enter it, and a live unit leaves
+# it once it is RUNNING with every run on a frozen copy (freeze_and_submit.sh).
 #
 # Usage:
 #   units.sh UNIT_ROOT [UNIT_ROOT...]
@@ -145,6 +146,11 @@ scan_one_unit() {
 
   # A terminal unit has released its lane, so its paths are free to reclaim.
   if lane_state_is_terminal "$unit_state"; then
+    return 0
+  fi
+  # A unit whose runs all execute from frozen copies has released its lane at
+  # RUNNING, because no queued job reads the live files.
+  if unit_lane_is_released "$task_json_path"; then
     return 0
   fi
   register_lane_claims "$task_json_path" "$unit_id"

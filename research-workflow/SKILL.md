@@ -145,11 +145,16 @@ thread files) starts with a `dd-mm-yyyy hh:mm:ss` timestamp.
 | `scripts/contract_digest.sh <PLAN.md>` | The digest for `approved_plan_hash`; never compute it by hand |
 | `scripts/reviewers_guide_diff.sh --task-json <task.json> [--links]` | Section 8 of the reviewer's guide, restricted to `owned_paths` |
 | `scripts/check_lane.sh <task.json>` | Before `RUN_READY`; it names a unit that entered another unit's lane |
+| `scripts/freeze_and_submit.sh --task-json <task.json> --pbs <script> --cell <cell> ...` | Stage D: every cell job is submitted through it, from a frozen copy of `implementation_commit` |
+| `scripts/release_frozen_copies.sh <task.json>` | Removes the frozen copies whose runs have all ended; the harvest job calls it |
 | `scripts/doctor.sh` | Installation health, read-only; never repair drift automatically |
 
-Submission is a direct `qsub` of a hand-written PBS script that writes the three
-provenance files of each cell (`pragya-compute` holds the template). The retired
-submission helper is in `archive/` and is not used.
+Every cell job is submitted by `scripts/freeze_and_submit.sh`. It refuses uncommitted or
+unverified code, creates a read-only git worktree of `implementation_commit` (the frozen
+copy), and runs `qsub` on a hand-written PBS script that executes the trainer from that
+copy and writes the three provenance files of each cell into the original repository
+(`pragya-compute` holds the template). The retired submission helper is in `archive/`
+and is not used.
 
 Never run Python, pytest, training, or another compute command on a Pragya login node.
 The scripts above are bash, `jq`, `git` and `qstat` only. They provide mechanics only,

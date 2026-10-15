@@ -114,7 +114,9 @@ the plan stays the same.
    the status line `current`, and add one `LOG.md` line that starts with
    "Re-implementation NN:".
 2. Set `IN_PROGRESS`. Record in the plan file which submitted cells are cancelled, kept
-   or resubmitted; never cancel a job without the researcher's ruling.
+   or resubmitted; never cancel a job without the researcher's ruling. A unit that left
+   `RUNNING` had released its lane: run `scripts/units.sh <unit_root>` and stop if another
+   live unit now claims one of its `owned_paths`, and report that unit to the researcher.
 3. Implement, commit with the `Unit:` trailer, and run the unit's check again on a compute
    node.
 4. Move `implementation_commit` forward together with the new `verification` evidence.
@@ -167,21 +169,48 @@ recover: complete the named remedy, set the blocking review's `resolution_status
 
 ## Stage D — submit
 
-1. Write one PBS script per job from the provenance template of `pragya-compute`. Each
-   script that trains a cell writes `submission_provenance.txt`,
-   `executed_working_tree.diff` and `terminal_status.txt` into `logs/<cell>/`.
-2. **Create every folder that a job writes to before `qsub`.** PBS opens the `#PBS -o`
-   and `#PBS -e` paths outside the script, so the script cannot create that folder. Run
-   `mkdir -p <unit>/logs/<cell>` just before each `qsub`.
-3. Submit by `qsub`, and record each job in `task.json.runs` (`cell_id`, `job_id`,
-   `log_folder`, `submitted_at`, and `implementation_commit`: the unit's
-   `implementation_commit` at the moment of submission). Several cells packed into one
-   job share its `job_id`.
-4. Submit the harvest job to the `debug` queue with `-W depend=afterany:<job1>:<job2>...`
+Every cell job runs from a **frozen copy**: a read-only git worktree of
+`implementation_commit` under `~/scratch/frozen/<unit>_<12-character commit>`. Code that
+is edited or committed while the job waits in the queue therefore cannot reach the job.
+Only the code comes from the copy. The data, the caches, the logs and the Python
+environment are still those of the original repository.
+
+1. Write one PBS script per job from the frozen-copy template of `pragya-compute`. The
+   script runs `cd "$CODE_COPY"`, checks that `HEAD` equals `$FROZEN_COMMIT`, passes
+   every data and cache path to the trainer as a literal absolute path into the original
+   repository, and writes `submission_provenance.txt`, `executed_working_tree.diff` and
+   `terminal_status.txt` into the cell's `logs/<cell>/` folder of the original
+   repository.
+2. Submit every cell job with `scripts/freeze_and_submit.sh --task-json <task.json>
+   --pbs <script> --cell <cell> [--cell <cell> ...] [--variables NAME=VALUE,...]
+   [-- <further qsub arguments>]`. Never run `qsub` directly for a cell. The script:
+   - refuses when the unit is not `RUN_READY` or `RUNNING`, or `verification.status` is
+     not `PASS`;
+   - in `RUN_READY` only, refuses when the code files of `owned_paths` have uncommitted
+     or untracked changes, when their content at `HEAD` differs from
+     `implementation_commit`, or when `check_lane.sh` fails;
+   - refuses a PBS script that does not use `CODE_COPY` and `FROZEN_COMMIT`, that names
+     tracked content of the live repository by a literal path, or that names a literal
+     path that does not exist;
+   - creates `logs/<cell>` for every cell, creates or reuses the copy, links the copy's
+     `data/` and `processed_data/` to the original folders, makes the copy read-only,
+     runs `qsub`, and appends one `task.json.runs` entry per cell with `code_copy` set.
+
+   Several cells packed into one job share its `job_id` and its copy.
+3. Submit the harvest job to the `debug` queue with `-W depend=afterany:<job1>:<job2>...`
    on every cell job, and record its ID in `harvest.harvest_job_id`. The exact command is
-   in the harvester role.
-5. Set `RUNNING` once every intended cell has a job ID, and add one `LOG.md` line with
+   in the harvester role. The harvest job removes the copies when their runs have ended.
+4. Set `RUNNING` once every intended cell has a job ID, and add one `LOG.md` line with
    the job IDs.
+
+**The lane is released at `RUNNING`.** Once the unit is `RUNNING`, `HARVESTING` or
+`NEEDS_DECISION` and every entry of `runs` has a `code_copy`, `units.sh` no longer counts
+its `owned_paths` as claimed, so another unit may start editing the same files. A unit
+that has any run without a frozen copy keeps its lane until it is terminal. A
+re-implementation claims the lane again (see "Re-implementation" above).
+
+A cache that a queued job reads must still never be rebuilt in place, because the
+caches are shared and are not frozen. Give a changed cache a new folder name.
 
 ## Stage E — wait
 

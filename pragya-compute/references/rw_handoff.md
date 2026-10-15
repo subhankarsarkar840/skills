@@ -1,31 +1,39 @@
 # Research-workflow handoff
 
-When `research-workflow` reaches Stage D, the agent submits each cell by a direct
-`qsub` of a hand-written PBS script. There is no submission helper and no launch
-manifest. Several arms may be packed into one job; each packed cell is still one entry
-of `task.json.runs`, and the entries share the job ID.
+When `research-workflow` reaches Stage D, the agent submits each cell job through
+`~/skills/research-workflow/scripts/freeze_and_submit.sh`, never by a direct `qsub`. The
+job runs the trainer from a **frozen copy**: a read-only git worktree of the unit's
+`implementation_commit`. Code edited or committed while the job waits in the queue
+therefore cannot reach it. Several arms may be packed into one job; each packed cell is
+still one entry of `task.json.runs`, and the entries share the job ID and the copy.
 
 Do not require a review gate. Gates are the researcher's to invoke. Read `task.json`
 only to see whether a gate that *was* invoked came back `BLOCKED` and is still `OPEN`.
 
-## 1. Create every output folder before `qsub`
+## 1. What comes from the copy, and what does not
 
-PBS opens the `#PBS -o` and `#PBS -e` paths outside the script, before the script
-starts, so the script cannot create that folder. A missing folder holds the job: job
-`98538.pragya` was held after 21 failed start attempts for this reason. Just before each
-`qsub`, run:
+| Item | Where the job takes it from |
+| --- | --- |
+| The trainer and every imported module | The copy, `$CODE_COPY` |
+| The data, the caches (`data/`, `processed_data/`) | The original repository, through literal absolute paths. The copy also links its `data/` and `processed_data/` to the originals, so a default path that the PBS script forgot still reaches the original folder. |
+| `log.txt`, checkpoints, plots, the three provenance files, the PBS `.out` and `.err` | The cell's `logs/<cell>/` folder of the original repository |
+| The Python environment | `$HOME/GraphWNO`, shared and not frozen: do not install packages while jobs wait |
 
-```bash
-mkdir -p <unit>/logs/<cell>
-```
+The copy is read-only, so a run that tries to write into it fails at once instead of
+losing its output when the copy is removed.
 
-The script itself creates any further folder that it writes to.
+## 2. The frozen-copy PBS template
 
-## 2. The per-cell provenance block
+`freeze_and_submit.sh` passes `CODE_COPY` and `FROZEN_COMMIT` through `qsub -v`, and it
+creates every cell's `logs/<cell>` folder before `qsub` (PBS opens the `#PBS -o` and
+`#PBS -e` paths before the script starts; a missing folder held job `98538.pragya` after
+21 failed start attempts).
 
-Every PBS script that trains a cell writes three files into `logs/<cell>/`, with
-exactly these names and no suffix. The block below is modelled on
-`units/turb3d-fully-developed/run_matrix_cell.pbs` (lines 103–121) of the pipe project.
+Write every path into the original repository as a **literal absolute path**, one per
+line, so that `freeze_and_submit.sh` can check that it exists before `qsub`. Such a path
+may name only untracked content (data, caches, logs). A literal path to tracked content
+of the live repository, such as a trainer file or the unit folder, is refused, because
+code must come from the copy.
 
 ```bash
 #!/bin/bash
@@ -34,24 +42,38 @@ exactly these names and no suffix. The block below is modelled on
 #PBS -q <queue chosen by Step 1>
 #PBS -l select=1:ncpus=16:ngpus=1
 #PBS -l walltime=<HH:MM:SS>
-#PBS -o <repository>/<unit>/logs/<cell>/<cell>.pbs.out
-#PBS -e <repository>/<unit>/logs/<cell>/<cell>.pbs.err
+#PBS -o <absolute path of the unit>/logs/<cell>/<cell>.pbs.out
+#PBS -e <absolute path of the unit>/logs/<cell>/<cell>.pbs.err
 
-repository=<absolute repository root>
-log_folder=<absolute path of logs/<cell>>
+log_folder=<absolute path of the unit>/logs/<cell>
+data_directory=<absolute path into the original data/>
+cache_directory=<absolute path into the original processed_data/>
 python_executable=/home/scai/phd/aiz228171/GraphWNO/bin/python   # trap 2: no conda in a batch shell
 
+# The frozen copy of the code, passed by freeze_and_submit.sh through qsub -v.
+if [[ -z "${CODE_COPY:-}" || -z "${FROZEN_COMMIT:-}" ]]; then
+    echo "Submit this script through freeze_and_submit.sh." >&2
+    exit 1
+fi
+cd "$CODE_COPY"
+if [[ "$(git rev-parse HEAD)" != "$FROZEN_COMMIT" ]]; then
+    echo "The copy $CODE_COPY does not hold $FROZEN_COMMIT." >&2
+    exit 1
+fi
+
 # The provenance of this run: host, job, commit and any uncommitted change.
-cd "$repository"
 {
     echo "cell=<cell> job=$PBS_JOBID host=$(hostname) started=$(date -Is)"
     echo "commit=$(git rev-parse HEAD)"
+    echo "code_copy=$CODE_COPY"
     echo "arguments=<the trainer arguments of this cell>"
 } > "$log_folder/submission_provenance.txt"
 git diff -- <source folder> > "$log_folder/executed_working_tree.diff" || true
 
-cd <trainer folder>
-"$python_executable" <trainer>.py <arguments> --log-folder "$log_folder"
+cd "$CODE_COPY/<trainer folder, relative to the repository root>"
+"$python_executable" <trainer>.py <arguments> \
+    --data-directory "$data_directory" --cache-directory "$cache_directory" \
+    --log-folder "$log_folder"
 training_exit=$?
 # The trainer may exit 0 although the run failed, so the terminal status also
 # carries run_status.json when the trainer writes one.
@@ -60,18 +82,30 @@ cat "$log_folder/run_status.json" >> "$log_folder/terminal_status.txt" 2>/dev/nu
 exit "$training_exit"
 ```
 
-A packed job repeats the provenance block and the training command once per cell, each
-with its own `log_folder` and its own GPU (Step 3 of `SKILL.md`).
+Pass every data and cache argument that the trainer has, not only these two. For example,
+the fully developed trainer of the pipe project also reads `--journal` (a file under
+`data/`) and `--wall-geometry-cache-directory` (a folder under `processed_data/`). A packed job repeats the provenance block and the
+training command once per cell, each with its own `log_folder` and its own GPU (Step 3 of
+`SKILL.md`); a cell variable such as `$CELL` may complete a literal path, as in
+`log_folder=<absolute path of the unit>/logs/$CELL`.
 
-## 3. Record each job and submit the harvest
+## 3. Submit, record, and submit the harvest
 
-After each `qsub`, add one entry to `task.json.runs`: `cell_id`, `job_id`, `log_folder`
-(repository-relative), `submitted_at`, and `implementation_commit` (the unit's
-`implementation_commit` at submission). Never synthesize a job ID; a failed `qsub` is
-reported with its exact output and gets no entry.
+```bash
+~/skills/research-workflow/scripts/freeze_and_submit.sh \
+    --task-json <absolute task.json path> --pbs <PBS script> \
+    --cell <cell> [--cell <cell> ...] [--variables CELL=<cell>,EPOCHS=300] \
+    [-- -N <unit>_<cell>]
+```
+
+The script prints every refusal and submits nothing when one applies. When it submits, it
+appends one entry per cell to `task.json.runs`, with `cell_id`, `job_id`, `log_folder`,
+`submitted_at`, `implementation_commit` and `code_copy`. Never synthesize a job ID; a
+failed `qsub` is reported with its exact output, gets no entry, and leaves no new copy.
 
 When every cell has a job ID, submit the repository's harvest job to the `debug` queue
 with `-W depend=afterany:<job1>:<job2>:...` on every cell job. The exact command is in
-`research-workflow/references/roles/harvester.md`. Then set the unit to `RUNNING`.
+`research-workflow/references/roles/harvester.md`. The harvest job removes the copies
+whose runs have ended. Then set the unit to `RUNNING`.
 
 Return facts only: do not select the next experiment or interpret results.

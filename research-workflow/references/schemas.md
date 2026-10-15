@@ -33,7 +33,7 @@ characters in every path.
   "verification": {"status": "PASS", "command": "...", "hostname": "amilan019", "pbs_job_id": "104600.pragya", "evidence_path": "..."},
   "owned_paths": ["pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/train_turbulant_3d_fully_dev.py"],
   "runs": [
-    {"cell_id": "FDR-PO-L4-XE", "job_id": "104634.pragya", "log_folder": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/logs/FDR-PO-L4-XE", "submitted_at": "2026-10-05T10:00:00+05:30", "implementation_commit": "7480c45..."}
+    {"cell_id": "FDR-PO-L4-XE", "job_id": "104634.pragya", "log_folder": "pigno_pipe/.../units/turb3d-fd-flux-lift-revival/logs/FDR-PO-L4-XE", "submitted_at": "2026-10-05T10:00:00+05:30", "implementation_commit": "7480c45...", "code_copy": "/home/.../scratch/frozen/turb3d-fd-flux-lift-revival_7480c45d1e2f"}
   ],
   "harvest": {"status": "PROVISIONAL_WRITTEN", "record_path": "...", "harvested_at": "...", "cells_harvested": ["FDR-PO-L4-XE"], "harvest_job_id": "104700.pragya"},
   "reviews": [],
@@ -65,7 +65,7 @@ records always store the full path.
 | `implementation_commit` | The newest commit that changed owned code and has verification evidence. It moves forward after every re-implementation. The base must be its ancestor. |
 | `verification` | The check that ran at `implementation_commit` (below) |
 | `owned_paths` | The unit's lane (below) |
-| `runs` | One entry per cell: `cell_id`, `job_id`, `log_folder` (repository-relative), `submitted_at`, and `implementation_commit`, the implementation in force when the cell was submitted. Cells packed into one job share its `job_id`. A re-implementation moves the unit's `implementation_commit` forward, but never changes the entries of cells already submitted. |
+| `runs` | One entry per cell: `cell_id`, `job_id`, `log_folder` (repository-relative), `submitted_at`, `implementation_commit`, the implementation in force when the cell was submitted, and `code_copy`, the absolute path of the frozen copy the job runs from. `freeze_and_submit.sh` writes every entry. Cells packed into one job share its `job_id` and its `code_copy`. Entries written before the frozen copies existed have no `code_copy`. A re-implementation moves the unit's `implementation_commit` forward, but never changes the entries of cells already submitted. |
 | `harvest` | `status` (`NOT_STARTED`, `PARTIAL`, `PROVISIONAL_WRITTEN`, `BLOCKED`), `record_path`, `harvested_at`, `cells_harvested`, `harvest_job_id` |
 | `reviews` | Gates actually invoked (below) |
 | `open_items` | Short facts that are still unresolved |
@@ -111,7 +111,9 @@ state the unit returns to when its blocker clears, set at the same moment `state
 
 The repository-relative source and configuration files this unit may change. Declared at
 the start of Stage B with `implementation_base_commit`. Relative, no `..` or `.` segment,
-no control characters. A unit in a terminal state releases its lane.
+no control characters. A unit in a terminal state releases its lane. A unit in `RUNNING`,
+`HARVESTING` or `NEEDS_DECISION` whose every run has a `code_copy` has also released it,
+because no queued job reads the live files; a re-implementation claims it again.
 `reviewers_guide_diff.sh --task-json` restricts the diff to the lane, and `check_lane.sh`
 compares it against what the unit's commits actually touched.
 
@@ -152,7 +154,7 @@ exactly these names and no suffix:
 
 | File | Content |
 | --- | --- |
-| `submission_provenance.txt` | Line 1 `cell=<cell> job=<PBS job ID> host=<host> started=<time>` (a `gpu=` field may follow `host=`); line 2 `commit=<git rev-parse HEAD>`; further lines may record the mode, the arguments and the cache folder |
+| `submission_provenance.txt` | Line 1 `cell=<cell> job=<PBS job ID> host=<host> started=<time>` (a `gpu=` field may follow `host=`); line 2 `commit=<git rev-parse HEAD>`, run inside the frozen copy so that it equals `FROZEN_COMMIT`; a `code_copy=` line may follow; further lines may record the mode, the arguments and the cache folder |
 | `executed_working_tree.diff` | `git diff` of the source tree at the start of the job; empty when the tree was clean |
 | `terminal_status.txt` | First line `training_exit=<code> finished=<time>`, followed by the content of `run_status.json` when the trainer wrote one |
 

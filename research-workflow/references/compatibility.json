@@ -135,7 +135,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "98a422f4b4374f516812e4782da98d6baa14037214787a02592b4e7b24f6e307",
+      "sha256": "534a7ad6cbd78cdbb9a8d98558a78c020453dc5ca792b0670c34e351364b9543",
       "required": true
     },
     {
@@ -169,6 +169,12 @@
       "required": true
     },
     {
+      "id": "research-workflow-scripts-freeze_and_submit.sh",
+      "path": "research-workflow/scripts/freeze_and_submit.sh",
+      "sha256": "88687a634150bfb8c5911888078dbbe0727e34ef70c6e5faec530334e4f31c79",
+      "required": true
+    },
+    {
       "id": "research-workflow-scripts-lib-lane_common.sh",
       "path": "research-workflow/scripts/lib/lane_common.sh",
       "sha256": "aaff4182c8fafe696c23aebdb88d17f6215da316a4f49f65695986315ec73ee6",
@@ -177,7 +183,7 @@
     {
       "id": "research-workflow-scripts-lib-unit_common.sh",
       "path": "research-workflow/scripts/lib/unit_common.sh",
-      "sha256": "447880118a0df78b93e55afccc0df4bcf697eed1b58219300daf652d5fb6dede",
+      "sha256": "808047c4e3d77fb2ca2f8d5bd10eb6af8740a0fc63ec4072dac82e5ae46a72f7",
       "required": true
     },
     {
@@ -193,6 +199,12 @@
       "required": true
     },
     {
+      "id": "research-workflow-scripts-release_frozen_copies.sh",
+      "path": "research-workflow/scripts/release_frozen_copies.sh",
+      "sha256": "0e9cc3a48e387c7161a834c647a1f3959d3d7fe129a5341069acfe7d84ce33ba",
+      "required": true
+    },
+    {
       "id": "research-workflow-scripts-reviewers_guide_diff.sh",
       "path": "research-workflow/scripts/reviewers_guide_diff.sh",
       "sha256": "4cb40eff4f7fa6b167932ab865620a4387f47ee4ac85c211b9eff4f5bb49f41a",
@@ -201,7 +213,7 @@
     {
       "id": "research-workflow-scripts-units.sh",
       "path": "research-workflow/scripts/units.sh",
-      "sha256": "7fa722589bbb4b9f1fb54fe8adc547459f3efd76e9716aacf32fa102deb78d7f",
+      "sha256": "a7a94fd49220f8eac5f5ff26490280e37751d52393f59a1ed17ed5924e99d786",
       "required": true
     }
   ],

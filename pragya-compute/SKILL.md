@@ -168,8 +168,8 @@ job without breaking an `afterok` dependency.
 
 Packing under research-workflow is allowed: each packed cell keeps its own log
 folder and its own entry in `task.json.runs`. A research-workflow cell script
-writes three provenance files, and every `-o`/`-e` folder must exist before
-`qsub`; the template and the rule are in `references/rw_handoff.md`.
+runs from a frozen copy of its commit and is submitted by `freeze_and_submit.sh`
+of research-workflow; the template and the rules are in `references/rw_handoff.md`.
 
 ## Step 4 — where an implementation check or urgent short work runs
 
@@ -268,6 +268,6 @@ dependency must be installed in its own right.
 | --- | --- |
 | `references/office_docs.md` | using the pptx, docx, xlsx or pdf skills |
 | `references/budget.md` | checking the project budget or per-user spend (`amgr`) |
-| `references/rw_handoff.md` | research-workflow submits a run: the provenance PBS template, the folder rule, and the harvest job |
+| `references/rw_handoff.md` | research-workflow submits a run: the frozen-copy PBS template, `freeze_and_submit.sh`, and the harvest job |
 | `references/standby_watcher.md` | the standby job is missing or behaves unexpectedly |
 | `references/evidence.md` | a rule here seems wrong and its dated evidence is needed |

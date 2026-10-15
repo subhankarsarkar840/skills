@@ -24,7 +24,8 @@ for test_name in \
   test_doctor.sh \
   test_lane.sh \
   test_units_tree.sh \
-  test_check_unit.sh; do
+  test_check_unit.sh \
+  test_freeze_and_submit.sh; do
 
   printf '%-32s ' "$test_name"
   if bash "$TEST_DIRECTORY/$test_name" > "$LOG_DIRECTORY/$test_name.log" 2>&1; then

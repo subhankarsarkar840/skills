@@ -27,6 +27,10 @@ records the cells it did not reach, sets `harvest.status` to `PARTIAL`, and exit
 code 3; fallback B completes them. The repository's `harvest.pbs` holds the exact
 resource request that `debug` accepts.
 
+After the harvest, the job runs `scripts/release_frozen_copies.sh <task.json>`. It removes
+each frozen copy whose runs have all ended, and keeps a copy that a later job still uses.
+Fallback B runs the same command after its harvest.
+
 ## Required inputs
 
 - `task.json` in `RUNNING` (check 4 has found every job ended) or `HARVESTING`.
