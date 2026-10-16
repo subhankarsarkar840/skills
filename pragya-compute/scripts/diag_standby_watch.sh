@@ -91,7 +91,10 @@ submit_standby_job() {
   local session_name
   session_name="${JOB_NAME}_$(date +%Y%m%d_%H%M%S)"
 
-  "$TMUX_BIN" new-session -d -s "$session_name" "$QSUB_COMMAND"
+  # 9>&- closes the lock file for tmux. Otherwise the tmux server inherits it and
+  # holds the lock for the whole life of the job, so every later run of this
+  # script exits at flock and cannot release the job (seen on 2026-10-16).
+  "$TMUX_BIN" new-session -d -s "$session_name" "$QSUB_COMMAND" 9>&-
   log "SUBMIT ($reason): started qsub -I in tmux session $session_name"
 
   # qsub -I needs a few seconds to register the job; check that it did.
