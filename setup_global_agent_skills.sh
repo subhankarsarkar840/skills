@@ -8,14 +8,10 @@ SKILLS=(
   pdf
   pptx
   kindle-epub
-  deep-debug
-  nodejs-glibc-old-linux
   vscode-remote-ssh-old-linux
-  kimi-code-GLIBC-version-incompatibility-fix
   pragya-compute
   code-readability
   review-gate
-  autonomous-campaign
   research-workflow
   experiment-record
   scout
