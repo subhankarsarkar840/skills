@@ -148,44 +148,28 @@ collect_cited_paths() {
   ' "${round_files[@]}"
 }
 
-# A PBS query is the one thing an analyst cannot run for itself, so a claim
-# resting on one must rest on a brokered record. Without this check a facilitator
-# can run `qstat` in its own shell, hand the output to an analyst, and produce a
-# ledger that reports zero brokered commands beside a claim that came from one.
-reject_pbs_claims_without_a_brokered_record() {
-  local unbrokered_bases
+# A PBS answer changes from minute to minute, so nobody can re-run the query
+# later and see what the analyst saw. Each analyst therefore saves the raw output
+# in its own work directory and names that file in the basis. Without this check
+# a claim "the queue is full" would rest on output that exists nowhere, and the
+# other analyst could not attack it in the next round.
+reject_pbs_claims_without_saved_output() {
+  local unsaved_bases
 
-  unbrokered_bases="$(
+  unsaved_bases="$(
     jq -s -r \
-      --slurpfile brokered "$staging_directory/brokered.json" \
+      --arg work_root "$deliberation_directory/work/" \
       '
-        ($brokered[0] | map(.argv[0])) as $brokered_programs
-        | [ .[] | .claims[]? | .basis // ""
+        [ .[] | .analyst as $analyst | .claims[]? | .basis // ""
             | (split(" ")[0] // "") as $program
             | select($program | test("^(qstat|qselect|qmgr|pbsnodes|tracejob)$"))
-            | select($brokered_programs | index($program) | not) ]
+            | select(contains($work_root + $analyst + "/") | not) ]
         | unique
         | .[]
       ' "${round_files[@]}"
   )"
-  [[ -z "$unbrokered_bases" ]] ||
-    fail "PBS claims with no brokered record; route the query through broker.sh: $unbrokered_bases"
-}
-
-# The broker writes one JSON record per host query. Nothing may have been asked,
-# so an absent directory is an empty list rather than an error.
-collect_brokered_commands() {
-  local brokered_directory="$deliberation_directory/brokered"
-  local brokered_files
-
-  mapfile -t brokered_files < <(
-    find "$brokered_directory" -maxdepth 1 -type f -name '*.json' 2>/dev/null | sort
-  )
-  if [[ ${#brokered_files[@]} -eq 0 ]]; then
-    printf '[]\n'
-    return
-  fi
-  jq -s '.' "${brokered_files[@]}"
+  [[ -z "$unsaved_bases" ]] ||
+    fail "PBS claims with no saved output under $deliberation_directory/work/<analyst>/: $unsaved_bases"
 }
 
 flatten_claims_with_stable_ids() {
@@ -220,9 +204,8 @@ build_merged_ledger() {
   flatten_claims_with_stable_ids > "$staging_directory/claims.json"
   flatten_responses > "$staging_directory/responses.json"
   jq -s '.' "${round_files[@]}" > "$staging_directory/rounds.json"
-  collect_brokered_commands > "$staging_directory/brokered.json"
   collect_cited_paths > "$staging_directory/cited_paths.json"
-  reject_pbs_claims_without_a_brokered_record
+  reject_pbs_claims_without_saved_output
 
   jq -n \
     --arg decision "$decision_text" \
@@ -230,16 +213,14 @@ build_merged_ledger() {
     --slurpfile claims "$staging_directory/claims.json" \
     --slurpfile responses "$staging_directory/responses.json" \
     --slurpfile rounds "$staging_directory/rounds.json" \
-    --slurpfile brokered "$staging_directory/brokered.json" \
     --slurpfile cited_paths "$staging_directory/cited_paths.json" \
     '{
-      schema_version: 2,
+      schema_version: 3,
       decision: $decision,
       snapshot: $snapshot[0],
       claims: $claims[0],
       responses: $responses[0],
       rounds: $rounds[0],
-      brokered_commands: $brokered[0],
       cited_paths: $cited_paths[0]
     }' > "$staging_ledger"
 }
@@ -312,12 +293,11 @@ build_merged_ledger
 reject_dangling_references
 mv "$staging_ledger" "$output_ledger"
 
-printf 'merged %s round files into %s (%s claims, %s responses, %s brokered, %s cited paths)\n' \
+printf 'merged %s round files into %s (%s claims, %s responses, %s cited paths)\n' \
   "${#round_files[@]}" \
   "$output_ledger" \
   "$(jq '.claims | length' "$output_ledger")" \
   "$(jq '.responses | length' "$output_ledger")" \
-  "$(jq '.brokered_commands | length' "$output_ledger")" \
   "$(jq '.cited_paths | length' "$output_ledger")"
 printf 'extend the snapshot with them before comparing:\n'
 printf '  evidence_snapshot.sh extend REPOSITORY_ROOT SNAPSHOT_JSON $(jq -r ".cited_paths[]" %s)\n' \

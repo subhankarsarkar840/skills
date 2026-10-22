@@ -103,10 +103,4 @@ if [ -d "$HOME/.codex" ]; then
   fi
 fi
 
-if [ -d "$HOME/.kimi-code/bin" ]; then
-  [ "$(run_wrapped readonly 'touch "$HOME/.kimi-code/bin/probe" 2>/dev/null; echo $?')" = "1" ] ||
-    fail "the kimi binary directory is writable inside the sandbox"
-  pass "the kimi binary directory is read-only"
-fi
-
 printf '\nall %s cases passed\n' "$passed_case_count"

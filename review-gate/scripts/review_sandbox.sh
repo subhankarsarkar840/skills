@@ -27,7 +27,7 @@
 #             diagnostics matter, so it trades containment for `qsub`.
 #
 # What `open` gives up is real: the repository is protected only by the caller's
-# integrity bracket, and kimi has no sandbox flag of its own. The PATH shim
+# integrity bracket. The PATH shim
 # still stops a careless `python`, and `qsub` is deliberately not shimmed.
 
 set -euo pipefail
@@ -155,14 +155,13 @@ sandbox_arguments=(
     --bind "$scratch_resolved" "$scratch_resolved"
 )
 
-# The external CLIs cannot run with a read-only home state: codex writes its
-# sessions under ~/.codex and kimi under ~/.kimi-code. Binding the real
-# directories writable was tried first and rejected — a wrapped reviewer could
-# edit hooks.json, config.toml, or AGENTS.md there, and a later unsandboxed
-# session would execute what it wrote. Each CLI instead sees a scratch-backed
-# copy of its home: configuration is seeded by copy and dies with the scratch,
-# the pieces that must stay real are re-bound read-only (codex's auth.json,
-# kimi's own binary and skills mirror), and everything the reviewer writes is
+# codex cannot run with a read-only home state: it writes its sessions under
+# ~/.codex. Binding the real directory writable was tried first and rejected —
+# a wrapped reviewer could edit hooks.json, config.toml, or AGENTS.md there,
+# and a later unsandboxed session would execute what it wrote. codex instead
+# sees a scratch-backed copy of its home: configuration is seeded by copy and
+# dies with the scratch, the pieces that must stay real are re-bound read-only
+# (auth.json and the codex binary), and everything the reviewer writes is
 # discarded after the gate. hooks.json is deliberately not seeded, so codex
 # hooks do not run inside the sandbox at all.
 codex_state_directory=$scratch_resolved/cli-state/codex
@@ -183,22 +182,6 @@ if [ -d "$HOME/.codex" ]; then
     if [ -d "$HOME/.codex/packages" ]; then
         sandbox_arguments+=(--ro-bind "$HOME/.codex/packages" "$HOME/.codex/packages")
     fi
-fi
-
-kimi_state_directory=$scratch_resolved/cli-state/kimi-code
-if [ -d "$HOME/.kimi-code" ]; then
-    mkdir -p "$kimi_state_directory"
-    for kimi_seed_name in config.toml tui.toml device_id AGENTS.md; do
-        if [ -f "$HOME/.kimi-code/$kimi_seed_name" ] && [ ! -e "$kimi_state_directory/$kimi_seed_name" ]; then
-            cp "$HOME/.kimi-code/$kimi_seed_name" "$kimi_state_directory/$kimi_seed_name"
-        fi
-    done
-    sandbox_arguments+=(--bind "$kimi_state_directory" "$HOME/.kimi-code")
-    for kimi_read_only_name in bin skills; do
-        if [ -d "$HOME/.kimi-code/$kimi_read_only_name" ]; then
-            sandbox_arguments+=(--ro-bind "$HOME/.kimi-code/$kimi_read_only_name" "$HOME/.kimi-code/$kimi_read_only_name")
-        fi
-    done
 fi
 
 # The blind pass replaces the repository with an empty directory; `readonly`

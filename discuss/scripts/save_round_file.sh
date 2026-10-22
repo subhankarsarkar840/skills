@@ -3,9 +3,9 @@ set -euo pipefail
 
 # Turn an analyst's answer into a validated round file.
 #
-# Neither analyst writes to disk. Both return one JSON object as their whole
-# answer and the facilitator saves it here, which is why "write nothing" in the
-# analyst packet is literally true rather than true-except-for-round-files.
+# No analyst writes its own round file. Each returns one JSON object as its whole
+# answer and the facilitator saves it here, so the ledger never holds a file that
+# an analyst could still change after the round ended.
 #
 # The answer is staged and checked under /tmp and only moved into place once it
 # is a complete round file. A rejected answer therefore never leaves anything at
@@ -53,7 +53,7 @@ validate_round_file() {
   require '(.round | type) == "number" and .round >= 1' 'round must be a positive number'
   require '(.claims | type) == "array"' 'claims must be an array'
   require '(.responses | type) == "array"' 'responses must be an array'
-  require '(.evidence_requests | type) == "array"' 'evidence_requests must be an array'
+  require '(.checks_not_run | type) == "array"' 'checks_not_run must be an array'
   require '(.recommendation | type) as $kind | $kind == "string" or $kind == "null"' \
     'recommendation must be a string or null'
 
@@ -70,9 +70,10 @@ validate_round_file() {
                             or .position == "concede" or .position == "duplicate_of")' \
     'every response needs position agree, dispute, concede, or duplicate_of'
 
-  require '.evidence_requests | all((.argv | type) == "array"
-                                    and (.argv | all(type == "string")))' \
-    'every evidence request needs argv as an array of strings'
+  # Analysts run their own checks now, so this list holds only the checks an
+  # analyst wanted and could not run. They reach the digest's NEITHER CHECKED line.
+  require '.checks_not_run | all((.check | type) == "string" and (.why | type) == "string")' \
+    'every entry of checks_not_run needs a check and a why, both strings'
 
   # The snapshot is extended with these after every round, so a malformed list
   # would silently leave files unwatched. Absent is tolerated — the merge also

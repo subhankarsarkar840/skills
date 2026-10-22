@@ -1,24 +1,36 @@
 # Formats
 
-Four artifacts: the round file each analyst writes, the merged ledger the
+Four artifacts: the round file each analyst returns, the merged ledger the
 facilitator builds from them, the digest map that survives the chat, and the
 two-stage output.
 
 Everything lives in one deliberation directory made with
-`scripts/deliberation_dir.sh new`. It must be outside every repository — inside
-one, its files are untracked changes and `evidence_snapshot.sh compare` reports
-drift the deliberation caused itself. `merge_ledgers.sh` refuses a directory
-inside a git work tree. The script also records the directory's path under
-`~/.cache/discuss/current`, which is how `deliberation_dir.sh current` finds a
-deliberation again after an interrupted turn or a new session.
+`scripts/deliberation_dir.sh new`, under `~/scratch/discuss/`. The directory must
+be outside every repository — inside one, its files are untracked changes and
+`evidence_snapshot.sh compare` reports drift the deliberation caused itself.
+`merge_ledgers.sh` refuses a directory inside a git work tree. The script also
+writes the directory's path into a pointer file kept per repository under
+`~/scratch/discuss/pointers/`, which is how `deliberation_dir.sh current` finds a
+deliberation again after an interrupted turn, a new session, or a move to
+another login node.
+
+```text
+~/scratch/discuss/<repository>_<YYYYMMDD_HHMMSS>_<random>/
+  snapshot.json            evidence_snapshot.sh capture, extend
+  packet_r<N>_<analyst>.md the packet each analyst received
+  round<N>_<analyst>.json  saved by launch_analyst.sh
+  ledger.json              merge_ledgers.sh
+  digest.md, digest_map.json
+  work/claude/, work/gpt/  each analyst's diagnostics and saved outputs
+```
 
 ## Round file
 
 One JSON object per analyst per round. The analyst **returns** it as its whole
-answer; the facilitator saves it with `scripts/save_round_file.sh` as
-`round<N>_<analyst>.json` in the deliberation directory, where `<analyst>` is
-`claude` or `gpt`. The filename and the `analyst` and `round` fields must agree,
-and the merge rejects a file where they do not.
+answer; `launch_analyst.sh` saves it with `save_round_file.sh` as
+`round<N>_<analyst>.json`, where `<analyst>` is `claude` or `gpt`. The filename
+and the `analyst` and `round` fields must agree, and the merge rejects a file
+where they do not.
 
 ```json
 {
@@ -34,7 +46,7 @@ and the merge rejects a file where they do not.
     }
   ],
   "responses": [],
-  "evidence_requests": [],
+  "checks_not_run": [],
   "cited_paths": ["/abs/path/scripts/lib/submit_validation.sh"],
   "recommendation": "one sentence, or null in round 1"
 }
@@ -42,10 +54,15 @@ and the merge rejects a file where they do not.
 
 - `kind` is `factual`, `judgment`, or `design`. Factual claims are settleable by
   evidence; judgment claims are not, and must never be reported as if they were.
-- `basis` is a file path, a line reference, or the exact brokered command. A
-  factual claim with no basis is rejected at merge. A basis naming a PBS command
-  is rejected unless the brokered records contain that query — the facilitator
-  may not run PBS outside the broker and hand the output over.
+- `basis` is a file path, a line reference, an exact command, or a saved output
+  file. A factual claim with no basis is rejected at merge. A basis that starts
+  with a PBS command (`qstat`, `qselect`, `qmgr`, `pbsnodes`, `tracejob`) is
+  rejected unless it also names a file in the claiming analyst's own
+  `work/<analyst>/` directory, because a PBS answer cannot be re-run later.
+- `checks_not_run` lists checks the analyst wanted and could not run, each as
+  `{"check": "...", "why": "..."}` — for example, a diagnostic not submitted
+  because the account was near its job limit. These feed the digest's
+  NEITHER CHECKED line.
 - `cited_paths` lists every file or directory this round actually read, absolute.
   The facilitator feeds them to `evidence_snapshot.sh extend`, so a file outside
   the researcher's source paths is still watched for drift. The merge also
@@ -62,7 +79,7 @@ From round 2 on, `responses` carries one record per claim the analyst engages:
   "position": "agree",
   "note": "one sentence",
   "conceded_to": "C-A-07",
-  "new_basis": "qstat -Qf standard reports no resources_max.ngpus"
+  "new_basis": "qstat -Qf standard, saved at <deliberation>/work/claude/qstat_Qf_standard.txt"
 }
 ```
 
@@ -77,27 +94,16 @@ not a concession. The merge rejects a `concede` with no `conceded_to`, a
 `conceded_to` naming the conceder's own claim, and any `id` or `conceded_to`
 that no claim in the ledger carries.
 
-`evidence_requests` are argv arrays for the broker, never shell strings. The
-broker runs PBS queries only — anything an analyst can run inside its own
-containment it must run for itself:
-
-```json
-{"argv": ["qstat", "-Qf", "standard"], "why": "settles C-A-11"}
-```
-
 ## Merged ledger
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "decision": "one sentence",
   "snapshot": { "...": "output of evidence_snapshot.sh capture" },
   "claims": [ { "id": "C-A-01", "analyst": "claude", "round": 1, "...": "..." } ],
   "responses": [ { "...": "..." } ],
   "rounds": [ { "...": "every round file, verbatim" } ],
-  "brokered_commands": [
-    {"argv": ["qstat", "-Qf", "standard"], "exit_status": 0, "stdout": "...", "stderr": ""}
-  ],
   "cited_paths": ["/abs/path/scripts/lib/submit_validation.sh"]
 }
 ```
@@ -105,7 +111,7 @@ containment it must run for itself:
 Two views of the same deliberation, and both are required:
 
 - `rounds` holds every round file **exactly as the analyst returned it**. It is
-  the durable record — recommendations, evidence requests, and final statements
+  the durable record — recommendations, checks not run, and final statements
   survive here even if a flattening bug loses them elsewhere.
 - `claims` and `responses` are the ID-assigned index over `rounds`, and are what
   the digest and the analysts cite.
@@ -122,7 +128,7 @@ decorative list.
 
 `<deliberation>/digest_map.json`, written before the digest is shown. `[D1]` and
 `[A1]` are chat labels and the chat does not survive; this file is what makes
-`/discuss continue D1` mean something in a later session.
+`discuss continue D1` mean something in a later session.
 
 ```json
 {
@@ -161,6 +167,9 @@ YOU NEED TO CHOOSE
 NEITHER CHECKED
 • <important unknown, or "Nothing important">
 
+REPOSITORY DRIFT
+• <"None", or the drifted paths and the claims marked INVALIDATED>
+
 <N further forks recorded, lower stakes — say "more">
 
 REPLY WITH
@@ -176,8 +185,10 @@ Rules:
 - Every question answerable without opening the ledger.
 - Short references (`[D1]`, `[A2]`) in the digest; full claim IDs stay in the
   ledger and in the digest map.
-- Capping what is surfaced never caps what is recorded — if forks were held
+- Limiting what is surfaced never limits what is recorded — if forks were held
   back, the overflow line is mandatory.
+- The REPOSITORY DRIFT block is mandatory, because the analysts have write
+  access. "None" is a valid entry only when every `compare` reported no drift.
 - **Nothing after the `REPLY WITH` options.** No postscript, no caveat, no note
   on how the deliberation went. That space is where a facilitator's own view
   reappears, and the check refuses it.
@@ -185,13 +196,14 @@ Rules:
   prints a `Recommended` line only when it is not choosing:
   `Recommended (both agree): A`, or `Recommended (safety rule <name>): A` for a
   rule written before this deliberation. Where the analysts disagreed, the digest
-  shows the disagreement and stops — picking a side is the researcher's job.
+  shows the disagreement and stops — choosing a side is the researcher's job.
 - A recommendation never becomes a default that applies by silence. No reply
   means no decision and no implementation.
 
 ## Stage 2 — decision-bound implementation brief
 
-Written only after the researcher rules. Agent-optimised, complete, not padded.
+Written only after the researcher rules. Optimised for the implementing agent,
+complete, not padded.
 
 ```markdown
 # <decision> — implementation brief

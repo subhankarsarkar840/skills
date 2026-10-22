@@ -15,9 +15,10 @@ about what the plan says rather than about what the code happens to do. If
 evidence you need is missing, do not guess — say so with
 `INSUFFICIENT_CONTEXT` and name the missing input.
 
-**Exploration pass.** Your blind findings are already frozen and cannot be
-edited. You now complete the mandatory traversal the gate specifies, verify each
-frozen finding against real evidence, and may add new findings.
+**Exploration pass.** The blind findings of every reviewer are frozen and
+cannot be edited; in G1 they are appended to this prompt. You now complete the
+mandatory traversal the gate specifies, verify **every** frozen finding — yours
+and the other reviewer's — against real evidence, and may add new findings.
 
 The repository is available to read and **you must not modify it**. In this
 pass no mount enforces that: the caller brackets the gate with a repository
@@ -57,9 +58,8 @@ with a conclusion that does not follow (`PASS_WITH_FINDINGS` / `INTERPRETATION`
 ```
 
 **ID** encodes provenance and must never be reused or renumbered:
-`<reviewer><phase><number>` — reviewer `R` repo-reviewer (Claude), `G` the GPT
-external (gpt-6-astra, medium by default and high for a critical review), `K`
-kimi-k3; phase `B` blind, `E` exploration. So `G-B-03`, `R-E-01`.
+`<reviewer><phase><number>` — reviewer `R` Claude Opus, `G` gpt-6-astra;
+phase `B` blind, `E` exploration. So `G-B-03`, `R-E-01`.
 
 **severity**
 - `BLOCKER` — proceeding produces an uninterpretable result or burns

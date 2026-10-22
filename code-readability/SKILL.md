@@ -23,14 +23,27 @@ and no-duplication still apply.
 1. Decide whether the request is a variant or a new track.
    - A variant (a new option, loss term, model form or setting of the same
      problem) is added to the existing files, as an argument with a default.
+     Make surgical edits that follow the structure and naming pattern of the
+     surrounding code, even when that code does not match the reference
+     implementation in
+     `/home/scai/phd/aiz228171/skills/code-readability/examples/fully_dev/`.
+     Do not move, wrap, rename or restructure existing code to satisfy the
+     "Structure" rules. The hard rules (descriptive names, nesting depth,
+     shape comments, no tricks) still apply to every line you write. If the
+     request cannot be done well without restructuring, stop and ask the
+     researcher.
    - A new track (a different problem setup, such as a different boundary
      condition or a different dataset, that must keep the old track
      reproducible) gets sibling files (rule S8). Shared files that the old
      track depends on are copied, not edited. The new files follow every rule
      of "Structure — the researcher's preferred design" below. The FD code in
-     `examples/fully_dev/` is a complete new track built this way: it is the
+     `/home/scai/phd/aiz228171/skills/code-readability/examples/fully_dev/` is a complete new track built this way: it is the
      sibling of the constant-inlet track, and its `README.md` shows each rule
-     in that code.
+     in that code. Follow the structure of
+     `/home/scai/phd/aiz228171/skills/code-readability/examples/fully_dev/`
+     strictly when you build a new track from scratch. A new standalone file
+     in an existing repository, such as a diagnostic script, also follows
+     that structure.
    - If you cannot tell which one the request is, ask the researcher. Never
      create a new track on your own initiative.
 2. State assumptions. If several interpretations exist, present them rather than

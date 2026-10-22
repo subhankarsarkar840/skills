@@ -39,9 +39,11 @@ kernel notation.
 | System maintenance | `skill-add-edit` | How to change this system itself. |
 | Documents and machine fixes | `pdf`, `docx`, `pptx`, `kindle-epub`, and the three glibc-fix skills | Vendored or machine-specific; low coupling to the research system. |
 
-Three agent definitions in `~/.claude/agents/` serve the governance layer:
-`advisor` is a GPT-6-astra second opinion that argues and never decides, while
-`repo-reviewer` and `external-explorer` exist only to serve `review-gate`.
+One agent definition in `~/.claude/agents/` serves the governance layer:
+`advisor` is a GPT-6-astra second opinion that argues and never decides. The
+reviewers of `review-gate` and the analysts of `discuss` have no agent
+definition; any main agent starts them with
+`review-gate/scripts/run_reviewer.sh`.
 
 ## The verification loop
 

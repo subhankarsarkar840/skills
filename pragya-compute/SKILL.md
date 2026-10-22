@@ -97,7 +97,11 @@ comment, `qstat -f <job> | grep comment`:
    reduce what `high` can take, because the two share one quota.
 4. In each queue, choose the GPUs per job so that each job fits on a node that
    has that many free GPUs now. If the largest free block is 2 GPUs, submit
-   2-GPU jobs.
+   2-GPU jobs. Example: `free_gpus.sh` reports 7 free GPUs in `standard_ext`,
+   but its node list shows them as 2 + 2 + 2 + 1 on four nodes, and 6 GPUs are
+   needed → three 2-GPU jobs, which start at once. One 6-GPU job would wait
+   with the comment `Insufficient amount of resource: ngpus`, because no single
+   node has 6 free GPUs, although the pool total is enough.
 5. When a queue reaches 10 running jobs, send the next jobs to the next queue
    (`qmove <queue> <job>` keeps the job ID).
 6. Read every job's comment one scheduler cycle after submission. A job that
@@ -105,6 +109,14 @@ comment, `qstat -f <job> | grep comment`:
    pool, or submitted smaller. Do not rely on `qmove` for a job that waits on
    `std_high_gpu_quota`: a job moved from `standard` to `standard_ext` kept that
    comment, while the same job submitted afresh to `standard_ext` started at once.
+7. Check again every job that has been queued for more than 10 minutes. A long
+   wait often means that points 1–4 were not followed: the job was sent to the
+   wrong queue, or it asks for more GPUs per job than any node has free. Run
+   `free_gpus.sh` again and apply points 1–4 to the current free GPUs. The wait
+   is correct only when no queue and no smaller job size could start the job
+   now, so that the comment reports a real shortage of GPUs. Otherwise, delete
+   the job and submit it again with the correct queue and the correct GPUs per
+   job, as in point 6.
 
 ## Step 2 — submit
 

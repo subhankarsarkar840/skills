@@ -1,7 +1,7 @@
 # <Gate> review — <topic> — <YYYY-MM-DD>
 
 **Gate:** G1 plan / G2 code / G3 results
-**Mode:** unattended / attended · **Tier 3 re-gate:** yes / no
+**Who ruled:** user / main agent (autonomous) · **Re-gate after a fix:** yes / no
 **Under review:** <plan path, diff range, or results being gated>
 **Commit:** `<git rev-parse --short HEAD>` · working tree clean / dirty
 
@@ -39,11 +39,11 @@ remedy:        NONE | REVISE_PLAN | FIX_CODE | CORRECT_RECORD | REHARVEST | PART
 | Blind manifest (G1) | `<path>` + sha256 |
 | Exploration manifest | `<path>` + sha256 |
 | Host | `<hostname>` |
-| Sandbox | enforced (bwrap) / UNAVAILABLE — <why> |
-| codex hook pre-flight | clean / BLOCKED |
+| Main agent (model family) | <e.g. Claude Opus / gpt-6-astra / kimi> |
+| Blind-pass containment | G: bubblewrap / R: no tools / UNAVAILABLE — <why> |
 | Queue depth at launch | <n running / n queued> |
 | Blind findings frozen at | `<timestamp>` |
-| Reviewers run | R / G / K |
+| Reviewers run | R / G, each with its effort |
 | Reviewers failed | <name — FAILED or UNAVAILABLE and reason, or "none"> |
 | Max achievable `agreement_count` | <equals the number of reviewers run — a 1 here means a one-reviewer roster, not a weak finding> |
 | Repository integrity bracket | unchanged / **VIOLATED — gate void** |
@@ -57,9 +57,7 @@ outstanding. A gate that hides its shortfall is worse than one that did not run.
 ## Adjudication
 
 Sorted by severity, then `agreement_count`. IDs are `<reviewer><phase><n>` —
-reviewer `R` repo-reviewer, `G` the GPT external (gpt-6-astra, medium by default
-and high for a critical review), `K` kimi-k3; phase `B` blind, `E`
-exploration. **Never renumber.** Rows raised by more than one reviewer are kept
+reviewer `R` Claude Opus, `G` gpt-6-astra; phase `B` blind, `E` exploration. **Never renumber.** Rows raised by more than one reviewer are kept
 separately and clustered by `issue`, never merged.
 
 | ID | issue | origin | raised_by | agreement_count | verification | evidence | severity | disposition | reason | action |
@@ -109,11 +107,11 @@ visible rather than silent.
 **G2** — conformance matrix: `plan step | required behaviour | code location | implemented? | deviation`.
 **G3** — provenance (approved vs executed), completeness (expected vs present vs failed vs missing), raw-to-document reconciliation, gate recomputation.
 
-## Consultation — unattended mode
+## Consultation — autonomous session
 
-The advisor is gpt-6-astra, the same model family as reviewer G — and the same
-model that G itself runs. **Its agreement with a G row is one family speaking
-twice and never adds to `agreement_count`.**
+The advisor comes from a model family other than the main agent, so it is the
+same family as one of the reviewers. **Its agreement with that reviewer's row
+is one family speaking twice and never adds to `agreement_count`.**
 
 | Question asked | Advisor position | Ruling before | Ruling after | Argument that changed it |
 | --- | --- | --- | --- | --- |

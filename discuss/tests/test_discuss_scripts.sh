@@ -7,11 +7,11 @@ set -euo pipefail
 
 readonly TEST_DIRECTORY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPTS_DIRECTORY="$(cd "$TEST_DIRECTORY/../scripts" && pwd)"
-readonly BROKER="$SCRIPTS_DIRECTORY/broker.sh"
 readonly SNAPSHOT="$SCRIPTS_DIRECTORY/evidence_snapshot.sh"
 readonly MERGE="$SCRIPTS_DIRECTORY/merge_ledgers.sh"
 readonly SAVE_ROUND_FILE="$SCRIPTS_DIRECTORY/save_round_file.sh"
-readonly LAUNCH_GPT="$SCRIPTS_DIRECTORY/launch_gpt_analyst.sh"
+readonly LAUNCH_ANALYST="$SCRIPTS_DIRECTORY/launch_analyst.sh"
+readonly RUN_REVIEWER="$HOME/skills/review-gate/scripts/run_reviewer.sh"
 readonly CHECK_DIGEST="$SCRIPTS_DIRECTORY/check_digest.sh"
 readonly DELIBERATION_DIRECTORY_SCRIPT="$SCRIPTS_DIRECTORY/deliberation_dir.sh"
 
@@ -21,18 +21,6 @@ trap 'rm -rf "$test_root"' EXIT
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
   exit 1
-}
-
-assert_broker_refuses() {
-  local description="$1"
-  shift
-
-  if bash "$BROKER" "$broker_records" -- "$@" \
-      > "$test_root/refused.out" 2> "$test_root/refused.err"; then
-    fail "broker accepted a command it should refuse: $description"
-  fi
-  grep -q 'discuss-broker' "$test_root/refused.err" ||
-    fail "broker refused without a diagnostic: $description"
 }
 
 assert_merge_refuses() {
@@ -59,25 +47,6 @@ build_fixture_repository() {
   git -C "$fixture_repository" commit -q -m 'fixture'
 }
 
-# The broker runs whatever `qstat` is on PATH. A stub keeps the test hermetic and
-# makes it obvious when a second program would have started.
-install_stub_qstat() {
-  local stub_directory="$test_root/bin"
-
-  mkdir -p "$stub_directory"
-  printf '%s\n' \
-    '#!/bin/sh' \
-    'if [ "$1" = "-f" ]; then' \
-    '  echo "qstat: Unknown Job Id 999999" >&2' \
-    '  exit 153' \
-    'fi' \
-    'echo "Queue: standard"' \
-    'echo "args: $*"' > "$stub_directory/qstat"
-  chmod +x "$stub_directory/qstat"
-  PATH="$stub_directory:$PATH"
-  export PATH
-}
-
 # The docs invoke these by path. A non-executable script fails at the first real
 # use with "Permission denied", and nothing else in this suite would notice
 # because every test here runs them through `bash`.
@@ -87,57 +56,6 @@ test_every_script_is_executable() {
   for script in "$SCRIPTS_DIRECTORY"/*.sh; do
     [[ -x "$script" ]] || fail "script is not executable: $script"
   done
-}
-
-# The allowlist is the whole security boundary, and it is one command long: PBS
-# is the only thing an analyst cannot reach inside its own containment.
-test_broker_runs_pbs_queries_and_refuses_everything_else() {
-  local record
-
-  broker_records="$test_root/brokered"
-  mkdir -p "$broker_records"
-
-  record="$(bash "$BROKER" "$broker_records" -- qstat -Qf standard)"
-  [[ "$(jq -r '.exit_status' <<<"$record")" == "0" ]] ||
-    fail "broker could not run an allowlisted PBS query"
-  [[ "$(jq -r '.argv | join(" ")' <<<"$record")" == "qstat -Qf standard" ]] ||
-    fail "broker record does not preserve argv"
-  grep -q 'Queue: standard' <<<"$(jq -r '.stdout' <<<"$record")" ||
-    fail "broker did not capture stdout"
-  [[ -f "$broker_records/001_qstat.json" ]] ||
-    fail "broker did not write a numbered record for the ledger"
-
-  # Everything below is something an analyst can already do inside its own
-  # containment, so routing it through the broker only escapes that containment.
-  assert_broker_refuses 'git, which analysts run for themselves' \
-    git -C "$fixture_repository" log --oneline
-  assert_broker_refuses 'cat, which would read any file on the host' cat /etc/passwd
-  assert_broker_refuses 'rg, whose --pre option executes a command' \
-    rg --pre=/bin/sh pattern "$fixture_repository"
-  assert_broker_refuses 'a command absent from the allowlist' rm -rf "$test_root/nothing"
-  assert_broker_refuses 'qdel, one character from an allowed command' qdel 1234
-  assert_broker_refuses 'an output flag that writes a file' qstat -o /tmp/written.txt
-  assert_broker_refuses 'a long option the allowlist has never been checked against' \
-    qstat --json
-
-  # No shell runs, so a metacharacter is data: the stub receives one odd argument
-  # and nothing after the `;` executes.
-  bash "$BROKER" "$broker_records" -- qstat '; touch /tmp/discuss-should-not-exist' \
-    > /dev/null 2>&1 || true
-  [[ ! -e /tmp/discuss-should-not-exist ]] ||
-    fail "broker allowed a shell metacharacter to start a second program"
-
-  if bash "$BROKER" "$test_root/no-such-directory" -- qstat > /dev/null 2>&1; then
-    fail "broker accepted a record directory that does not exist"
-  fi
-
-  # A query that fails is evidence — "no such job" answers a question. It must be
-  # recorded like any other, and must not be confused with the broker breaking.
-  record="$(bash "$BROKER" "$broker_records" -- qstat -f 999999)"
-  [[ "$(jq -r '.exit_status' <<<"$record")" == "153" ]] ||
-    fail "broker did not preserve a failing query's exit status"
-  grep -q 'Unknown Job Id' <<<"$(jq -r '.stderr' <<<"$record")" ||
-    fail "broker did not capture stderr from a failing query"
 }
 
 # A rejected answer must leave nothing behind: a half-written file at the round
@@ -160,7 +78,7 @@ assert_round_file_refused() {
 test_round_files_are_extracted_and_validated() {
   local valid_answer='{"analyst":"claude","round":1,
     "claims":[{"sequence":1,"kind":"factual","claim":"x","basis":"y","confidence":"high"}],
-    "responses":[],"evidence_requests":[],"recommendation":null}'
+    "responses":[],"checks_not_run":[],"recommendation":null}'
 
   round_file="$test_root/round1_claude.json"
   raw_answer="$test_root/raw-answer.md"
@@ -184,34 +102,61 @@ test_round_files_are_extracted_and_validated() {
   assert_round_file_refused 'prose instead of a round file' \
     'I think we should keep the attestation chain.'
   assert_round_file_refused 'an unknown analyst name' \
-    '{"analyst":"codex","round":1,"claims":[],"responses":[],"evidence_requests":[]}'
+    '{"analyst":"codex","round":1,"claims":[],"responses":[],"checks_not_run":[]}'
   assert_round_file_refused 'claims that are not an array' \
-    '{"analyst":"gpt","round":1,"claims":"none","responses":[],"evidence_requests":[]}'
+    '{"analyst":"gpt","round":1,"claims":"none","responses":[],"checks_not_run":[]}'
   assert_round_file_refused 'a claim kind outside the schema' \
-    '{"analyst":"gpt","round":1,"responses":[],"evidence_requests":[],
+    '{"analyst":"gpt","round":1,"responses":[],"checks_not_run":[],
       "claims":[{"sequence":1,"kind":"hunch","claim":"x","basis":"y","confidence":"high"}]}'
   assert_round_file_refused 'a response position outside the schema' \
-    '{"analyst":"gpt","round":2,"claims":[],"evidence_requests":[],
+    '{"analyst":"gpt","round":2,"claims":[],"checks_not_run":[],
       "responses":[{"id":"C-A-01","position":"maybe","note":"n"}]}'
-  assert_round_file_refused 'an evidence request whose argv is a shell string' \
+  assert_round_file_refused 'a check not run that has no why' \
     '{"analyst":"gpt","round":1,"claims":[],"responses":[],
-      "evidence_requests":[{"argv":"qstat -Qf standard","why":"w"}]}'
+      "checks_not_run":[{"check":"qstat -Qf standard"}]}'
 }
 
-# The launch itself costs money and needs the network, so only the guards that
-# stop an expensive or uncontained run are checked here.
-test_gpt_launch_guards_refuse_before_spending_anything() {
+# A launch costs money and needs the network, so only the guards that stop an
+# expensive or wrongly contained run are checked here. Every call below must be
+# refused before any model starts, and for the stated reason: a refusal for some
+# other reason, such as a launcher that is not executable, hides a broken path.
+assert_launch_refused() {
+  local description="$1"
+  local expected_message="$2"
+  shift 2
+
+  if "$@" > /dev/null 2> "$test_root/launch.err"; then
+    fail "launch accepted what it should refuse: $description"
+  fi
+  grep -q "$expected_message" "$test_root/launch.err" ||
+    fail "launch refused for the wrong reason: $description: $(cat "$test_root/launch.err")"
+}
+
+test_launch_guards_refuse_before_spending_anything() {
   local packet="$test_root/packet.txt"
 
   printf '%s\n' 'DECISION UNDER DELIBERATION' > "$packet"
 
-  if bash "$LAUNCH_GPT" "$packet" "$test_root/out.json" xhigh > /dev/null 2>&1; then
-    fail "launcher accepted an effort tier above high"
-  fi
-  if bash "$LAUNCH_GPT" "$test_root/no-such-packet" "$test_root/out.json" high \
-      > /dev/null 2>&1; then
-    fail "launcher accepted a packet file that does not exist"
-  fi
+  # This refusal comes from run_reviewer.sh, so it also proves that
+  # launch_analyst.sh reaches the shared launcher.
+  assert_launch_refused 'an analyst launched above high effort' 'effort must be' \
+    bash "$LAUNCH_ANALYST" gpt "$packet" "$test_root/out.json" xhigh
+  assert_launch_refused 'an analyst packet that does not exist' 'packet file does not exist' \
+    bash "$LAUNCH_ANALYST" gpt "$test_root/no-such-packet" "$test_root/out.json" high
+  # Kimi was removed from the roster; only claude and gpt are analysts.
+  assert_launch_refused 'an analyst outside the roster' 'analyst must be claude or gpt' \
+    bash "$LAUNCH_ANALYST" kimi "$packet" "$test_root/out.json" low
+
+  export REVIEW_SCRATCH="$test_root"
+  assert_launch_refused 'a reviewer family outside the roster' 'family must be gpt or claude' \
+    bash "$RUN_REVIEWER" kimi explore "$packet" "$test_root/out.md" low
+  assert_launch_refused 'a reviewer pass that does not exist' 'pass must be' \
+    bash "$RUN_REVIEWER" gpt open "$packet" "$test_root/out.md" low
+  assert_launch_refused 'a reviewer at max effort' 'effort must be' \
+    bash "$RUN_REVIEWER" claude explore "$packet" "$test_root/out.md" max
+  unset REVIEW_SCRATCH
+  assert_launch_refused 'a reviewer with no REVIEW_SCRATCH' 'REVIEW_SCRATCH is not set' \
+    bash "$RUN_REVIEWER" gpt advise "$packet" "$test_root/out.md" low
 }
 
 test_snapshot_detects_every_kind_of_drift() {
@@ -285,20 +230,48 @@ test_snapshot_extends_to_newly_cited_paths() {
 test_deliberation_directory_is_outside_the_repository_and_findable() {
   local created_directory
   local recalled_directory
+  local other_repository="$test_root/other-repository"
+  local other_directory
+  local listed_directory
 
-  created_directory="$(HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" new)"
-  [[ -d "$created_directory/brokered" ]] ||
-    fail "deliberation directory has no brokered record directory"
+  created_directory="$(
+    cd "$fixture_repository" && HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" new
+  )"
+  [[ "$created_directory" == "$test_root/home/scratch/discuss/"* ]] ||
+    fail "deliberation directory is not under ~/scratch/discuss: $created_directory"
+  [[ -d "$created_directory/work/claude" && -d "$created_directory/work/gpt" ]] ||
+    fail "deliberation directory has no work directory for each analyst"
   if git -C "$created_directory" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
     fail "deliberation directory was created inside a git work tree"
   fi
 
+  # A deliberation started in another repository must not replace this one's
+  # pointer: each repository keeps its own.
+  mkdir -p "$other_repository"
+  git -C "$other_repository" init -q
+  other_directory="$(
+    cd "$other_repository" && HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" new
+  )"
+
   # The point of the pointer file: a facilitator that lost its context can still
   # find the deliberation instead of restarting it.
-  recalled_directory="$(HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" current)"
+  recalled_directory="$(
+    cd "$fixture_repository" && HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" current
+  )"
   [[ "$recalled_directory" == "$created_directory" ]] ||
-    fail "current did not recall the deliberation directory"
-  rm -rf "$created_directory"
+    fail "current did not recall this repository's deliberation directory"
+
+  listed_directory="$(
+    cd "$fixture_repository" && HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" list
+  )"
+  [[ "$listed_directory" == "$created_directory" ]] ||
+    fail "list did not show exactly this repository's deliberation"
+
+  if (cd "$test_root" && HOME="$test_root/home" bash "$DELIBERATION_DIRECTORY_SCRIPT" new) \
+      > /dev/null 2>&1; then
+    fail "deliberation_dir.sh new ran outside a git repository"
+  fi
+  rm -rf "$created_directory" "$other_directory"
 }
 
 write_round_file() {
@@ -314,7 +287,7 @@ write_round_file() {
     --argjson claims "$claims" \
     --argjson responses "$responses" \
     '{analyst: $analyst, round: $round, claims: $claims, responses: $responses,
-      evidence_requests: [], recommendation: null}' > "$path"
+      checks_not_run: [], recommendation: null}' > "$path"
 }
 
 # Two analysts asserting the same thing in different words must survive as two
@@ -368,31 +341,26 @@ test_merge_assigns_stable_ids_and_never_deduplicates() {
     fail "merge dropped the response records"
 }
 
-# A recommendation is an analyst's final statement and an evidence request is the
+# A recommendation is an analyst's final statement and a check not run is the
 # record of what it could not check. Neither is in the flattened index, so both
 # would vanish if `rounds` did not hold the files verbatim.
-test_merge_preserves_whole_round_files_and_brokered_queries() {
+test_merge_preserves_whole_round_files() {
   local preservation="$test_root/preservation"
   local ledger="$test_root/preservation-ledger.json"
 
-  mkdir -p "$preservation/brokered"
+  mkdir -p "$preservation"
   printf '%s\n' \
     '{"analyst":"gpt","round":3,"claims":[],"responses":[],' \
-    ' "evidence_requests":[{"argv":["qstat","-Qf","standard"],"why":"settles C-A-11"}],' \
+    ' "checks_not_run":[{"check":"qstat -Qf standard","why":"the queue was full"}],' \
     ' "recommendation":"Keep the attestation chain and delete the cleanliness check."}' \
     > "$preservation/round3_gpt.json"
-  printf '%s\n' \
-    '{"argv":["qstat","-Qf","standard"],"exit_status":0,"stdout":"Queue: standard","stderr":""}' \
-    > "$preservation/brokered/001_qstat.json"
 
   bash "$MERGE" "$preservation" "d" "$merge_snapshot" "$ledger" > /dev/null
 
   [[ "$(jq -r '.rounds[0].recommendation' "$ledger")" != "null" ]] ||
     fail "merge dropped an analyst's final recommendation"
-  [[ "$(jq '.rounds[0].evidence_requests | length' "$ledger")" -eq 1 ]] ||
-    fail "merge dropped an evidence request"
-  [[ "$(jq '.brokered_commands | length' "$ledger")" -eq 1 ]] ||
-    fail "merge did not fold in the brokered queries"
+  [[ "$(jq '.rounds[0].checks_not_run | length' "$ledger")" -eq 1 ]] ||
+    fail "merge dropped a check the analyst could not run"
 }
 
 # The snapshot can only watch paths somebody names, so the merge harvests them
@@ -403,7 +371,7 @@ test_merge_collects_every_cited_path() {
 
   mkdir -p "$citing"
   printf '%s\n' \
-    '{"analyst":"claude","round":1,"responses":[],"evidence_requests":[],' \
+    '{"analyst":"claude","round":1,"responses":[],"checks_not_run":[],' \
     ' "cited_paths":["/repo/declared/file.py"],' \
     ' "claims":[{"sequence":1,"kind":"factual","claim":"x",' \
     '   "basis":"grep -n handler /repo/only/in/basis.sh:41","confidence":"high"}],' \
@@ -420,25 +388,36 @@ test_merge_collects_every_cited_path() {
     fail "merge treated a bare command word as a path"
 }
 
-# A facilitator running qstat in its own shell produces a claim whose evidence is
-# nowhere in the ledger, beside a brokered-command count of zero.
-test_merge_rejects_pbs_claims_with_no_brokered_record() {
+# A PBS answer cannot be re-run later, so a claim resting on one must name the
+# saved output in the claiming analyst's own work directory.
+test_merge_rejects_pbs_claims_with_no_saved_output() {
   local pbs="$test_root/pbs"
   local ledger="$test_root/pbs-ledger.json"
+  local saved_output="$pbs/work/gpt/qstat_Qf_standard.txt"
 
-  mkdir -p "$pbs/brokered"
+  mkdir -p "$pbs/work/gpt" "$pbs/work/claude"
   write_round_file "$pbs/round1_gpt.json" gpt 1 \
     '[{"sequence":1,"kind":"factual","claim":"The queue caps ngpus at 2.",
        "basis":"qstat -Qf standard","confidence":"high"}]' \
     '[]'
-  assert_merge_refuses 'a PBS claim with no brokered record' 'no brokered record' \
+  assert_merge_refuses 'a PBS claim with no saved output' 'no saved output' \
     "$pbs" "d" "$merge_snapshot" "$ledger"
 
-  printf '%s\n' \
-    '{"argv":["qstat","-Qf","standard"],"exit_status":0,"stdout":"Queue: standard","stderr":""}' \
-    > "$pbs/brokered/001_qstat.json"
+  # Output saved by the other analyst does not count: each analyst cites its own.
+  write_round_file "$pbs/round1_gpt.json" gpt 1 \
+    "[{\"sequence\":1,\"kind\":\"factual\",\"claim\":\"The queue caps ngpus at 2.\",
+       \"basis\":\"qstat -Qf standard, saved at $pbs/work/claude/q.txt\",\"confidence\":\"high\"}]" \
+    '[]'
+  assert_merge_refuses 'a PBS claim citing the other analyst'"'"'s output' 'no saved output' \
+    "$pbs" "d" "$merge_snapshot" "$ledger"
+
+  printf '%s\n' 'Queue: standard' > "$saved_output"
+  write_round_file "$pbs/round1_gpt.json" gpt 1 \
+    "[{\"sequence\":1,\"kind\":\"factual\",\"claim\":\"The queue caps ngpus at 2.\",
+       \"basis\":\"qstat -Qf standard, saved at $saved_output\",\"confidence\":\"high\"}]" \
+    '[]'
   bash "$MERGE" "$pbs" "d" "$merge_snapshot" "$ledger" > /dev/null ||
-    fail "merge refused a PBS claim that does have a brokered record"
+    fail "merge refused a PBS claim that names its saved output"
 }
 
 test_merge_rejects_unsupported_claims_and_silent_concessions() {
@@ -578,19 +557,17 @@ test_digest_check_enforces_size_neutrality_and_the_label_map() {
 }
 
 build_fixture_repository
-install_stub_qstat
 test_every_script_is_executable
-test_broker_runs_pbs_queries_and_refuses_everything_else
 test_round_files_are_extracted_and_validated
-test_gpt_launch_guards_refuse_before_spending_anything
+test_launch_guards_refuse_before_spending_anything
 test_snapshot_detects_every_kind_of_drift
 test_snapshot_extends_to_newly_cited_paths
 test_deliberation_directory_is_outside_the_repository_and_findable
 capture_merge_snapshot
 test_merge_assigns_stable_ids_and_never_deduplicates
-test_merge_preserves_whole_round_files_and_brokered_queries
+test_merge_preserves_whole_round_files
 test_merge_collects_every_cited_path
-test_merge_rejects_pbs_claims_with_no_brokered_record
+test_merge_rejects_pbs_claims_with_no_saved_output
 test_merge_rejects_unsupported_claims_and_silent_concessions
 test_merge_rejects_inconsistent_and_dangling_records
 test_digest_check_enforces_size_neutrality_and_the_label_map
