@@ -8,6 +8,17 @@ description: Reconstruct and route manual research work from durable repository 
 Use the repository as memory and one chat as a bounded worker. Never reconstruct a
 research unit from chat memory when durable records exist.
 
+## Scope and skill coordination
+
+This skill owns research-unit routing and lifecycle records. It does not turn skill
+maintenance, a standalone document conversion, a machine repair, or a general teaching
+question into an experiment. For those requests, use the relevant supporting skill
+without creating a unit, changing research state, or harvesting unrelated runs.
+Installation checks may run globally without a repository profile or active unit.
+
+Read [skill coordination](references/skill-coordination.md) when a request crosses skill
+boundaries. That reference identifies the owner of each decision and record.
+
 ## Names used in this skill
 
 | Name | Meaning | Where it is recorded |
@@ -30,12 +41,14 @@ new code, and a re-implementation may happen without any plan amendment.
    `thread_root` and `best_arm_ledger` are optional; `null` there blocks only the step
    that needs that file.
 4. Read the repository `AGENTS.md` and applicable policy files.
-5. **Route 0, always first.** Run `scripts/check_unit.sh <task.json>` on the named or
+5. **Route 0, first for research-unit work.** Run `scripts/check_unit.sh <task.json>` on the named or
    active unit, and `scripts/check_unit.sh <task.json> --live-sweep <unit_root> ...` so
    that check 4 runs on every live unit. Make each correction that has evidence behind
    it without asking (the correction table in [routing.md](references/routing.md)),
    and report the others. Then harvest every unit whose jobs have ended but that has no
-   harvest (fallback B of the automatic harvest).
+   harvest (fallback B of the automatic harvest). When no unit exists yet, omit the
+   named-unit check. Read-only teaching and installation checks do not apply corrections
+   or start a harvest; report relevant inconsistencies without changing records.
 6. Reconstruct only enough state to determine the next allowed action. Follow
    [routing.md](references/routing.md).
 7. Lead with exactly this decision surface:
@@ -94,14 +107,17 @@ evidence exists:
 - Never create a controller, event ledger, automatic retry of a training run, or
   automatic authoring-worker dispatch in this profile. The automatic steps above are the
   complete list.
-- Never invoke `deep-debug` unless the researcher explicitly names it.
-- Never invoke `autonomous-campaign` before ICLR or without an explicit post-ICLR
-  request that satisfies that skill's prerequisites.
-- Stop when the selected route reaches its stated boundary.
+- `deep-debug` and `autonomous-campaign` are disabled and absent. Do not route work to
+  them or restore them automatically. Explicit unattended authorization uses the
+  available skills and the global operating-mode rules.
+- Stop at a researcher's decision boundary. If the user has already authorized several
+  stages, reconstruct between stages and continue through those authorized stages.
+  Authorization to continue never supplies a missing scientific ruling.
 
-## Skills the researcher invokes by name
+## Bounded supporting skills
 
-Hand these over and stop at their output. None of them changes task state, and none is a
+Use these when the researcher requests the activity described by their trigger, then
+stop at their output. `discuss` still requires its explicit name. None changes task state, and none is a
 submission gate: `scout`, `teach`, `grill`, `code-comprehension`, `plan-comprehension`,
 `discuss`. A scout report may later seed a child unit (route 9).
 

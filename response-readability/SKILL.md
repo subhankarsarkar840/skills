@@ -18,7 +18,12 @@ hides what was left out.
 
 ## Hard rules
 
-These rules are strict and have no exceptions.
+These rules govern human-readable prose. A required question, teaching sequence,
+document heading, table cell, code block or machine-readable schema retains its own
+format. In particular, `grill` begins with its question, `teach` begins with its mental
+model, and workflow status uses its three named fields. Do not add a preamble or reveal
+an answer merely to satisfy the outcome-first rule. Explanatory prose within each
+format still uses complete, plain sentences.
 
 1. **Lead with the outcome.** The first sentence says what happened or what is
    true. It does not say what you did, what you were asked, or what you are
@@ -126,8 +131,8 @@ the mistake.
 ## What this does not cover
 
 - Code, comments, docstrings, and diffs — `code-readability` owns those.
-- The *shape* of a durable record under `plan_docs/` — the record templates
-  own that. The prose inside the record is still governed by these rules.
+- The *shape* of a durable record — a unit record under `units/` or a ledger
+  under `plan_docs/` — the record templates own that. The prose inside the record is still governed by these rules.
 - Math notation — the "Math notation in chat" section of `~/.claude/CLAUDE.md`
   owns it, and a repository's own math skill owns symbol definitions where one
   exists.

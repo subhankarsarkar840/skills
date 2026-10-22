@@ -34,10 +34,15 @@ kernel notation.
 | Front door | `research-workflow` | Reconstructs a unit from repository records, routes to one next action, and owns the submission machinery. |
 | Writing contracts | `response-readability`, `code-readability`, `experiment-record` | How prose, code, and results records must be written. |
 | Compute | `pragya-compute` | Everything about running on Param Pragya safely. |
-| Governance, explicit-only | `review-gate`, `discuss`, `autonomous-campaign`, `deep-debug` | Loaded only when the researcher names them; never on the agent's own initiative. |
+| Governance, explicit-only | `review-gate`, `discuss` | They run only on their explicit request triggers. `autonomous-campaign` and `deep-debug` are disabled. |
 | Researcher-invoked helpers | `scout`, `teach`, `grill`, `plan-comprehension`, `code-comprehension` | Bounded diagnosis and teaching; none of them changes task state. |
 | System maintenance | `skill-add-edit` | How to change this system itself. |
-| Documents and machine fixes | `pdf`, `docx`, `pptx`, `kindle-epub`, and the three glibc-fix skills | Vendored or machine-specific; low coupling to the research system. |
+| Documents and machine fixes | `pdf`, `docx`, `pptx`, `kindle-epub`, `vscode-remote-ssh-old-linux` | They use the compute and writing contracts without requiring an experiment. |
+| Session and billing utilities | `open-claude-session`, `api`, `pro` | They perform only the requested session or billing operation. |
+
+The ownership boundaries and handoffs are defined in
+[skill coordination](research-workflow/references/skill-coordination.md). A standalone
+utility or skill-maintenance request does not require a research unit.
 
 One agent definition in `~/.claude/agents/` serves the governance layer:
 `advisor` is a GPT-6-astra second opinion that argues and never decides. The
@@ -59,7 +64,9 @@ prose carry no pin; git holds their history.
 
 The workflow's own scripts are `check_unit.sh` (the six record checks),
 `units.sh` (unit list, overlap report and thread graphs), `contract_digest.sh`,
-`reviewers_guide_diff.sh`, `check_lane.sh`, `esdm_status.sh` and `doctor.sh`.
+`reviewers_guide_diff.sh`, `check_lane.sh`, `freeze_and_submit.sh` (every cell
+submission), `release_frozen_copies.sh` (called by the harvest job),
+`esdm_status.sh` and `doctor.sh`.
 The unit templates are `task.json`, `PLAN.md`, `LOG.md`, `reimpl.md`,
 `REVIEWERS_GUIDE.md` and `RESULTS.md`; the ledger templates are `THREAD.md`,
 `RESEARCH_MAP.md` and `BEST_ARM_LEDGER.md`; ESDM also keeps
@@ -75,9 +82,10 @@ ledgers above the units — `plan_docs/RESEARCH_MAP.md`, one thread file per
 problem under each track's `plan_docs/threads/`, and each track's
 `best_arms/LEDGER.md`. The two repository profiles,
 `research-workflow/references/profiles/esdm.json` and `pipe.json`, are the
-path authority for this. Submission is a direct `qsub` of a hand-written PBS
-script that writes the per-cell provenance files (`pragya-compute`,
-`references/rw_handoff.md`).
+path authority for this. Every research cell is submitted through
+`research-workflow/scripts/freeze_and_submit.sh`, which calls `qsub` with a frozen
+implementation copy. Its hand-written PBS script writes the per-cell provenance files
+(`pragya-compute/references/rw_handoff.md`).
 
 ## Standing rules, repeated so they are never in only one place
 

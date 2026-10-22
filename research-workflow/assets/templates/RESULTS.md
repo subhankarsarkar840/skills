@@ -18,7 +18,7 @@ section below.
 
 | Cell | Job | Commit | Status | Best epoch | Test L2 (physical) | Test L2 (normalised) | Per-field relative L2 | Plots |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| __CELL_ID__ | __JOB_ID__ | `__COMMIT__` | __SUCCEEDED_FAILED_RUN_FAILED_OR_UNKNOWN__ | __N__ | __VALUE__ | __VALUE__ | __FIELD=VALUE__ | __N__ files |
+| __CELL_ID__ | __JOB_ID__ | `__COMMIT__` | __SUCCEEDED_FAILED_RUN_FAILED_UNKNOWN_NOT_REACHED_OR_FORMAT_NOT_RECOGNISED__ | __N__ | __VALUE__ | __VALUE__ | __FIELD=VALUE__ | __N__ files |
 
 ## Provenance
 

@@ -63,7 +63,8 @@ filled with a plausible value, and never bracketed as illustrative.
 
 Use this route once the researcher has answered the one ruling question (stage G of
 `research-workflow`). The ruling may be one line. If a G3 record exists, read its
-findings and set its `resolution_status` first; if none exists, proceed.
+findings first and return any resolution update to `research-workflow`, which owns
+`task.json.reviews`. If no G3 record exists, proceed.
 
 1. Verify that the record is `PROVISIONAL` and that its `unit_id` and cells match
    `task.json`.

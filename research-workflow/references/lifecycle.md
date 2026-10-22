@@ -3,6 +3,10 @@
 Use one state for the scientific unit. Keep per-cell detail in `task.json.runs` and in
 each cell's `logs/<cell>/` folder.
 
+Ledger steps below apply only when the selected profile supplies that ledger path.
+When a ledger field is `null`, preserve the unit's own records, skip that ledger update
+and report the absence. Do not invent ledger paths for an ESDM track.
+
 ## States
 
 ```text
@@ -229,7 +233,8 @@ have ended.
 The `debug`-queue harvest job, or the first session after the runs end, writes the facts
 into `RESULTS.md` and sets `HARVESTING` and then `NEEDS_DECISION`. The agent then fills
 the "Outcome" cell of the unit's thread row with facts only. The harvester role holds the
-cell classification and the limits.
+cell classification and the limits. A superseded or cancelled unit still receives its
+missing harvest, but retains its terminal state.
 
 ## Stage G — decide, in one line
 
@@ -247,7 +252,8 @@ conclude?". Then:
 
 ## State-update rule
 
-At every stop, update `task.json` (`next_action` is one sentence) and add a `LOG.md`
-line. History goes to `LOG.md`, the plan and its amendments to `PLAN.md`, the state to
+At every stop after authorized lifecycle work, update `task.json` (`next_action` is one
+sentence) and add a `LOG.md` line. Read-only teaching, comprehension and installation
+checks do not write these records. History goes to `LOG.md`, the plan and its amendments to `PLAN.md`, the state to
 `task.json`, the results to `RESULTS.md`, the chain of units to the thread file, and the
 best arm to the track's ledger.

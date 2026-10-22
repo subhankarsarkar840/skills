@@ -33,12 +33,13 @@ Answer all five. Any "no" means do not run the protocol.
 5. Is the decision **still open in the source material**? If a source path the
    analysts will read already prescribes the answer — a rule in the same
    `SKILL.md`, a resolved section of the plan doc, an `AGENTS.md` prohibition —
-   then the deliberation only rediscovers it. Either remove the prescriptive
-   path from the packet or choose a decision the sources genuinely leave open.
+then the deliberation only repeats an existing decision. Keep all applicable rules
+   in the packet and choose a decision the sources genuinely leave open.
 
 Route the "no" cases: a factual question → check the repository yourself; one
 bounded uncertainty → a single `advisor` consultation; a plan, diff, or results
-checkpoint → `review-gate`.
+checkpoint → report that this is outside deliberation. Invoke `review-gate` only if
+the researcher separately requested that gate; do not offer or start it automatically.
 
 State the pre-check result in one line before proceeding.
 
@@ -314,6 +315,12 @@ in `<track>/plan_docs/threads/`. If the repository names no such ledger, write
 sentence, the ruling and its rationale, both final recommendations verbatim, the
 snapshot `HEAD`, any drift reported, and the deliberation directory path. The
 deliberation directory stays in `~/scratch/discuss/` as the raw record.
+
+**How a ruling reaches a research unit.** The ruling and the brief change no unit
+record by themselves. Inside `research-workflow`, the brief enters by one of two
+routes, and the researcher chooses which: a plan amendment of the live unit
+(route 5), or Stage A of a new unit (route 9) whose `origin` names the discussion
+record.
 
 ## Hard rules
 

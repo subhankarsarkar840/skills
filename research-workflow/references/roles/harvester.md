@@ -33,7 +33,8 @@ Fallback B runs the same command after its harvest.
 
 ## Required inputs
 
-- `task.json` in `RUNNING` (check 4 has found every job ended) or `HARVESTING`.
+- `task.json` in `RUNNING` (check 4 has found every job ended) or `HARVESTING`, or a
+  `SUPERSEDED` or `CANCELLED` unit whose submitted jobs have ended but still need a record.
 - `task.json.runs` and, for each cell, `logs/<cell>/log.txt`,
   `submission_provenance.txt` or the `metrics.jsonl` header, `terminal_status.txt`, and
   the plot files.
@@ -50,9 +51,11 @@ unit. Preserve uncertainty rather than repairing or inferring it.
 | `training_exit=0` and `run_failed: true` | `FAILED_RUN` |
 | `training_exit` not 0 | `FAILED` |
 | No `terminal_status.txt` after the job has left the queue | `UNKNOWN` |
+| The harvest stopped before this cell (`harvest.status` is `PARTIAL`) | `NOT_REACHED` |
+| `log.txt` matches no known final-evaluation format | `FORMAT_NOT_RECOGNISED` |
 
-A cell whose `log.txt` matches no known final-evaluation format is recorded as "format not
-recognised", never guessed.
+A cell is never guessed into a better status. Fallback B replaces `NOT_REACHED` when it
+completes the cell.
 
 ## Authority
 
@@ -62,8 +65,9 @@ May:
 - classify cells with the table above;
 - write the block between `<!-- facts:start -->` and `<!-- facts:end -->` of
   `RESULTS.md`, creating the file from the template when it is missing;
-- update `task.json.harvest` and set `HARVESTING`, then `NEEDS_DECISION` when every cell
-  is classified;
+- update `task.json.harvest` and, for a non-terminal unit, set `HARVESTING`, then
+  `NEEDS_DECISION` when every cell is classified; preserve `SUPERSEDED` and `CANCELLED`
+  when recording their ended runs;
 - fill the "Outcome" cell of the unit's thread row with facts only;
 - add one `LOG.md` line.
 

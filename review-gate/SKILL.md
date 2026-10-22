@@ -20,8 +20,7 @@ command, so nothing here depends on the tools of a particular agent.
 and never offer it.
 
 The gate is meant for a **large implementation built from scratch**: a new
-trainer, a new physics-loss subsystem, a new campaign controller, a new
-experiment protocol. It is not meant for a refactor, a parameter change, a
+trainer, a new physics-loss subsystem, or a new experiment protocol. It is not meant for a refactor, a parameter change, a
 re-run, a bug fix in code that already ran, or a submit script copied from a
 proven template.
 
@@ -81,9 +80,10 @@ The procedure is the same in every session. Only one thing changes:
   findings. The advisor is a model from a family other than the main agent
   (see step 5).
 
-In both cases, a question about **what the results mean** (G3,
-`failure_class: INTERPRETATION`) is parked for the user. The main agent records
-both readings and never settles that question itself.
+In both cases, **every G3 writes its durable review record and stops for the user**,
+including a G3 that found only execution or completeness problems. Record competing
+interpretations without choosing one. G3 never selects a winner, initiates a rerun or
+finalizes `RESULTS.md`; the researcher owns the ruling.
 
 ## Sequence
 
@@ -180,11 +180,16 @@ disagreement remains, record both positions and park the item for the user.
 
 ### 6. Act
 
-- **G1:** revise the plan and note it in the plan's changelog before coding.
+- **G1:** return any proposed plan amendment to `research-workflow`. An already approved
+  plan changes only on the researcher's ruling, recorded in its plan-amendments section.
 - **G2:** fix the code. After any `BLOCKER` fix, one reviewer receives only the
   accepted findings and the fix diff (a re-gate). Escalate to a full gate if
-  the fix changes the plan or the protocol.
-- **G3:** accepted rows go into the record's "Not verified" section.
+  the fix changes the plan or the protocol. When the unit is already `RUN_READY`
+  or `RUNNING`, the fix is a re-implementation under `research-workflow`: a
+  `reimpl/NN_<slug>.md` file, new verification, and a rewritten reviewer's guide.
+- **G3:** write the findings and limitations in the durable gate record, then stop for
+  the researcher. Return any proposed correction of `RESULTS.md` to the harvester and
+  `experiment-record`; do not edit another skill's record from this gate.
 
 A disposition of `fix` with no fix, or proceeding past an unresolved
 `BLOCKER`, is a protocol violation.
@@ -211,6 +216,12 @@ canonical plan, code, run-manifest, raw-result and record paths. A path that
 does not apply is marked not applicable. A required path that is missing or
 ambiguous yields `INSUFFICIENT_CONTEXT`; do not search for a replacement.
 
+The workflow maps `gate_status` to `reviews[].status` without changing the verdict.
+If the result is `INSUFFICIENT_CONTEXT`, preserve that result in the gate record and
+set the workflow blocker to the missing context. The current task schema accepts only
+`PASS`, `PASS_WITH_FINDINGS` and `BLOCKED` in `reviews[].status`, so do not invent a
+replacement verdict or insert an invalid entry.
+
 Return exactly:
 
 ```
@@ -225,8 +236,11 @@ Do not change workflow task state, and do not copy gate policy into the handoff.
 
 ## The record and the report
 
-The record goes to
-`plan_docs/<track_plan_dir>/reviews/<gate>_<topic>_YYYY_MM_DD.md`. It carries
+For a research unit, write the record to
+`<track>/plan_docs/reviews/<gate>_<topic>_YYYY_MM_DD.md`, the folder that already
+holds the track's gate records; the workflow stores that path in
+`reviews[].record_path`. For a standalone review outside a track, use
+`plan_docs/reviews/<gate>_<topic>_YYYY_MM_DD.md`. The record carries
 the commit, the manifest hash, which reviewer raised each finding, and the
 `file:line` behind every ruling. Raw reviewer outputs stay in
 `$REVIEW_SCRATCH`.

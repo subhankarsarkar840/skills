@@ -45,6 +45,14 @@ code must come from the copy.
 #PBS -o <absolute path of the unit>/logs/<cell>/<cell>.pbs.out
 #PBS -e <absolute path of the unit>/logs/<cell>/<cell>.pbs.err
 
+# Refuse compute outside an active PBS compute allocation.
+hostname
+printf 'PBS_JOBID=%s\n' "${PBS_JOBID:-}"
+if [[ "$(hostname)" == *login* || -z "${PBS_JOBID:-}" ]]; then
+    echo "An active PBS compute allocation is required." >&2
+    exit 1
+fi
+
 log_folder=<absolute path of the unit>/logs/<cell>
 data_directory=<absolute path into the original data/>
 cache_root=<absolute path of the original processed_data/>

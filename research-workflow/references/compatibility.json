@@ -66,16 +66,6 @@
       "required": true
     },
     {
-      "name": "deep-debug",
-      "skill_file": "deep-debug/SKILL.md",
-      "required": false
-    },
-    {
-      "name": "autonomous-campaign",
-      "skill_file": "autonomous-campaign/SKILL.md",
-      "required": false
-    },
-    {
       "name": "discuss",
       "skill_file": "discuss/SKILL.md",
       "required": false
@@ -135,7 +125,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "534a7ad6cbd78cdbb9a8d98558a78c020453dc5ca792b0670c34e351364b9543",
+      "sha256": "920a6e655cf25e5a277c72f5b8823a1588431c7e22daf66fe96a58ec388abe06",
       "required": true
     },
     {

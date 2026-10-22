@@ -11,6 +11,13 @@ Every node is an A100 80GB (amdepyc) node with 8 GPUs. The project is
 Step 1 chooses the queue and the job size from the live state, never by habit.
 The dated evidence behind each rule is in `references/evidence.md`.
 
+This skill supplies execution mechanics, not scientific authorization. For a research
+unit, `research-workflow` owns its state, approved cells and provenance; read
+`references/rw_handoff.md` before submission. A generic `qsub` example below applies to
+standalone checks and utilities, not to a research cell. Never cancel, replace or retry
+a research cell without the researcher's authorization, and never reuse its log folder
+for a replacement. Queue-selection advice below does not override that boundary.
+
 ## Step 0 — the login-node check
 
 The hard rule in `~/.claude/CLAUDE.md` applies. Before any compute command, run
@@ -104,7 +111,8 @@ comment, `qstat -f <job> | grep comment`:
    node has 6 free GPUs, although the pool total is enough.
 5. When a queue reaches 10 running jobs, send the next jobs to the next queue
    (`qmove <queue> <job>` keeps the job ID).
-6. Read every job's comment one scheduler cycle after submission. A job that
+6. Read every job's comment one scheduler cycle after submission. Subject to the
+   authorization boundary above, a job that
    waits while another pool has room is deleted and submitted again to that
    pool, or submitted smaller. Do not rely on `qmove` for a job that waits on
    `std_high_gpu_quota`: a job moved from `standard` to `standard_ext` kept that
@@ -114,7 +122,8 @@ comment, `qstat -f <job> | grep comment`:
    wrong queue, or it asks for more GPUs per job than any node has free. Run
    `free_gpus.sh` again and apply points 1–4 to the current free GPUs. The wait
    is correct only when no queue and no smaller job size could start the job
-   now, so that the comment reports a real shortage of GPUs. Otherwise, delete
+   now, so that the comment reports a real shortage of GPUs. Otherwise, within the
+   authorization boundary above, delete
    the job and submit it again with the correct queue and the correct GPUs per
    job, as in point 6.
 
@@ -144,7 +153,13 @@ qsub -I -lselect=1:ncpus=128:ngpus=8 -lwalltime=00:10:00 \
 #PBS -o /home/scai/phd/aiz228171/job.out
 #PBS -e /home/scai/phd/aiz228171/job.err
 
-cd $PBS_O_WORKDIR
+hostname
+printf 'PBS_JOBID=%s\n' "${PBS_JOBID:-}"
+if [[ "$(hostname)" == *login* || -z "${PBS_JOBID:-}" ]]; then
+    echo "An active PBS compute allocation is required." >&2
+    exit 1
+fi
+cd "$PBS_O_WORKDIR"
 PY=$HOME/GraphWNO/bin/python      # trap 2: no conda in a batch shell
 $PY my_script.py
 ```
@@ -258,8 +273,10 @@ The environments are listed in `~/.claude/CLAUDE.md`. In an interactive shell,
 `conda activate` works after the `anaconda/2025.06` module is loaded; in a batch
 script, use trap 2. Never create or reinstall `BGCN_torch`.
 
-Anything longer than a few minutes runs in a named tmux session **on the compute
-node**, so that it survives agent restarts:
+Interactive compute longer than a few minutes runs in a named tmux session **on the
+compute node**, so that it survives agent restarts. PBS batch jobs already survive
+disconnects. The explicitly requested session launcher follows `open-claude-session`;
+its idle agent session is not a compute job.
 
 ```bash
 tmux new-session -d -s <job_name> \
@@ -270,7 +287,7 @@ tmux capture-pane -pt <job_name>       # or read the job's own log
 ## Installing packages
 
 Installs are allowed on login and compute nodes; both reach the proxy. `$HOME`
-is shared, so never install into an environment that a running job is using.
+is shared, so never install into an environment that a queued or running job is using.
 
 ```bash
 proxies() {

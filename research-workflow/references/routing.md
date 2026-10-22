@@ -1,7 +1,13 @@
 # Routing and reconstruction
 
-Select one route per turn. This workflow coordinates bounded records; it is not a
+Select one immediate route at a time. This workflow coordinates bounded records; it is not a
 controller and does not dispatch an authoring agent.
+
+Apply the scope rules in [skill-coordination.md](skill-coordination.md) first. Global
+installation checks and standalone utilities need no active research unit. Teaching and
+comprehension requests inspect the relevant records without automatic corrections or
+harvest. If no unit exists, omit checks requiring its `task.json` and use Stage A only
+when the user requested research planning.
 
 ## Select the repository profile
 
@@ -52,7 +58,7 @@ or raw logs merely to get bearings.
 
 ## Route 0 — `check_unit.sh` and its corrections
 
-`check_unit.sh` runs at the start of every session (all checks on the named unit, and
+For research-unit work, `check_unit.sh` runs at the start of the session (all checks on the named unit, and
 check 4 on every live unit through `--live-sweep`), before every change of `state`, and
 inside the harvest job (checks 2 and 3). A schema version 2 record prints only
 `LEGACY <unit_id>`; such a unit is migrated before any other work on it.
@@ -76,6 +82,11 @@ automatically. Every correction adds one `LOG.md` line.
 stays empty when the researcher never asks for one; that is the common case and it blocks
 nothing.
 
+`INSUFFICIENT_CONTEXT` is preserved in the gate record, but the current `reviews[]`
+schema does not accept that status. Record the missing evidence as the workflow
+blocker instead of changing the verdict to `BLOCKED` or inserting an invalid entry.
+The gate record remains the authority for the incomplete review.
+
 | `resolution_status` | Meaning | Blocks work? |
 | --- | --- | --- |
 | `OPEN` | Findings exist and nothing has been done | Only when `status` is `BLOCKED` |
@@ -89,14 +100,15 @@ finding.
 ## Ordered route decision
 
 Evaluate these rows in order and take the first exact match. Reconstruct again after the
-route returns; never continue into a second row in the same turn.
+route returns. Continue into another route only when the user's existing authorization
+covers that stage and no researcher decision is missing.
 
 | # | Guard | Route |
 | --- | --- | --- |
 | 0 | Always, first | Run `check_unit.sh` on the named unit, and check 4 on every live unit. Apply the corrections that have evidence, and report the others. |
 | 1 | The researcher asks for installation health | `doctor`, read-only |
 | 2 | The researcher asks for status, history or the next step | `status`, which includes `units.sh --tree` for the thread in question |
-| 3 | The researcher names `/scout /teach /grill /code-comprehension /plan-comprehension /discuss` | Hand over to that skill, and stop at its output |
+| 3 | The researcher requests diagnosis, teaching, active recall or comprehension, or explicitly names `discuss` | Use the matching skill's trigger and stop at its output |
 | 4 | The researcher asks for a gate | `review-gate`; record the verdict unchanged |
 | 5 | The researcher gives a plan-amendment ruling | Record the plan amendment, rehash, and log it. If the plan amendment needs new code, start a re-implementation. |
 | 6 | A unit has ended runs and no harvest | Harvest (harvester role) |
@@ -127,7 +139,7 @@ compute-node check recorded in `task.json.verification`, and a null `blocker`.
 
 For ordinary debugging, route by state: `scout` for diagnosis without production edits,
 a re-implementation for an approved fix, and the unit's own executable check for
-verification. Invoke `deep-debug` only when the researcher explicitly names it.
+verification. `deep-debug` is disabled; report its absence if explicitly requested.
 
 ## Handoff
 
@@ -146,10 +158,10 @@ next sentence; `LOG.md` holds the history.
 
 - `status` reconstructs; it does not advance state, but route 0 still applies its
   evidence-backed corrections.
-- `doctor` reports drift; it does not install, link, or repair.
+- `doctor` reports drift; it does not install, link, repair, correct units, or harvest.
 - `decide` (route 15) waits for the researcher's ruling before writing a conclusion.
 - `scout`, `teach`, `grill`, `code-comprehension`, `plan-comprehension`, and `discuss` are
-  separate skills the researcher invokes by name. None of them changes task state, and none
+  separate skills selected by their request triggers. `discuss` requires its explicit
+  name. None of them changes task state, and none
   is a submission gate.
-- `deep-debug` remains explicit-only.
-- `autonomous-campaign` remains post-ICLR and explicit-only.
+- `deep-debug` and `autonomous-campaign` are disabled and are not available routes.

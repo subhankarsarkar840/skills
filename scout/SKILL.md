@@ -40,8 +40,16 @@ May not:
 Diagnostic scripts are tracked evidence and are worth keeping. Their output dumps are
 not, and the ignore rules already exclude them.
 
-**A diagnostic that produces scientific numbers is an experiment.** Route its record
-through `experiment-record` rather than burying the numbers in a scout report.
+Diagnostic observations belong in the scout report, with their evidence and limitations.
+If the proposed diagnostic would measure an experimental arm or produce a scientific
+comparison, stop before running it and return the proposed experiment to
+`research-workflow` for the researcher's approval. Its later results use
+`experiment-record` within that approved unit. A scout never inserts unplanned cells
+into an existing `RESULTS.md`.
+
+When no unit exists, use `plan_docs/scout/SCOUT_<slug>.md` for the report and a named
+directory under `~/scratch/scout/` for scripts and output. Do not create a unit merely
+to satisfy the report path. Record both locations in the report.
 
 ## Report contract
 

@@ -3,8 +3,8 @@
 #
 # Every skill lives in ~/skills/<name>/ and each agent sees it through a symlink
 # in its own skills directory — ~/.claude/skills, ~/.codex/skills, ~/.kimi/skills,
-# ~/.kimi-code/skills, ~/.agents/skills, and the alternative Claude account
-# profiles the autonomous-campaign tick rotates through.
+# ~/.kimi-code/skills, ~/.agents/skills, ~/.jcode/skills, ~/.config/opencode/skills,
+# and the two alternative Claude account profiles.
 #
 # Those links came from a hardcoded SKILLS=(...) array in
 # setup_global_agent_skills.sh, so a skill added to ~/skills stayed invisible
