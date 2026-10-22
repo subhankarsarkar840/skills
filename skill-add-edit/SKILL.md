@@ -125,8 +125,11 @@ bash ~/skills/review-gate/tests/test_sandbox.sh
 ```
 
 Also validate every top-level `SKILL.md`, inspect all active cross-skill references,
-and check every skill's symlink in every agent's discovery root. A real directory
-in place of a link is a stale copy: move it to `~/skills_disabled/` and run the sync. Record skipped checks
+and check every skill's symlink in every agent's discovery root. Report a real
+directory in place of a link; do not move it. Compare it with `~/skills/<name>`
+(`diff -rq`). If it differs, show the difference and ask which copy is
+authoritative. Move it to `~/skills_disabled/` only after the researcher agrees,
+and then run the sync. Record skipped checks
 separately from passed checks. A clean doctor result does not prove semantic agreement
 or validate external services. Use
 `research-workflow/references/skill-coordination.md` for ownership boundaries.

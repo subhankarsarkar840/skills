@@ -134,7 +134,7 @@ ln -s <skill-root>/assets/git-hooks/commit-msg .git/hooks/commit-msg
 {
   "gate": "G2",
   "status": "PASS_WITH_FINDINGS",
-  "record_path": "<track>/plan_docs/reviews/G2_<topic>_2026_08_16.md",
+  "record_path": "<review folder>/G2_<topic>_2026_08_16.md",
   "invoked_at": "2026-08-16T10:00:00+05:30",
   "resolution_status": "OPEN",
   "resolved_at": null,

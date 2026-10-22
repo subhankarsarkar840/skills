@@ -236,11 +236,12 @@ Do not change workflow task state, and do not copy gate policy into the handoff.
 
 ## The record and the report
 
-For a research unit, write the record to
-`<track>/plan_docs/reviews/<gate>_<topic>_YYYY_MM_DD.md`, the folder that already
-holds the track's gate records; the workflow stores that path in
-`reviews[].record_path`. For a standalone review outside a track, use
-`plan_docs/reviews/<gate>_<topic>_YYYY_MM_DD.md`. The record carries
+Write the record as `<gate>_<topic>_YYYY_MM_DD.md` in the folder that already
+holds the repository's gate records. In the pipe project that folder is
+`<track>/plan_docs/reviews/`; in ESDM it is `plan_docs/<plan folder>/reviews/`.
+For a research unit, `research-workflow` passes this path in the handoff and
+stores it in `reviews[].record_path`. When the repository has no gate records
+yet, use `plan_docs/reviews/`. The record carries
 the commit, the manifest hash, which reviewer raised each finding, and the
 `file:line` behind every ruling. Raw reviewer outputs stay in
 `$REVIEW_SCRATCH`.
