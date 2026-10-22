@@ -16,15 +16,16 @@ when the user requested research planning.
 3. Select one profile only.
 4. Stop on an unknown or ambiguous root.
 5. Stop only when a field **the requested action requires** is `null`.
-   `paper_critical_path`, `research_map_path`, and each track's `thread_root` and
+   `paper_critical_path`, and each track's `research_map_path`, `thread_root` and
    `best_arm_ledger` are optional: `null` there blocks only the step that writes that
-   file. Since 22-10-2026 both profiles (ESDM and pipe) set all three ledgers.
+   file. Since 23-10-2026 every track of both profiles (ESDM and pipe) keeps its three
+   ledgers in `<track>/track_info/`.
 
 Treat a track's stable `track_id` as its record identifier. Treat `display_name` as
 human-facing text and `source_paths` as literal filesystem paths. Never correct a
 historical spelling by silently changing the literal path. Each track carries its
-`unit_root`, `thread_root` and `best_arm_ledger`; those live in `tracks[]` and nowhere
-else.
+`unit_root`, `research_map_path`, `thread_root` and `best_arm_ledger`; those live in
+`tracks[]` and nowhere else.
 
 ## Identify the active unit
 

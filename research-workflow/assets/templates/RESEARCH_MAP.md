@@ -1,11 +1,13 @@
-# Research map — __REPOSITORY_NAME__
+# Research map — __TRACK_DISPLAY_NAME__
 
 **Updated:** __DD-MM-YYYY HH:MM:SS__
 
-One row per problem or defect, across all tracks. This file is the authority
-only for which threads exist and whether each is open or closed. The units of a
-thread live in its thread file, and the numbers of a best arm live in the
-track's best-arm ledger.
+Save this file as `<track>/track_info/RESEARCH_MAP.md`.
+
+One row per problem or defect of this track. This file is the authority only for
+which threads of this track exist and whether each is open or closed. The units of
+a thread live in its thread file under `threads/`, and the numbers of a best arm
+live in the track's best-arm ledger, `best_arms/LEDGER.md`.
 
 The agent adds a row when a thread opens. A row becomes closed only by the
 researcher's ruling.

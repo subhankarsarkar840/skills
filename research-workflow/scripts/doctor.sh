@@ -155,7 +155,7 @@ check_profile_shape() {
       and (split("/") | all(. != ".."));
     (keys | sort) == ([
       "agent_instruction_path", "conditional_skill_routes", "paper_critical_path",
-      "profile_id", "queue_health_command", "repository_root", "research_map_path",
+      "profile_id", "queue_health_command", "repository_root",
       "results_policy", "review_gate_policy_source", "schema_version", "tracks"
     ] | sort)
     and .schema_version == 4
@@ -165,8 +165,8 @@ check_profile_shape() {
     and (.tracks | type == "array" and length > 0)
     and all(.tracks[];
       (keys | sort) == ([
-        "best_arm_ledger", "display_name", "source_paths", "thread_root", "track_id",
-        "unit_root"
+        "best_arm_ledger", "display_name", "research_map_path", "source_paths",
+        "thread_root", "track_id", "unit_root"
       ] | sort)
       and (.track_id | type == "string" and test("^[A-Za-z0-9._-]+$"))
       and (.display_name | safe_text)
@@ -175,9 +175,9 @@ check_profile_shape() {
       and (.source_paths | length == (unique | length))
       and (.unit_root == null or (.unit_root | safe_absolute_path))
       and (.thread_root == null or (.thread_root | safe_absolute_path))
-      and (.best_arm_ledger == null or (.best_arm_ledger | safe_absolute_path)))
+      and (.best_arm_ledger == null or (.best_arm_ledger | safe_absolute_path))
+      and (.research_map_path == null or (.research_map_path | safe_absolute_path)))
     and ([.tracks[].track_id] | length == (unique | length))
-    and (.research_map_path == null or (.research_map_path | safe_absolute_path))
     and (.results_policy | safe_text)
     and (.paper_critical_path == null or (.paper_critical_path | safe_absolute_path))
     and (.queue_health_command | type == "array" and length > 0)
@@ -290,10 +290,9 @@ check_profile_control_paths() {
   fi
   # The three ledgers are created when their first entry is written, so they may
   # not exist yet; only their paths must be canonical.
-  control_path="$(jq -r '.research_map_path // empty' "$profile_path")"
-  if [[ -n "$control_path" ]]; then
+  while IFS= read -r control_path; do
     check_profile_future_path "$control_path" "$profile_id research map"
-  fi
+  done < <(jq -r '.tracks[].research_map_path // empty' "$profile_path")
   while IFS= read -r control_path; do
     check_profile_future_path "$control_path" "$profile_id thread root"
   done < <(jq -r '.tracks[].thread_root // empty' "$profile_path")

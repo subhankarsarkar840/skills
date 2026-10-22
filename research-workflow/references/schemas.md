@@ -182,7 +182,7 @@ header, when `executed_working_tree.diff` is not empty.
 
 | Ledger | Path | Authority for | Changed by |
 | --- | --- | --- | --- |
-| Research map | profile `research_map_path` | Which problems and defects exist, and whether each is open or closed | The agent when a thread opens; the researcher's ruling when a thread or defect closes |
+| Research map | track `research_map_path` (one per track) | Which problems and defects exist, and whether each is open or closed | The agent when a thread opens; the researcher's ruling when a thread or defect closes |
 | Thread file | `<thread_root>/<thread_id>.md` | Which units worked on the problem, in which order, and why | The agent at approval, harvest, ruling and supersession. The graph block is changed only by `units.sh`. |
 | Best-arm ledger | track `best_arm_ledger` | Which arm is best, with its numbers and arguments | Only the researcher's ruling |
 
@@ -202,8 +202,9 @@ Each profile contains exactly these fields:
 
 - `schema_version` (4), `profile_id`, `repository_root`, `agent_instruction_path`;
 - `tracks`, each with `track_id`, `display_name`, literal `source_paths`, `unit_root`
-  (or `null`), `thread_root` (or `null`) and `best_arm_ledger` (or `null`);
-- `research_map_path` or `null`;
+  (or `null`), `research_map_path` (or `null`), `thread_root` (or `null`) and
+  `best_arm_ledger` (or `null`). The three ledger paths of a track lie in
+  `<track>/track_info/`: `RESEARCH_MAP.md`, `threads/` and `best_arms/LEDGER.md`;
 - `results_policy` as one string;
 - `paper_critical_path` or `null`;
 - `queue_health_command` as an argument array;
@@ -216,8 +217,9 @@ Each profile contains exactly these fields:
   "display_name": "3D turbulent straight-pipe flow",
   "source_paths": ["/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d"],
   "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/units",
-  "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/plan_docs/threads",
-  "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/best_arms/LEDGER.md"
+  "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/threads",
+  "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/best_arms/LEDGER.md",
+  "research_map_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/RESEARCH_MAP.md"
 }
 ```
 

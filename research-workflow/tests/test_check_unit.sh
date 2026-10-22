@@ -80,7 +80,7 @@ write_profile() {
     tracks: [{
       track_id: "fixture",
       unit_root: ($root + "/units"),
-      thread_root: ($root + "/plan_docs/threads"),
+      thread_root: ($root + "/track_info/threads"),
       best_arm_ledger: null
     }]
   }' > "$profile_path"
@@ -98,7 +98,7 @@ build_clean_unit() {
   unit_folder="$repository_root/units/unit-a"
   task_json_path="$unit_folder/task.json"
   profile_path="$test_root/$case_name/profile.json"
-  thread_path="$repository_root/plan_docs/threads/thread-a.md"
+  thread_path="$repository_root/track_info/threads/thread-a.md"
 
   mkdir -p "$repository_root/src" "$unit_folder" "$(dirname "$thread_path")"
   git -C "$repository_root" init --quiet
@@ -345,7 +345,7 @@ test_check5_warns_about_a_moved_range() {
 
 test_check6_warns_about_a_missing_row() {
   build_clean_unit thread-row
-  sed -i '/^| `unit-a` |/d' "$repository_root/plan_docs/threads/thread-a.md"
+  sed -i '/^| `unit-a` |/d' "$repository_root/track_info/threads/thread-a.md"
   run_check
   [[ "$check_status" -eq 0 ]] || fail "check 6 is only a warning"
   grep -q "^CHECK6 WARNING unit-a: the thread file has no row for this unit" <<<"$check_output" ||
@@ -358,7 +358,7 @@ test_check6_warns_about_a_stale_graph() {
   mkdir -p "$repository_root/units/unit-c"
   jq -n '{schema_version: 3, unit_id: "unit-c", state: "DRAFT", thread_id: "thread-a",
           parent_unit_id: "unit-a", runs: []}' > "$repository_root/units/unit-c/task.json"
-  printf '| `unit-c` | `unit-a` | fixture |\n' >> "$repository_root/plan_docs/threads/thread-a.md"
+  printf '| `unit-c` | `unit-a` | fixture |\n' >> "$repository_root/track_info/threads/thread-a.md"
   run_check
   grep -q "^CHECK6 WARNING unit-a: the graph block differs from a fresh units.sh --tree" <<<"$check_output" ||
     fail "check 6 should warn about the stale graph, got: $check_output"
@@ -367,7 +367,7 @@ test_check6_warns_about_a_stale_graph() {
 
 test_check6_warns_about_a_row_without_a_unit() {
   build_clean_unit thread-ghost
-  printf '| `ghost-unit` | — | fixture |\n' >> "$repository_root/plan_docs/threads/thread-a.md"
+  printf '| `ghost-unit` | — | fixture |\n' >> "$repository_root/track_info/threads/thread-a.md"
   run_check
   grep -q "^CHECK6 WARNING unit-a: the thread file names a unit that does not exist: ghost-unit" <<<"$check_output" ||
     fail "check 6 should warn about the ghost row, got: $check_output"

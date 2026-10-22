@@ -62,10 +62,10 @@ write_profile() {
         display_name: "Fixture track",
         source_paths: [$repository_root + "/src"],
         unit_root: ($repository_root + "/records"),
-        thread_root: ($repository_root + "/plan_docs/threads"),
-        best_arm_ledger: ($repository_root + "/best_arms/LEDGER.md")
+        thread_root: ($repository_root + "/track_info/threads"),
+        best_arm_ledger: ($repository_root + "/track_info/best_arms/LEDGER.md"),
+        research_map_path: ($repository_root + "/track_info/RESEARCH_MAP.md")
       }],
-      research_map_path: ($repository_root + "/plan_docs/RESEARCH_MAP.md"),
       results_policy: "unit_local_RESULTS_md",
       paper_critical_path: ($repository_root + "/PAPER_CRITICAL_PATH.md"),
       queue_health_command: ["bash", $repository_root + "/status.sh"],

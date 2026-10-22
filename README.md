@@ -77,9 +77,9 @@ The unit templates are `task.json`, `PLAN.md`, `LOG.md`, `reimpl.md`,
 
 The skills hold no research state. A track's durable records live in its own
 repository: per-unit records under the profile's `unit_root`
-(`experiments/<track_id>/units/` in ESDM), and, in the pipe project, three
-ledgers above the units — `plan_docs/RESEARCH_MAP.md`, one thread file per
-problem under each track's `plan_docs/threads/`, and each track's
+(`experiments/<track_id>/units/` in ESDM), and, in both repositories, three
+ledgers per track in the track's `track_info/` folder beside `units/` —
+`RESEARCH_MAP.md`, one thread file per problem under `threads/`, and
 `best_arms/LEDGER.md`. The two repository profiles,
 `research-workflow/references/profiles/esdm.json` and `pipe.json`, are the
 path authority for this. Every research cell is submitted through

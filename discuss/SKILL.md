@@ -310,7 +310,7 @@ naming the skill and the command in any other agent.
 
 **Where `record` writes.** Use the ledger the repository's `AGENTS.md` names for
 decisions on a problem. In `pipe_project` that is the thread file of the problem
-in `<track>/plan_docs/threads/`. If the repository names no such ledger, write
+in `<track>/track_info/threads/`. If the repository names no such ledger, write
 `plan_docs/discussions/<topic>_YYYY_MM_DD.md`. The record carries the decision
 sentence, the ruling and its rationale, both final recommendations verbatim, the
 snapshot `HEAD`, any drift reported, and the deliberation directory path. The

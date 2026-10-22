@@ -11,8 +11,9 @@
         "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/units",
-      "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/plan_docs/threads",
-      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/best_arms/LEDGER.md"
+      "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/track_info/threads",
+      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/track_info/best_arms/LEDGER.md",
+      "research_map_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_laminar_3d/track_info/RESEARCH_MAP.md"
     },
     {
       "track_id": "pipe_turbulent_3d",
@@ -21,11 +22,11 @@
         "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/units",
-      "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/plan_docs/threads",
-      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/best_arms/LEDGER.md"
+      "thread_root": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/threads",
+      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/best_arms/LEDGER.md",
+      "research_map_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/pigno_pipe/experiments/pino_straight_pipe_turbulant_3d/track_info/RESEARCH_MAP.md"
     }
   ],
-  "research_map_path": "/home/scai/phd/aiz228171/scratch/pipe_project_agent_small/plan_docs/RESEARCH_MAP.md",
   "results_policy": "unit_local_RESULTS_md",
   "paper_critical_path": null,
   "queue_health_command": [

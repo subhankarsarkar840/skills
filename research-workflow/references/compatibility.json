@@ -105,13 +105,13 @@
     {
       "id": "esdm",
       "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "fe86288d07cf4b16f0c5a1d2036d0c289a216b505de9789547b7ba40d3d1dff5",
+      "sha256": "61960412c412bba0a51583e9d9604bd8a1557c3d5e8d145c6c6e3605c6ad9156",
       "required": true
     },
     {
       "id": "pipe",
       "path": "research-workflow/references/profiles/pipe.json",
-      "sha256": "803180078101d1cc574d09cc4065faed6ff9dacd60e78f5f2cc9b7aacc4485f0",
+      "sha256": "9e55ab3bca1fa8ed5e671768890f3d303b0c6a734265efd6d4a751e2448d8895",
       "required": true
     }
   ],
@@ -125,7 +125,7 @@
     {
       "id": "research-workflow-references-schemas.md",
       "path": "research-workflow/references/schemas.md",
-      "sha256": "dfd9beaed973d0c257fa5bcee49ab548961a18f37422d8d5fb2af7dd30072977",
+      "sha256": "c115abce3e34166abd30baf3f5528e4e5257002443b7e4f48185d295af463c62",
       "required": true
     },
     {
@@ -149,7 +149,7 @@
     {
       "id": "research-workflow-scripts-doctor.sh",
       "path": "research-workflow/scripts/doctor.sh",
-      "sha256": "961d745cc710babb230b0e9c5d61c92204a707e5ea10df297af4369d31b0b90d",
+      "sha256": "3cc190f21fed931a580a8a04818a02372c995dc54158e5d026c48be7b0564f1f",
       "required": true
     },
     {

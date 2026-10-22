@@ -25,7 +25,7 @@ boundaries. That reference identifies the owner of each decision and record.
 | --- | --- | --- |
 | **Plan amendment** | A change to the approved `PLAN.md`, made only on the researcher's ruling. It can happen in any non-terminal state and does not change `state`. | `## 4. Plan amendments` of `PLAN.md`, plus one `LOG.md` line |
 | **Re-implementation** | A return to implementation after the first implementation. The unit moves back to `IN_PROGRESS`. It happens because a plan amendment needs new code, or because the code must change while the plan stays the same. | `reimpl/NN_<slug>.md`, a new `implementation_commit` with new verification, a rewritten `REVIEWERS_GUIDE.md`, and a `LOG.md` line that starts with "Re-implementation NN:" |
-| **Thread** | One research problem or defect, followed through all the units that worked on it | `<track>/plan_docs/threads/<thread_id>.md` |
+| **Thread** | One research problem or defect, followed through all the units that worked on it | `<track>/track_info/threads/<thread_id>.md` |
 
 A plan amendment and a re-implementation are independent. A plan amendment may need no
 new code, and a re-implementation may happen without any plan amendment.
@@ -37,8 +37,8 @@ new code, and a re-implementation may happen without any plan amendment.
    - [ESDM profile](references/profiles/esdm.json)
    - [pipe profile](references/profiles/pipe.json)
 3. Stop if no profile matches, more than one profile matches, or a profile value the
-   requested action requires is `null`. `paper_critical_path`, `research_map_path`,
-   `thread_root` and `best_arm_ledger` are optional; `null` there blocks only the step
+   requested action requires is `null`. `paper_critical_path` and each track's
+   `research_map_path`, `thread_root` and `best_arm_ledger` are optional; `null` there blocks only the step
    that needs that file.
 4. Read the repository `AGENTS.md` and applicable policy files.
 5. **Route 0, first for research-unit work.** Run `scripts/check_unit.sh <task.json>` on the named or
@@ -137,11 +137,11 @@ Every unit has the same files; a small unit simply has a short `PLAN.md`.
 | `logs/<cell>/` | provenance files of `pragya-compute` | By the PBS script of each cell |
 
 Above the unit level there are exactly three ledgers, each the only authority for its
-facts:
+facts. All three live in the track's own `<track>/track_info/` folder, beside `units/`:
 
 | Ledger | Template | Authority for |
 | --- | --- | --- |
-| `research_map_path` of the profile (one per repository) | [research map](assets/templates/RESEARCH_MAP.md) | Which problems and defects exist, open or closed |
+| `research_map_path` of the track (one per track, `track_info/RESEARCH_MAP.md`) | [research map](assets/templates/RESEARCH_MAP.md) | Which problems and defects exist, open or closed |
 | `<thread_root>/<thread_id>.md` (one per problem, per track) | [thread](assets/templates/THREAD.md) | Which units worked on the problem, in which order, and why |
 | `best_arm_ledger` of the track (one per track) | [best-arm ledger](assets/templates/BEST_ARM_LEDGER.md) | Which arm is best, with its numbers and arguments |
 

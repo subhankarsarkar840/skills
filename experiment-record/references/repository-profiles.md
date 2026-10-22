@@ -24,7 +24,7 @@ The profile names them; this skill never invents their paths:
 | --- | --- | --- |
 | Thread file | track `thread_root`, plus `task.json.thread_id` | The unit's "Outcome" cell: facts only at harvest (harvester role), then the ruling on the final route |
 | Best-arm ledger | track `best_arm_ledger` | Only after the researcher confirms the proposed edit |
-| Research map | `research_map_path` | The best-arm cell of the row, only after confirmation |
+| Research map | track `research_map_path` | The best-arm cell of the row, only after confirmation |
 
 A `null` field means the repository keeps no such ledger; finish at
 `RESULTS.md` and say so.
@@ -32,7 +32,8 @@ A `null` field means the repository keeps no such ledger; finish at
 ## Track metadata lives in `tracks[]`
 
 Each entry carries `track_id`, `display_name`, literal `source_paths`, `unit_root`,
-`thread_root` and `best_arm_ledger`. There is no separate array of record roots. A `null`
+`research_map_path`, `thread_root` and `best_arm_ledger`. The three ledger paths lie
+in the track's `track_info/` folder. There is no separate array of record roots. A `null`
 `unit_root` blocks record creation for that track; report it rather than inventing a
 location.
 

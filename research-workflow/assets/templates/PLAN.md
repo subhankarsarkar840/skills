@@ -104,7 +104,7 @@ __EXPECTED_RESULTS_TABLE__
 
 | Defect | Defect thread | How this unit treats it |
 | --- | --- | --- |
-| __DEFECT_ID__ | `__TRACK__/plan_docs/threads/__DEFECT_THREAD__.md` | __TREATMENT__ |
+| __DEFECT_ID__ | `__TRACK__/track_info/threads/__DEFECT_THREAD__.md` | __TREATMENT__ |
 
 ### Not verified
 
