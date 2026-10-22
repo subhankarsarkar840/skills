@@ -26,7 +26,7 @@ The profile names them; this skill never invents their paths:
 | Best-arm ledger | track `best_arm_ledger` | Only after the researcher confirms the proposed edit |
 | Research map | `research_map_path` | The best-arm cell of the row, only after confirmation |
 
-A `null` field means the repository keeps no such ledger (ESDM keeps none); finish at
+A `null` field means the repository keeps no such ledger; finish at
 `RESULTS.md` and say so.
 
 ## Track metadata lives in `tracks[]`

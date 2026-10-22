@@ -11,8 +11,8 @@
         "/home/scai/phd/aiz228171/scratch/ESDM/GM"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/units",
-      "thread_root": null,
-      "best_arm_ledger": null
+      "thread_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/plan_docs/threads",
+      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/gm/best_arms/LEDGER.md"
     },
     {
       "track_id": "sp2cdm_spatial_kip",
@@ -21,11 +21,11 @@
         "/home/scai/phd/aiz228171/scratch/ESDM/sp2cdm/spatial/KIP"
       ],
       "unit_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/sp2cdm_spatial_kip/units",
-      "thread_root": null,
-      "best_arm_ledger": null
+      "thread_root": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/sp2cdm_spatial_kip/plan_docs/threads",
+      "best_arm_ledger": "/home/scai/phd/aiz228171/scratch/ESDM/experiments/sp2cdm_spatial_kip/best_arms/LEDGER.md"
     }
   ],
-  "research_map_path": null,
+  "research_map_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/RESEARCH_MAP.md",
   "results_policy": "unit_local_RESULTS_md",
   "paper_critical_path": "/home/scai/phd/aiz228171/scratch/ESDM/plan_docs/plan_gm_finalize/PAPER_CRITICAL_PATH.md",
   "queue_health_command": [

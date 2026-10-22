@@ -18,7 +18,7 @@ when the user requested research planning.
 5. Stop only when a field **the requested action requires** is `null`.
    `paper_critical_path`, `research_map_path`, and each track's `thread_root` and
    `best_arm_ledger` are optional: `null` there blocks only the step that writes that
-   file. ESDM is configured with `null` ledgers on purpose.
+   file. Since 22-10-2026 both profiles (ESDM and pipe) set all three ledgers.
 
 Treat a track's stable `track_id` as its record identifier. Treat `display_name` as
 human-facing text and `source_paths` as literal filesystem paths. Never correct a

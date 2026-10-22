@@ -105,7 +105,7 @@
     {
       "id": "esdm",
       "path": "research-workflow/references/profiles/esdm.json",
-      "sha256": "b73ba43e15d5db9f632ec096fce5e79d4cc638bf958ebc3c3dad3a471f5ea995",
+      "sha256": "fe86288d07cf4b16f0c5a1d2036d0c289a216b505de9789547b7ba40d3d1dff5",
       "required": true
     },
     {
