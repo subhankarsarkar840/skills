@@ -6,6 +6,11 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # PDF Processing Guide
 
+Before executing commands on Param Pragya, load `pragya-compute` and its
+`references/office_docs.md`. Document processing requires a PBS compute node and both
+hostname and job-ID checks. Use `response-readability` for authored prose and canonical
+research records for reported results. Standalone PDF work does not require a unit.
+
 ## Overview
 
 This guide covers essential PDF processing operations using Python libraries and command-line tools.
@@ -61,11 +66,8 @@ check.
 `pandoc`, `typst`, `soffice` and `tesseract` are symlinked into `~/bin`, which is
 on PATH already, so they work from any shell without activating the env.
 
-**Poppler is NOT installed, and do not try to install it.** It is conda-only,
-and the two constraints cannot both be met — conda solves are banned on the
-login node, and installs on compute nodes are banned by the global contract
-(they do reach the proxy; the ban is discipline, not connectivity). Use these
-instead; all three are already present:
+**Use the installed alternatives to Poppler.** The supported toolchain already
+provides the following operations, so a Poppler installation is unnecessary:
 
 | Instead of | Use |
 | --- | --- |
@@ -96,7 +98,9 @@ Read "What is already installed" above first — as of 2026-08-06 nothing below
 needs doing. This section is the recovery procedure for a broken or missing
 install, not a setup step.
 
-Before installing or downloading any PDF tooling, follow the global AGENTS HPC rule: do not run conda solves, Python installs, or heavy package operations on a login node. Submit a short CPU PBS job unless the user explicitly asks for a lightweight login-node download/conversion and it is safe.
+Package installation is allowed on login and compute nodes through the proxy, as
+specified by `pragya-compute`. Never alter an environment used by queued or running
+jobs. Conversion and import checks are compute and have no login-node exemption.
 
 Always run `proxies` before network installs/downloads. In PBS scripts, aliases may not expand, so define and call the function explicitly:
 
@@ -132,7 +136,8 @@ chmod +x "${install_root}/bin/pandoc" "${install_root}/bin/typst"
 
 Through the IITD proxy, `http://github.com/...` release URLs can work better than direct `https://github.com/...` URLs because the proxy handles the initial HTTP request and follows redirects.
 
-If a supporting PBS job stays queued in `standard` for more than 5 minutes, cancel it and resubmit the same short job with `#PBS -q high` when compatible with the requested resources.
+Choose resources and any queue fallback through `pragya-compute`; do not assume that
+the charged `high` queue is the next choice.
 
 ### Markdown to PDF Conversion (pandoc + xelatex fallback)
 

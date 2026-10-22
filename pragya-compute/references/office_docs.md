@@ -1,11 +1,14 @@
-# Office documents — the Anthropic `pptx`, `docx`, `xlsx` and `pdf` skills
+# Office documents on Param Pragya
 
-Decks, Word documents, spreadsheets and PDFs are built with the Anthropic skills
-`anthropic-skills:pptx`, `:docx`, `:xlsx` and `:pdf`. They are written for a
+Presentations, Word documents and PDFs use the installed `pptx`, `docx` and `pdf`
+skills. No global `xlsx` skill is installed; do not assume that dependency exists.
+The document skills originated in a
 sandbox that has Poppler and a free `python`; Param Pragya has neither, so read
 this file before following them. Everything they need that exists here is
-already installed (verified 2026-08-06). Do not install anything to satisfy
-their "install only if the import fails" lines; ask the researcher first.
+already installed (verified 2026-08-06). Check the selected environment before
+installing a missing dependency. Follow the package-installation rules in
+`pragya-compute`; an installation must not alter an environment used by queued or
+running jobs.
 
 Running any of their commands — `python`, `node`, `soffice`, `markitdown`,
 `pypdfium2` — is compute: do it in a PBS job or on the standby node, never on a
@@ -29,11 +32,9 @@ Poppler and its relatives are **not installed**. Replace them as follows:
 
 Three traps:
 
-- **Run `soffice.py` with a private `TMPDIR`.** The skills' `scripts/office/soffice.py`
-  compiles a library into `tempfile.gettempdir()` and loads it into LibreOffice
-  with `LD_PRELOAD`, reusing any file of that name it finds. `/tmp` is shared with
-  other users, so another user's file there would run as you. Prefix every call:
-  `mkdir -p ~/.cache/office-tmp && TMPDIR=~/.cache/office-tmp ~/GraphWNO/bin/python scripts/office/soffice.py ...`
+- **Preserve the private LibreOffice shim cache.** The maintained
+  `scripts/office/soffice.py` uses `~/.cache/office-shim` and rejects unsafe existing
+  libraries. Do not replace it with a shared `/tmp` library or weaken that check.
 - **Never upgrade `pptxgenjs` past 3.12.0.** Version 4.0.1 fails on this Node 22
   (`Error: Not supported` from `loadNodeDeps`, so `writeFile()` writes nothing;
   verified 2026-08-06, PBS job 44325).

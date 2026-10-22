@@ -6,6 +6,11 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # PPTX Skill
 
+Before executing commands on Param Pragya, load `pragya-compute` and its
+`references/office_docs.md`. Document processing requires a PBS compute node and both
+hostname and job-ID checks. Use `response-readability` for authored prose and canonical
+research records for reported results. Standalone presentation work does not require a unit.
+
 ## Quick Reference
 
 | Task | Guide |
@@ -263,10 +268,7 @@ wrapper is what makes it resolve.
 
 Two gaps to plan around:
 
-- **Poppler is not installed and is not worth installing** — it is conda-only,
-  and conda solves are banned on the login node while installs on compute nodes
-  are banned by the global contract (they do reach the proxy; the ban is
-  discipline). Replace the `pdftoppm` calls in this skill with the `pypdfium2`
+- **Use the installed alternatives to Poppler.** Replace the `pdftoppm` calls in this skill with the `pypdfium2`
   CLI or PyMuPDF's `page.get_pixmap()`.
 - **`pptxgenjs` is installed, but pinned to 3.12.0 — do not upgrade it.**
   Version 4.0.1 is installed-broken on this Node 22: its `loadNodeDeps` helper
@@ -299,7 +301,9 @@ It must print `RESULT: ALL CHECKS PASSED`.
 
 This is the recovery procedure for a broken install, not a setup step.
 
-Before installing PPTX tooling on IITD HPC, follow the global AGENTS rule: do not run conda solves, Python installs, npm installs, or heavyweight package operations on a login node. Submit a short CPU PBS job, activate the target environment on the compute node, and install there.
+Package installation is allowed on login and compute nodes through the proxy, as
+specified by `pragya-compute`. Never alter an environment used by queued or running
+jobs. Conversion and import checks are compute and have no login-node exemption.
 
 Always run `proxies` before any network install/download. In PBS scripts, define it explicitly because aliases may not expand:
 
@@ -319,12 +323,10 @@ proxies
 Typical installs:
 
 ```bash
-source ~/.bashrc   # conda init lives here on Param Pragya
-conda activate /home/scai/phd/aiz228171/GraphWNO
 proxies
 
-pip install "markitdown[pptx]" Pillow
-npm install -g pptxgenjs
+~/GraphWNO/bin/pip install "markitdown[pptx]" Pillow
+npm install -g pptxgenjs@3.12.0
 ```
 
 Prefer already installed tools before installing:
@@ -336,4 +338,5 @@ Prefer already installed tools before installing:
 
 If conda/pip/npm downloads fail with proxy errors, confirm `HTTP_PROXY` and `HTTPS_PROXY` are set after `proxies`. If a standalone binary or local module is enough for the current task, prefer that over repeated broad environment solves.
 
-If a supporting PBS job stays queued in `standard` for more than 5 minutes, cancel it and resubmit the same short job with `#PBS -q high` when compatible with the requested resources.
+Choose resources and any queue fallback through `pragya-compute`; do not assume that
+the charged `high` queue is the next choice.

@@ -6,6 +6,11 @@ license: Proprietary. LICENSE.txt has complete terms
 
 # DOCX creation, editing, and analysis
 
+Before executing commands on Param Pragya, load `pragya-compute` and its
+`references/office_docs.md`. Document processing requires a PBS compute node and both
+hostname and job-ID checks. Use `response-readability` for authored prose and canonical
+research records for reported results. Standalone Word work does not require a unit.
+
 ## Overview
 
 A .docx file is a ZIP archive containing XML files.
@@ -100,7 +105,9 @@ pandoc input.md -o output.docx --reference-doc=template.docx
 
 ### Efficient Dependency Installation on IITD HPC
 
-Before installing DOCX tooling, follow the global AGENTS HPC rule: do not run conda solves, Python installs, or heavyweight package operations on a login node. Submit a short CPU PBS job unless the user explicitly asks for a lightweight login-node download/conversion and it is safe.
+Package installation is allowed on login and compute nodes through the proxy, as
+specified by `pragya-compute`. Never alter an environment used by queued or running
+jobs. Conversion and import checks are compute and have no login-node exemption.
 
 Always run `proxies` before network installs/downloads. In PBS scripts, define it explicitly because aliases may not expand:
 

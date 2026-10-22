@@ -247,28 +247,36 @@ def check_accept_changes_timeout():
         ac._setup_libreoffice_macro = original_setup
 
 
+def check_shim_library_permissions(shim_module):
+    """Verify rejection of an unsafe disposable library and acceptance after repair."""
+    shim_module._SHIM_SO.write_bytes(b"not a real shared object")
+    shim_module._SHIM_SO.chmod(0o666)
+    try:
+        shim_module._ensure_shim()
+        raise AssertionError("world-writable shim was accepted")
+    except RuntimeError:
+        pass
+    shim_module._SHIM_SO.chmod(0o600)
+    assert shim_module._ensure_shim() == shim_module._SHIM_SO
+
+
 def check_shim_refusal():
     import soffice as so
 
     assert str(so._SHIM_DIR).startswith(str(Path.home())), (
         f"shim dir not private: {so._SHIM_DIR}"
     )
-    so._SHIM_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-    pre_existing = so._SHIM_SO.exists()
+    original_shim_directory = so._SHIM_DIR
+    original_shim_library = so._SHIM_SO
+    # Test unsafe permissions only on a disposable library, never the user's cache.
     try:
-        if not pre_existing:
-            so._SHIM_SO.write_bytes(b"not a real shared object")
-        so._SHIM_SO.chmod(0o666)
-        try:
-            so._ensure_shim()
-            raise AssertionError("world-writable shim was accepted")
-        except RuntimeError:
-            pass
-        so._SHIM_SO.chmod(0o600)
-        assert so._ensure_shim() == so._SHIM_SO
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            so._SHIM_DIR = Path(temporary_directory)
+            so._SHIM_SO = so._SHIM_DIR / "lo_socket_shim.so"
+            check_shim_library_permissions(so)
     finally:
-        if not pre_existing:
-            so._SHIM_SO.unlink(missing_ok=True)
+        so._SHIM_DIR = original_shim_directory
+        so._SHIM_SO = original_shim_library
 
 
 def check_kindle_failure_path():

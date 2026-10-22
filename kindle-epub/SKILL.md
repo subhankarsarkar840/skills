@@ -17,11 +17,11 @@ Output properties:
 
 ## Before running anything on Param Pragya
 
-The converter is a Python script, so it is compute. Check `hostname` first — if it
-contains `login`, do **not** run it there; that gets the account banned. Get a
-compute node (skill `pragya-compute`) or `ssh` into an existing allocation from
-`qstat -u $USER`, then `conda activate ~/GraphWNO` before converting. A single
-small conversion is cheap, but the rule has no size exemption.
+The converter is a Python script, so it is compute. Load `pragya-compute` and verify
+both that `hostname` contains no `login` and that `PBS_JOBID` is non-empty before
+running it. Use `~/GraphWNO/bin/python` in a batch job. A small conversion has no
+exemption. Use `response-readability` for authored prose and canonical research records
+for reported results; standalone conversion does not require a research unit.
 
 ## One-Shot Command
 
